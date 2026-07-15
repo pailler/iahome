@@ -75,7 +75,11 @@ export async function POST(request: NextRequest) {
 
     // Envoyer l'email avec le magic link
     try {
-      await emailService.sendMagicLinkEmail(userEmail, moduleName, magicLinkUrl, expiresAt);
+      await emailService.sendEmail({
+        to: userEmail,
+        subject: `Accès au module ${moduleName} - IAhome`,
+        html: `<p>Voici votre lien d'accès au module <strong>${moduleName}</strong> :</p><p><a href="${magicLinkUrl}">${magicLinkUrl}</a></p><p>Ce lien expire le ${expiresAt.toLocaleString('fr-FR')}.</p>`,
+      });
       console.log('✅ Email magic link envoyé à:', userEmail);
     } catch (emailError) {
       console.error('❌ Erreur envoi email:', emailError);

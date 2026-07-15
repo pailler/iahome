@@ -49,15 +49,15 @@ export async function GET(request: NextRequest) {
 
     console.log('✅ Abonnements trouvés:', {
       total: allSubscriptions?.length || 0,
-      active: activeSubscriptions?.length || 0,
-      all: allSubscriptions,
-      active: activeSubscriptions
+      activeCount: activeSubscriptions?.length || 0,
+      allSubscriptions,
+      activeSubscriptions
     });
 
     return NextResponse.json({
       success: true,
       totalSubscriptions: allSubscriptions?.length || 0,
-      activeSubscriptions: activeSubscriptions?.length || 0,
+      activeSubscriptionsCount: activeSubscriptions?.length || 0,
       allSubscriptions: allSubscriptions || [],
       activeSubscriptions: activeSubscriptions || []
     });

@@ -16,9 +16,10 @@ const MODULE_URLS: { [key: string]: string } = {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   try {
+    const { path } = await params;
     const { searchParams } = new URL(request.url);
     const token = searchParams.get('token');
     const module = searchParams.get('module');
@@ -68,9 +69,9 @@ export async function GET(
 
     // Construire le chemin complet
     let fullUrl = targetUrl;
-    if (params.path && params.path.length > 0) {
-      const path = params.path.join('/');
-      fullUrl = `${targetUrl}/${path}`;
+    if (path && path.length > 0) {
+      const pathStr = path.join('/');
+      fullUrl = `${targetUrl}/${pathStr}`;
     }
     
     console.log('🔍 Proxy vers:', fullUrl);

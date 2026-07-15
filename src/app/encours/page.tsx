@@ -366,13 +366,13 @@ export default function EncoursPage() {
                         </h3>
                         {hasExpiration ? (
                           <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                            daysRemaining <= 7 
+                            daysRemaining !== null && daysRemaining <= 7 
                               ? 'bg-red-100 text-red-700' 
-                              : daysRemaining <= 30 
+                              : daysRemaining !== null && daysRemaining <= 30 
                                 ? 'bg-orange-100 text-orange-700'
                                 : 'bg-green-100 text-green-700'
                           }`}>
-                            {daysRemaining} jours
+                            {daysRemaining ?? 0} jours
                           </span>
                         ) : (
                           <span className="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">

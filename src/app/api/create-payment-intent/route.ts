@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
 
     console.log('🔍 Debug - Validation OK, création session...');
     console.log('🔍 Debug - Montant total:', totalAmount);
-    console.log('🔍 Debug - Items:', items.map(item => ({ title: item.title, price: item.price })));
+    console.log('🔍 Debug - Items:', items.map((item: { title: string; price: number }) => ({ title: item.title, price: item.price })));
 
     // Vérifier l'URL de l'application
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:8021';
