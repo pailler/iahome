@@ -4,14 +4,29 @@ import { headers } from 'next/headers';
 import { emailService } from '../../../../utils/emailService';
 import { supabase } from '../../../../utils/supabaseClient';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil',
-});
+function getStripeClient() {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) {
+    throw new Error('STRIPE_SECRET_KEY manquante');
+  }
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+  return new Stripe(secretKey, {
+    apiVersion: '2025-06-30.basil',
+  });
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      console.error('STRIPE_WEBHOOK_SECRET manquante');
+      return NextResponse.json(
+        { error: 'Configuration Stripe manquante' },
+        { status: 500 }
+      );
+    }
+
+    const stripe = getStripeClient();
     const body = await request.text();
     const headersList = await headers();
     const signature = headersList.get('stripe-signature');

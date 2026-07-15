@@ -1,15 +1,14 @@
 'use client';
-import { useEffect, useState, use } from 'react';
+import { Suspense, useEffect, useState, use } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-export default function ProxyPage({ params }: { params: Promise<{ module: string }> }) {
+function ProxyPageContent({ params }: { params: Promise<{ module: string }> }) {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const [iframeUrl, setIframeUrl] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
 
-  // Unwrapper les paramètres avec React.use()
   const { module } = use(params);
 
   useEffect(() => {
@@ -22,34 +21,22 @@ export default function ProxyPage({ params }: { params: Promise<{ module: string
     const setupIframe = async () => {
       try {
         console.log('🔍 Configuration de l\'iframe pour:', module);
-        
 
-          
-                     // Utiliser directement l'URL du proxy qui gère l'authentification
-           const proxyUrl = `https://home.regispailler.fr/api/proxy-module/?token=${token}&module=${module}`;
-          
-          console.log('✅ URL iframe configurée:', proxyUrl);
-          setIframeUrl(proxyUrl);
-          return;
-        }
-        
-        // Pour les autres modules, vérifier l'abonnement
         const response = await fetch(`/api/check-subscription?module=${module}`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
         });
-        
+
         if (!response.ok) {
           throw new Error('Accès non autorisé à ce module');
         }
-        
-                 // Utiliser l'URL du proxy qui gère l'authentification
-         const proxyUrl = `https://home.regispailler.fr/api/proxy-module/?token=${token}&module=${module}`;
-        
+
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+        const proxyUrl = `${baseUrl}/api/proxy-module/?token=${token}&module=${module}`;
+
         console.log('✅ URL iframe configurée:', proxyUrl);
         setIframeUrl(proxyUrl);
-        
       } catch (err) {
         console.error('❌ Erreur lors de la configuration:', err);
         setError(err instanceof Error ? err.message : 'Erreur inconnue');
@@ -79,7 +66,6 @@ export default function ProxyPage({ params }: { params: Promise<{ module: string
           <div className="text-red-600 text-6xl mb-4">❌</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Erreur de chargement</h1>
           <p className="text-gray-600 mb-4">{error}</p>
-
         </div>
       </div>
     );
@@ -95,4 +81,16 @@ export default function ProxyPage({ params }: { params: Promise<{ module: string
       />
     </div>
   );
-} 
+}
+
+export default function ProxyPage({ params }: { params: Promise<{ module: string }> }) {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <p className="text-gray-600">Chargement...</p>
+      </div>
+    }>
+      <ProxyPageContent params={params} />
+    </Suspense>
+  );
+}
