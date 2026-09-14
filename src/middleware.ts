@@ -4,19 +4,31 @@ import {
   CODE_LEARNING_LANDING_URL,
   isCodeLearningPublicHost,
   isCvGeneratorPublicHost,
+  isFavorisPublicHost,
   isIahomeMainHost,
+  isAdministrationPublicHost,
   isMetubePublicHost,
+  isPdfPublicHost,
   isPhotoboothPublicHost,
   isPsitransferPublicHost,
   isApprendreAutrementPublicHost,
+  isAnimagineXlPublicHost,
+  isBirefnetPublicHost,
+  isFlorence2PublicHost,
   isDetecteurIaPublicHost,
+  isHomeAssistantPublicHost,
+  isQrcodesPublicHost,
   isResasSystemPublicHost,
   isReveilPublicHost,
   isRuinedFooocusPublicHost,
   isStableDiffusionPublicHost,
+  isTtsPublicHost,
   METUBE_LANDING_URL,
+  PDF_LANDING_URL,
+  FLORENCE2_LANDING_URL,
   PHOTOBOOTH_LANDING_URL,
   PSITRANSFER_LANDING_URL,
+  QRCODES_LANDING_URL,
   APPRENDRE_AUTREMENT_LANDING_URL,
   DETECTEUR_IA_LANDING_URL,
   RESAS_SYSTEM_LANDING_URL,
@@ -165,6 +177,60 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // favoris.iahome.fr : landing SEO sur /, app via proxy vers favoris (:3004)
+  if (isFavorisPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/favoris';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/favoris';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/favoris';
+      return NextResponse.rewrite(url);
+    }
+    const url = request.nextUrl.clone();
+    const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    url.pathname = subPath ? `/api/proxy-favoris/${subPath}` : '/api/proxy-favoris';
+    return NextResponse.rewrite(url);
+  }
+
+  // Landing publique sur pdf.iahome.fr — app via iahome.fr/pdf?token=
+  if (isPdfPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/pdf';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/pdf';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/pdf' || pathname.startsWith('/pdf/')) {
+      const dest = new URL('https://iahome.fr/pdf');
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const dest = new URL('https://iahome.fr/pdf');
+        dest.searchParams.set('token', token);
+        return NextResponse.redirect(dest.toString(), 302);
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/pdf';
+      return NextResponse.rewrite(url);
+    }
+  }
+
   // Landing publique sur metube.iahome.fr
   if (isMetubePublicHost(host)) {
     if (pathname === '/sitemap.xml') {
@@ -188,6 +254,164 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/product-landing/metube';
       return NextResponse.rewrite(url);
     }
+  }
+
+  // Landing publique sur animaginexl.iahome.fr — la landing mène vers la
+  // page de présentation https://iahome.fr/card/animagine-xl (modèle MeTube).
+  if (isAnimagineXlPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/animaginexl';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/animaginexl';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/animaginexl';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur homeassistant.iahome.fr — la landing mène vers la
+  // page de présentation https://iahome.fr/card/home-assistant (modèle MeTube).
+  if (isHomeAssistantPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/homeassistant';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/homeassistant';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/homeassistant';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur administration.iahome.fr — gratuite, sans token.
+  // La landing mène vers la passerelle https://iahome.fr/administration (connexion e-mail).
+  if (isAdministrationPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/administration';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/administration';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/administration';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur birefnet.iahome.fr — la landing mène vers la fiche
+  // https://iahome.fr/card/birefnet ; l'app s'ouvre sur la passerelle token
+  // https://iahome.fr/birefnet?token=… (modèle Animagine XL).
+  if (isBirefnetPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/birefnet';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/birefnet';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/birefnet' || pathname.startsWith('/birefnet/')) {
+      const dest = new URL('https://iahome.fr/birefnet');
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const dest = new URL('https://iahome.fr/birefnet');
+        dest.searchParams.set('token', token);
+        return NextResponse.redirect(dest.toString(), 302);
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/birefnet';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur florence2.iahome.fr — fiche iahome.fr/card/florence-2 ;
+  // app via iahome.fr/florence-2?token=… (modèle BiRefNet / Animagine XL).
+  if (isFlorence2PublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/florence2';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/florence2';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/florence-2' || pathname.startsWith('/florence-2/')) {
+      const dest = new URL('https://iahome.fr/florence-2');
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const dest = new URL('https://iahome.fr/florence-2');
+        dest.searchParams.set('token', token);
+        return NextResponse.redirect(dest.toString(), 302);
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/florence2';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur qrcodes.iahome.fr — les autres chemins sont proxyés
+  // vers le service QR Codes (:7006) pour préserver l'app et les redirections /r/.
+  if (isQrcodesPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/qrcodes';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/qrcodes';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        // Ancien accès direct à l'app (qrcodes.iahome.fr/?token=…) → nouvelle
+        // passerelle sur le domaine principal (iahome.fr/qrcodes?token=…).
+        const dest = new URL('https://iahome.fr/qrcodes');
+        dest.searchParams.set('token', token);
+        return NextResponse.redirect(dest.toString(), 302);
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/qrcodes';
+      return NextResponse.rewrite(url);
+    }
+    // App / redirections QR / API / gestion → service QR Codes
+    const url = request.nextUrl.clone();
+    const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    url.pathname = subPath ? `/api/proxy-qrcodes/${subPath}` : '/api/proxy-qrcodes';
+    return NextResponse.rewrite(url);
   }
 
   // Landing publique sur ruinedfooocus.iahome.fr
@@ -248,6 +472,31 @@ export async function middleware(request: NextRequest) {
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/stablediffusion';
+      return NextResponse.rewrite(url);
+    }
+  }
+
+  // Landing publique sur tts.iahome.fr
+  if (isTtsPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/tts';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/tts';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const url = request.nextUrl.clone();
+        url.pathname = '/api/proxy-tts';
+        return NextResponse.rewrite(url);
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/tts';
       return NextResponse.rewrite(url);
     }
   }
@@ -396,6 +645,22 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // App PDF+ (proxy interne iframe → Stirling :8080)
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/pdf/embed' ||
+      pathname === '/pdf/embed/' ||
+      pathname.startsWith('/pdf/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/pdf/embed' || pathname === '/pdf/embed/'
+        ? ''
+        : pathname.slice('/pdf/embed/'.length);
+    url.pathname = subPath ? `/api/proxy-pdf/${subPath}` : '/api/proxy-pdf';
+    return NextResponse.rewrite(url);
+  }
+
   // App MeTube (proxy interne iframe → service :8081)
   if (
     isIahomeMainHost(host) &&
@@ -420,6 +685,22 @@ export async function middleware(request: NextRequest) {
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/api/proxy-metube-socket';
+    return NextResponse.rewrite(url);
+  }
+
+  // App QR Codes (proxy interne iframe → service :7006), façon MeTube /qrcodes/embed
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/qrcodes/embed' || pathname.startsWith('/qrcodes/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/qrcodes/embed'
+        ? ''
+        : pathname.slice('/qrcodes/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-qrcodes/${subPath}`
+      : '/api/proxy-qrcodes';
     return NextResponse.rewrite(url);
   }
 
@@ -476,6 +757,78 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // App Animagine XL (proxy interne iframe → Gradio :7883), comme /stablediffusion/embed
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/animagine-xl/embed' ||
+      pathname === '/animagine-xl/embed/' ||
+      pathname.startsWith('/animagine-xl/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/animagine-xl/embed' || pathname === '/animagine-xl/embed/'
+        ? ''
+        : pathname.slice('/animagine-xl/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-animagine-xl/${subPath}`
+      : '/api/proxy-animagine-xl';
+    return NextResponse.rewrite(url);
+  }
+
+  // App Home Assistant (proxy interne iframe → :8123), comme /metube/embed
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/homeassistant/embed' ||
+      pathname === '/homeassistant/embed/' ||
+      pathname.startsWith('/homeassistant/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/homeassistant/embed' || pathname === '/homeassistant/embed/'
+        ? ''
+        : pathname.slice('/homeassistant/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-homeassistant/${subPath}`
+      : '/api/proxy-homeassistant';
+    return NextResponse.rewrite(url);
+  }
+
+  // App BiRefNet (proxy interne iframe → Gradio :7882), façon Animagine XL
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/birefnet/embed' ||
+      pathname === '/birefnet/embed/' ||
+      pathname.startsWith('/birefnet/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/birefnet/embed' || pathname === '/birefnet/embed/'
+        ? ''
+        : pathname.slice('/birefnet/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-birefnet/${subPath}`
+      : '/api/proxy-birefnet';
+    return NextResponse.rewrite(url);
+  }
+
+  // App Florence-2 (proxy interne iframe → Gradio :7884)
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/florence-2/embed' ||
+      pathname === '/florence-2/embed/' ||
+      pathname.startsWith('/florence-2/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/florence-2/embed' || pathname === '/florence-2/embed/'
+        ? ''
+        : pathname.slice('/florence-2/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-florence-2/${subPath}`
+      : '/api/proxy-florence-2';
+    return NextResponse.rewrite(url);
+  }
+
   // App Resas System (proxy interne iframe → service :5000)
   if (
     isIahomeMainHost(host) &&
@@ -524,7 +877,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // App sans token → landing publique sur le sous-domaine
+  // App PDF+ sans token → landing publique (pdf.iahome.fr)
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    isIahomeMainHost(host) &&
+    (pathname === '/pdf' || pathname === '/pdf/') &&
+    !request.nextUrl.searchParams.get('token')
+  ) {
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return NextResponse.redirect(new URL('/product-landing/pdf', request.url), 302);
+    }
+    return NextResponse.redirect(`${PDF_LANDING_URL}/`, 302);
+  }
+
+  // App sans token → landing publique sur le sous-domaine (MeTube)
   if (
     request.method === 'GET' &&
     isIahomeMainHost(host) &&
@@ -535,6 +901,19 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/product-landing/metube', request.url), 302);
     }
     return NextResponse.redirect(`${METUBE_LANDING_URL}/`, 302);
+  }
+
+  // App QR Codes sans token → landing publique (qrcodes.iahome.fr)
+  if (
+    request.method === 'GET' &&
+    isIahomeMainHost(host) &&
+    pathname === '/qrcodes' &&
+    !request.nextUrl.searchParams.get('token')
+  ) {
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return NextResponse.redirect(new URL('/product-landing/qrcodes', request.url), 302);
+    }
+    return NextResponse.redirect(`${QRCODES_LANDING_URL}/`, 302);
   }
 
   // App sans token → landing publique RuinedFooocus (sous-domaine).
@@ -601,6 +980,19 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/product-landing/reveil', request.url), 302);
     }
     return NextResponse.redirect(`${REVEIL_LANDING_URL}/`, 302);
+  }
+
+  // App Florence-2 sans token → landing publique (florence2.iahome.fr)
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    isIahomeMainHost(host) &&
+    (pathname === '/florence-2' || pathname === '/florence-2/') &&
+    !request.nextUrl.searchParams.get('token')
+  ) {
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return NextResponse.redirect(new URL('/product-landing/florence2', request.url), 302);
+    }
+    return NextResponse.redirect(`${FLORENCE2_LANDING_URL}/`, 302);
   }
 
   // App sans token → landing publique sur le sous-domaine
@@ -698,12 +1090,10 @@ export async function middleware(request: NextRequest) {
   if (isLibreSpeed) {
     const token = request.nextUrl.searchParams.get('token');
     
-    console.log('🔒 LibreSpeed détecté - Token:', token ? 'présent' : 'absent');
     
     if (token) {
       // Token présent - laisser passer vers LibreSpeed
       // Rewrite vers le service LibreSpeed local via Cloudflare Tunnel
-      console.log('✅ LibreSpeed: Token présent, laisser passer vers LibreSpeed');
       // Ne pas rediriger, laisser Cloudflare Tunnel gérer le routage
       // Le service localhost:8085 sera accessible via Cloudflare Tunnel
       return NextResponse.next();
@@ -711,7 +1101,6 @@ export async function middleware(request: NextRequest) {
       // Aucun token - Redirect Rules devrait avoir déjà intercepté
       // Si on arrive ici, c'est que Redirect Rules n'a pas fonctionné
       // Rediriger vers la route de protection
-      console.log('🛡️ LibreSpeed: Accès direct bloqué (pas de token), redirection vers iahome.fr');
       return NextResponse.redirect('https://iahome.fr/api/librespeed-redirect', 302);
     }
   }
@@ -768,14 +1157,32 @@ export const config = {
     // Proxies embed + assets PsiTransfer/Photobooth (extensions .css/.js exclues par la règle ci-dessous)
     '/psitransfer/embed/:path*',
     '/photobooth/embed/:path*',
+    '/pdf/embed',
+    '/pdf/embed/',
+    '/pdf/embed/:path*',
     '/metube/embed/:path*',
     '/metube/embedsocket.io/:path*',
+    '/qrcodes/embed',
+    '/qrcodes/embed/',
+    '/qrcodes/embed/:path*',
     '/ruinedfooocus/embed',
     '/ruinedfooocus/embed/',
     '/ruinedfooocus/embed/:path*',
     '/stablediffusion/embed',
     '/stablediffusion/embed/',
     '/stablediffusion/embed/:path*',
+    '/animagine-xl/embed',
+    '/animagine-xl/embed/',
+    '/animagine-xl/embed/:path*',
+    '/birefnet/embed',
+    '/birefnet/embed/',
+    '/birefnet/embed/:path*',
+    '/florence-2/embed',
+    '/florence-2/embed/',
+    '/florence-2/embed/:path*',
+    '/homeassistant/embed',
+    '/homeassistant/embed/',
+    '/homeassistant/embed/:path*',
     '/resas-system/embed/:path*',
     '/apprendre-autrement/embed/:path*',
     '/reveil/embed',

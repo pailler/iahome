@@ -1,4 +1,4 @@
-import { APPRENDRE_AUTREMENT_PUBLIC_ORIGIN, CODE_LEARNING_PUBLIC_ORIGIN, DETECTEUR_IA_PUBLIC_ORIGIN, METUBE_PUBLIC_ORIGIN, PHOTOBOOTH_PUBLIC_ORIGIN, PSITRANSFER_PUBLIC_ORIGIN, RESAS_SYSTEM_PUBLIC_ORIGIN, REVEIL_PUBLIC_ORIGIN, RUINEDFOOOCUS_PUBLIC_ORIGIN, STABLEDIFFUSION_PUBLIC_ORIGIN } from '@/utils/productLandingHosts';
+import { ADMINISTRATION_PUBLIC_ORIGIN, ANIMAGINEXL_PUBLIC_ORIGIN, APPRENDRE_AUTREMENT_PUBLIC_ORIGIN, BIREFNET_PUBLIC_ORIGIN, CODE_LEARNING_PUBLIC_ORIGIN, DETECTEUR_IA_PUBLIC_ORIGIN, FAVORIS_PUBLIC_ORIGIN, FLORENCE2_PUBLIC_ORIGIN, HOMEASSISTANT_PUBLIC_ORIGIN, METUBE_PUBLIC_ORIGIN, PDF_PUBLIC_ORIGIN, PHOTOBOOTH_PUBLIC_ORIGIN, PSITRANSFER_PUBLIC_ORIGIN, QRCODES_PUBLIC_ORIGIN, RESAS_SYSTEM_PUBLIC_ORIGIN, REVEIL_PUBLIC_ORIGIN, RUINEDFOOOCUS_PUBLIC_ORIGIN, STABLEDIFFUSION_PUBLIC_ORIGIN, TTS_PUBLIC_ORIGIN } from '@/utils/productLandingHosts';
 
 type SitemapEntry = {
   loc: string;
@@ -74,6 +74,39 @@ export function getMeTubeSitemapXml(lastModified = new Date()): string {
   ]);
 }
 
+export function getAnimagineXlSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${ANIMAGINEXL_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getHomeAssistantSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${HOMEASSISTANT_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getQRCodesSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${QRCODES_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
 export function getRuinedFooocusSitemapXml(lastModified = new Date()): string {
   return buildSitemapXml([
     {
@@ -129,6 +162,29 @@ export function getPsiTransferRobotsTxt(): string {
   ].join('\n');
 }
 
+export function getPdfSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${PDF_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getPdfRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /pdf/',
+    '',
+    `Sitemap: ${PDF_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${PDF_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
 export function getMeTubeRobotsTxt(): string {
   return [
     'User-agent: *',
@@ -138,6 +194,87 @@ export function getMeTubeRobotsTxt(): string {
     '',
     `Sitemap: ${METUBE_PUBLIC_ORIGIN}/sitemap.xml`,
     `Host: ${METUBE_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getAnimagineXlRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${ANIMAGINEXL_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${ANIMAGINEXL_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getBirefnetSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${BIREFNET_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getBirefnetRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /birefnet/',
+    '',
+    `Sitemap: ${BIREFNET_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${BIREFNET_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getFlorence2SitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${FLORENCE2_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getFlorence2RobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /florence-2/',
+    '',
+    `Sitemap: ${FLORENCE2_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${FLORENCE2_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getHomeAssistantRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${HOMEASSISTANT_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${HOMEASSISTANT_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getQRCodesRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /r/',
+    'Disallow: /manage/',
+    '',
+    `Sitemap: ${QRCODES_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${QRCODES_PUBLIC_ORIGIN}`,
   ].join('\n');
 }
 
@@ -234,6 +371,28 @@ export function getStableDiffusionRobotsTxt(): string {
   ].join('\n');
 }
 
+export function getTtsSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${TTS_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getTtsRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${TTS_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${TTS_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
 export function getDetecteurIaSitemapXml(lastModified = new Date()): string {
   return buildSitemapXml([
     {
@@ -254,5 +413,51 @@ export function getDetecteurIaRobotsTxt(): string {
     '',
     `Sitemap: ${DETECTEUR_IA_PUBLIC_ORIGIN}/sitemap.xml`,
     `Host: ${DETECTEUR_IA_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getAdministrationSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${ADMINISTRATION_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getAdministrationRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /administration/',
+    '',
+    `Sitemap: ${ADMINISTRATION_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${ADMINISTRATION_PUBLIC_ORIGIN}`,
+  ].join('\n');
+}
+
+export function getFavorisSitemapXml(lastModified = new Date()): string {
+  return buildSitemapXml([
+    {
+      loc: `${FAVORIS_PUBLIC_ORIGIN}/`,
+      lastmod: lastModified.toISOString(),
+      changefreq: 'weekly',
+      priority: 1,
+    },
+  ]);
+}
+
+export function getFavorisRobotsTxt(): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /dashboard/',
+    '',
+    `Sitemap: ${FAVORIS_PUBLIC_ORIGIN}/sitemap.xml`,
+    `Host: ${FAVORIS_PUBLIC_ORIGIN}`,
   ].join('\n');
 }

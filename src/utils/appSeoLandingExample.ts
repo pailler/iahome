@@ -12,6 +12,7 @@ export type AppSeoLandingInput = {
   features: string[];
   faqs: FaqPair[];
   howToSteps: { name: string; text: string }[];
+  ogImage?: string;
 };
 
 function resolveSeoUrl(pathOrUrl: string): string {
@@ -37,7 +38,7 @@ export function getAppSeoLandingJsonLd(input: AppSeoLandingInput) {
         about: { '@id': `${landingUrl}#software` },
         primaryImageOfPage: {
           '@type': 'ImageObject',
-          url: `${SITE_URL}/images/code-learning.jpg`,
+          url: input.ogImage ?? `${SITE_URL}/og-image.jpg`,
         },
       },
       {
