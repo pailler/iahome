@@ -11,7 +11,7 @@
 
 
 
-Documentation de reprise pour comprendre, exploiter, modifier et faire évoluer l'écosystème hébergé sur le **PC Windows** (`192.168.1.150`), le **NAS Synology** production (`192.168.1.130`) et le **NAS de sauvegarde** (`192.168.1.140`).
+Documentation de reprise pour comprendre, exploiter, modifier et faire évoluer l'écosystème hébergé sur le **poste Windows de développement** (`192.168.1.150`, dépôt Git, GPU, tunnel `cloudflared`), l’**hôte Docker production iahome** (`192.168.1.58`, conteneur `:3000`), le **NAS Synology** production (`192.168.1.130`) et le **NAS de sauvegarde** (`192.168.1.140`).
 
 
 
@@ -26,6 +26,19 @@ Documentation de reprise pour comprendre, exploiter, modifier et faire évoluer 
 | ha.regispailler.fr | https://ha.regispailler.fr |
 
 **Dépôts** : `C:\Users\AAA\Documents\iahome` · `C:\Users\AAA\Documents\ambiancesphotos`
+
+**Dernière révision guide** : octobre 2026 (tunnel, landings SEO, contact@, navigation 2026).
+
+## Mises à jour majeures (2026)
+
+- **Production iahome** : le tunnel `iahome-new` cible l’hôte Docker **`192.168.1.58:3000`** (conteneur `iahome-app`), pas seulement `localhost` sur le poste dev.
+- **Landings SEO `*.iahome.fr`** : 16 produits documentés dans `src/data/subdomainSeoManifest.ts` (photobooth, code-learning, detecteur-ia, favoris, tts, pdf, resas, reveil, etc.) — landings servies par Next.js `:3000`, apps backend sur ports dédiés.
+- **Navigation vitrine** : bandeau **Applications · Entreprises · Particuliers · Blog** (`HeaderQuickNav`), section **Aide aux particuliers** → `/aide-aux-debutants`, formations → `/formation`.
+- **Contact public** : **`contact@iahome.fr`** (Cloudflare Email Routing → Hotmail) ; formulaire `/contact` et API Resend (`noreply@iahome.fr` → `contact@`).
+- **Messagerie Cloudflare** : Compute → Email Service → Email Routing (pas l’URL `/email/routing` du dashboard, souvent 404).
+- **Portfolio photo** : `ambiancesphotos.fr` et `photo.regispailler.fr` → **`127.0.0.1:9003`** sur la machine qui exécute `cloudflared` (proxy vers stack NAS).
+- **regispailler.fr** : portail local `:8880`, **Navidrome** (`music` / `navidrome`), **adam** / **playlists**, **kuma**, **minecraft** (TCP → `192.168.1.150:25565`).
+- **Table tunnel** : section [Sous-domaines](#sec-02-iahome) régénérée via `docs/ARCHITECTURE-NUMERIQUE/sync-guide-tunnel-table.py`.
 
 ## Table des matières
 
@@ -117,7 +130,7 @@ Documentation de reprise pour comprendre, exploiter, modifier et faire évoluer 
 
 ## Schéma global
 
-> **Résumé —** Diagramme Mermaid : Internet → Cloudflare → PC 192.168.1.150 / NAS prod 130 / NAS sauvegarde 140 / VM HA 51.
+> **Résumé —** Diagramme Mermaid : Internet → Cloudflare → tunnel sur PC `.150` → hôte Docker iahome `.58:3000`, NAS prod 130, NAS sauvegarde 140, VM HA 51.
 
 
 
@@ -132,20 +145,19 @@ flowchart TB
         CF[Cloudflare DNS + SSL]
     end
 
-    subgraph PC["PC Windows 192.168.1.150 — Documents\\iahome"]
+    subgraph PC["PC Windows 192.168.1.150 — tunnel + dev"]
         TUN1[Tunnel cloudflared iahome-new]
-        DOCKER[Docker Desktop]
+        GIT[Dépôt iahome · cloudflared]
+        PHOTO_TUN[Proxy tunnel photo → NAS :9003]
+        TUN1 --> GIT
+        TUN1 --> PHOTO_TUN
+    end
+
+    subgraph HOST58["Hôte LAN 192.168.1.58 — Docker prod"]
         IAHOME[iahome-app :3000]
-        GRADIO[Apps Gradio :7880-7887]
-        ESS[Essentiels :7006,8081,8085…]
-        PHOTOBOOTH[photobooth :7885]
-        GPU[ComfyUI :8188, Fooocus :7870…]
-        TUN1 --> DOCKER
-        DOCKER --> IAHOME
-        DOCKER --> ESS
-        DOCKER --> PHOTOBOOTH
-        TUN1 --> GRADIO
-        TUN1 --> GPU
+        ESS[Essentiels · Gradio · GPU]
+        TUN1 --> IAHOME
+        TUN1 --> ESS
     end
 
     subgraph NAS["NAS Synology production 192.168.1.130"]
@@ -177,7 +189,7 @@ flowchart TB
 
 ## Rôle de chaque machine
 
-> **Résumé —** Qui fait quoi : PC 192.168.1.150 (iahome + tunnel), NAS prod 130 (photo, n8n), NAS sauvegarde 140, VM HA 51.
+> **Résumé —** Qui fait quoi : PC `.150` (tunnel, dev), hôte `.58` (iahome prod), NAS prod 130 (photo, n8n), NAS sauvegarde 140, VM HA 51.
 
 
 
@@ -189,9 +201,9 @@ flowchart TB
 
 
 
-### PC Windows (`192.168.1.150`) — poste principal de développement et production iahome
+### PC Windows (`192.168.1.150`) — développement, tunnel, GPU
 
-> **Résumé —** PC `192.168.1.150` : iahome.fr (Docker), tunnel Cloudflare `iahome-new`, apps Gradio, ComfyUI/Fooocus, dépôt Git `Documents\iahome`.
+> **Résumé —** PC `192.168.1.150` : dépôt Git, `cloudflared` (`iahome-new`), apps IA locales (ComfyUI, Fooocus), proxy tunnel photo → NAS :9003.
 
 
 
@@ -201,11 +213,18 @@ flowchart TB
 
 
 - **IP LAN** : `192.168.1.150`
-- Héberge **iahome.fr** et la majorité des sous-domaines `*.iahome.fr`
-- Exécute **Docker Desktop** avec les conteneurs de production
-- Fait tourner le **tunnel Cloudflare** `iahome-new` (fichier `cloudflare-active-config.yml`)
-- Sert aussi certaines apps **hors Docker** (Gradio Python, ComfyUI :8188, RuinedFooocus :7870, CogStudio :8080, serveur statique Home Assistant ressources)
-- Dépôt Git principal : `C:\Users\AAA\Documents\iahome`
+- **Tunnel Cloudflare** `iahome-new` (`cloudflare-active-config.yml`) — le connecteur tourne ici ; les routes `127.0.0.1` du YAML pointent donc ce PC
+- **Production iahome.fr** : conteneur Docker sur **`192.168.1.58:3000`** (hôte LAN dédié, image `iahome-app`) — c’est la cible du tunnel pour `iahome.fr` et la plupart des landings `:3000`
+- Apps **hors conteneur Next** selon le YAML : ComfyUI, CogStudio, whisper, librespeed, etc. sur **`.58`** ou **`.150`** (voir tableau tunnel)
+- Dépôt Git et builds : `C:\Users\AAA\Documents\iahome` (`npm run build` puis `docker compose -f docker-compose.prod.yml …` sur l’hôte qui exécute Docker prod)
+- **Minecraft** public : route TCP tunnel → `192.168.1.150:25565`
+
+### Hôte Docker iahome (`192.168.1.58`)
+
+> **Résumé —** Machine LAN qui exécute **`iahome-app`** (port **3000**), Traefik et la majorité des services `*.iahome.fr` référencés dans le tunnel.
+
+- Cible tunnel : `http://192.168.1.58:3000` pour le site, landings SEO et modules proxifiés par Next.js
+- Ports applicatifs exposés via tunnel : ex. `8085`, `8093`, `8123`, `8188`, `9002`, etc. (cf. tableau auto)
 
 
 
@@ -351,8 +370,10 @@ Traefik est utile surtout pour les domaines `regispailler.fr` pointant vers le N
 
 
 
-|----|------------|
-| `192.168.1.150` | PC Windows (production iahome, tunnel, apps IA locales) |
+| IP / hôte | Rôle |
+|-----------|------|
+| `192.168.1.150` | PC Windows (dépôt Git, tunnel `cloudflared`, GPU local, Minecraft TCP) |
+| `192.168.1.58` | Hôte Docker **production iahome** (`iahome-app` :3000, essentiels tunnel) |
 | `192.168.1.130` | NAS Synology production (portfolio, n8n, immo) |
 | `192.168.1.140` | NAS Synology sauvegarde (Hyper Backup, snapshots) |
 | `192.168.1.51` | VM Home Assistant |
@@ -437,7 +458,7 @@ Site public : **https://iahome.fr**
 
 ## Où est-elle hébergée ?
 
-> **Résumé —** Carte d’hébergement iahome : conteneur `iahome-app` sur PC (port 3000), Traefik local, Supabase et Stripe en SaaS, tunnel Cloudflare sur le PC — le tableau détaille chaque brique et son emplacement physique ou cloud.
+> **Résumé —** Carte d’hébergement iahome : conteneur `iahome-app` sur **`192.168.1.58:3000`**, tunnel `cloudflared` sur le PC `.150`, Supabase et Stripe en SaaS — tableau ci-dessous.
 
 
 
@@ -455,11 +476,12 @@ Site public : **https://iahome.fr**
 > **Ce tableau** : Où tourne chaque brique iahome : PC (Docker/Traefik), SaaS (Supabase/Stripe), Cloudflare tunnel.
 | Composant | Hébergement | Détail |
 |-----------|-------------|--------|
-| Application principale | **PC Windows** | Conteneur Docker `iahome-app`, port **3000** |
+| Application principale | **Hôte LAN `192.168.1.58`** | Conteneur Docker `iahome-app`, port **3000** (build depuis le dépôt sur `.150`) |
 | Fichiers statiques | Image Docker | Dossier `public/` copié au build |
 | Base de données / auth | **Cloud Supabase** | Hors PC (SaaS) |
 | Paiements | **Stripe** | Webhooks configurés sur domaine regispailler |
-| Tunnel public | **Cloudflare** | `cloudflared` sur le PC → `localhost:3000` |
+| Tunnel public | **Cloudflare** | `cloudflared` (`iahome-new`) → **`http://192.168.1.58:3000`** pour iahome.fr |
+| E-mail contact | **Cloudflare Email Routing** | `contact@iahome.fr` → boîte personnelle (forward) |
 | Reverse proxy local | **Traefik** | Conteneur `iahome-traefik` (ports 80, 443, 8080) |
 
 **Dépôt source** : `C:\Users\AAA\Documents\iahome`
@@ -504,11 +526,18 @@ Site public : **https://iahome.fr**
 | Ressource | URL |
 |-----------|-----|
 | Site principal | https://iahome.fr |
-| Tarifs / photobooth | https://iahome.fr/pricing2 |
-| Page photobooth découverte | https://iahome.fr/photobooth-decouverte.html |
-| Photobooth app | https://photobooth.iahome.fr |
+| Catalogue applis | https://iahome.fr/applis |
+| Formations (Entreprises) | https://iahome.fr/formation |
+| Aide aux particuliers | https://iahome.fr/aide-aux-debutants |
+| Blog / articles | https://iahome.fr/blog |
+| Tarifs / crédits | https://iahome.fr/pricing2 |
+| Contact | https://iahome.fr/contact · **contact@iahome.fr** |
+| Landing photobooth (SEO) | https://photobooth.iahome.fr |
 | Apprendre autrement | https://apprendre-autrement.iahome.fr |
-| Ressources Home Assistant | https://homeassistant.iahome.fr |
+| Favoris | https://favoris.iahome.fr |
+| Détecteur IA (landing) | https://detecteur-ia.iahome.fr |
+| Ressources Home Assistant (site) | https://homeassistant.iahome.fr |
+| Instance domotique réelle | https://ha.regispailler.fr |
 
 
 
@@ -625,8 +654,8 @@ Fichier : `docker-services\essentiels\docker-compose.yml`
 | Animagine XL | 7883 | https://animaginexl.iahome.fr |
 | Florence-2 | 7884 | https://florence2.iahome.fr |
 | MuseTalk | 7886 | https://musetalk.iahome.fr |
-| ComfyUI | 8188 (`192.168.1.150`, PC) | https://comfyui.iahome.fr |
-| RuinedFooocus | 7870 (`192.168.1.150`, PC) | https://ruinedfooocus.iahome.fr |
+| ComfyUI | 8188 (`192.168.1.58`) | https://comfyui.iahome.fr |
+| RuinedFooocus | landing `:3000` + backend GPU (cf. fiche module) | https://ruinedfooocus.iahome.fr |
 
 Démarrage groupé : `.\scripts\start-all-apps.ps1` ou `.\scripts\start-apps-gradio-et-homeassistant.ps1`
 
@@ -634,9 +663,27 @@ Démarrage groupé : `.\scripts\start-all-apps.ps1` ou `.\scripts\start-apps-gra
 
 
 
+## Landings SEO `*.iahome.fr` (2026)
+
+> **Résumé —** 16 sous-domaines produits servent une **landing Next.js** (SEO, JSON-LD, CTA connexion) ; la config est centralisée dans le code, pas dupliquée dans 16 fichiers layout.
+
+| Élément | Détail |
+|---------|--------|
+| Manifeste | `src/data/subdomainSeoManifest.ts` — clés `SUBDOMAIN_LANDING_KEYS` |
+| Builder | `src/utils/buildProductLandingSeo.ts` + layouts `src/app/(product-landings)/…` |
+| Hosts publics | `src/utils/productLandingHosts.ts` |
+| Tunnel | Hostnames `*.iahome.fr` → souvent **`192.168.1.58:3000`** (Next) ; backends Gradio/Docker sur ports dédiés (voir tableau tunnel) |
+| Nouvelle landing | Ajouter clé au manifeste, host, middleware/sitemap si besoin, route dans `cloudflare-active-config.yml`, regénérer le tableau guide |
+
+Liste des 16 landings : photobooth, code-learning, psitransfer, metube, ruinedfooocus, resas-system, apprendre-autrement, reveil, stablediffusion, detecteur-ia, favoris, tts, pdf, administration, birefnet, florence2.
+
+---
+
+
+
 ## Sous-domaines iahome.fr (liste complète tunnel)
 
-> **Résumé —** Table de routage tunnel : chaque sous-domaine public `*.iahome.fr` pointe vers un port local (PC) ou une IP LAN — indispensable pour corriger un 502 ou ajouter une nouvelle route Cloudflare.
+> **Résumé —** Table de routage tunnel : chaque hostname public pointe vers une origine LAN — indispensable pour corriger un 502 ou ajouter une route Cloudflare (regénération auto possible).
 
 
 
@@ -648,39 +695,94 @@ Démarrage groupé : `.\scripts\start-all-apps.ps1` ou `.\scripts\start-apps-gra
 
 Source : `cloudflare-active-config.yml`
 
+<!-- TUNNEL-TABLE-AUTO:START -->
+
+> **Ce tableau** : Généré automatiquement depuis `cloudflare-active-config.yml` (mise à jour 2026).
+
+| Hostname public | Origine (service tunnel) |
+|-----------------|---------------------------|
+| `kuma.regispailler.fr` | `http://192.168.1.130:3001` |
+| `iahome.fr` | `http://192.168.1.58:3000` |
+| `www.iahome.fr` | `http://192.168.1.58:3000` |
+| `code-learning.iahome.fr` | `http://192.168.1.58:3000` |
+| `detecteur-ia.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.detecteur-ia.iahome.fr` | `http://192.168.1.58:3000` |
+| `photobooth.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.photobooth.iahome.fr` | `http://192.168.1.58:3000` |
+| `qrcodes.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.qrcodes.iahome.fr` | `http://192.168.1.58:3000` |
+| `librespeed.iahome.fr` | `http://192.168.1.58:8085` |
+| `whisper.iahome.fr` | `http://192.168.1.58:8093` |
+| `psitransfer.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.psitransfer.iahome.fr` | `http://192.168.1.58:3000` |
+| `metube.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.metube.iahome.fr` | `http://192.168.1.58:3000` |
+| `animaginexl.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.animaginexl.iahome.fr` | `http://192.168.1.58:3000` |
+| `pdf.iahome.fr` | `http://192.168.1.58:8086` |
+| `photomaker.iahome.fr` | `http://192.168.1.58:7881` |
+| `birefnet.iahome.fr` | `http://192.168.1.58:7882` |
+| `musetalk.iahome.fr` | `http://192.168.1.58:7886` |
+| `florence2.iahome.fr` | `http://192.168.1.58:7884` |
+| `photo-vivante.iahome.fr` | `http://192.168.1.58:7887` |
+| `stablediffusion.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.stablediffusion.iahome.fr` | `http://192.168.1.58:3000` |
+| `comfyui.iahome.fr` | `http://192.168.1.58:8188` |
+| `ruinedfooocus.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.ruinedfooocus.iahome.fr` | `http://192.168.1.58:3000` |
+| `cogstudio.iahome.fr` | `http://192.168.1.58:8080` |
+| `meeting-reports.iahome.fr` | `http://192.168.1.58:3050` |
+| `hunyuan3d.iahome.fr` | `http://192.168.1.58:3000` |
+| `homeassistant.iahome.fr` | `http://192.168.1.58:8123` |
+| `regispailler.fr` | `http://127.0.0.1:8880` |
+| `www.regispailler.fr` | `http://127.0.0.1:8880` |
+| `nas.regispailler.fr` | `http://192.168.1.130:6401` |
+| `portainer.regispailler.fr` | `http://192.168.1.130:9000` |
+| `portainerpc.regispailler.fr` | `http://127.0.0.1:9002` |
+| `vaultwarden.regispailler.fr` | `http://192.168.1.130:8222` |
+| `n8n.regispailler.fr` | `http://192.168.1.130:5678` |
+| `immo.regispailler.fr` | `http://127.0.0.1:3054` |
+| `ha.regispailler.fr` | `http://192.168.1.51:8123` |
+| `ma.regispailler.fr` | `http://192.168.1.51:8095` |
+| `apprendre-autrement.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.apprendre-autrement.iahome.fr` | `http://192.168.1.58:3000` |
+| `prompt-generator.iahome.fr` | `http://192.168.1.58:3002` |
+| `cv.iahome.fr` | `http://192.168.1.58:3000` |
+| `favoris.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.favoris.iahome.fr` | `http://192.168.1.58:3000` |
+| `voice-isolation.iahome.fr` | `http://192.168.1.58:8100` |
+| `tts.iahome.fr` | `http://192.168.1.58:3000` |
+| `vote.iahome.fr` | `http://192.168.1.58:7890` |
+| `reveil.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.reveil.iahome.fr` | `http://192.168.1.58:3000` |
+| `reveil-intelligent.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.reveil-intelligent.iahome.fr` | `http://192.168.1.58:3000` |
+| `portainer.iahome.fr` | `http://192.168.1.58:9002` |
+| `resas.iahome.fr` | `http://192.168.1.58:3000` |
+| `www.resas.iahome.fr` | `http://192.168.1.58:3000` |
+| `game.iahome.fr` | `http://192.168.1.58:5000` |
+| `minecraft.iahome.fr` | `tcp://192.168.1.150:25565` |
+| `adam.regispailler.fr` | `http://127.0.0.1:8880` |
+| `playlists.regispailler.fr` | `http://127.0.0.1:8880` |
+| `navidrome.regispailler.fr` | `http://192.168.1.130:4533` |
+| `music.regispailler.fr` | `http://192.168.1.130:4533` |
+| `photo.regispailler.fr` | `http://127.0.0.1:9003` |
+| `ambiancesphotos.fr` | `http://127.0.0.1:9003` |
+| `www.ambiancesphotos.fr` | `http://127.0.0.1:9003` |
+
+<!-- TUNNEL-TABLE-AUTO:END -->
 
 
 
 
 
-> **Ce tableau** : Routage tunnel Cloudflare : sous-domaine public → port local PC ou IP LAN (ex. 192.168.1.51:8123).
-| Sous-domaine | Origine locale |
-|--------------|----------------|
-| iahome.fr, www | localhost:3000 |
-| qrcodes | 127.0.0.1:7006 |
-| librespeed | localhost:8085 |
-| whisper | localhost:8093 |
-| psitransfer | localhost:8087 |
-| metube | localhost:8081 |
-| pdf | localhost:8086 |
-| photomaker | 127.0.0.1:7881 |
-| birefnet | 127.0.0.1:7882 |
-| animaginexl | 127.0.0.1:7883 |
-| florence2 | 127.0.0.1:7884 |
-| stablediffusion | 127.0.0.1:7880 |
-| comfyui | 192.168.1.150:8188 |
-| ruinedfooocus | 192.168.1.150:7870 |
-| cogstudio | 192.168.1.150:8080 |
-| meeting-reports | localhost:3050 |
-| hunyuan3d | localhost:8888 |
-| homeassistant | localhost:8123 |
-| apprendre-autrement | 127.0.0.1:9001 |
-| prompt-generator | 127.0.0.1:3002 |
-| voice-isolation | localhost:8100 |
-| portainer | localhost:9002 |
-| photobooth, www.photobooth | 127.0.0.1:7885 |
 
-> `homeassistant.iahome.fr` sert le dossier `essentiels\codes-ha` via `python -m http.server 8123` — ce n’est **pas** l’instance domotique.
+
+> **Notes (2026)**  
+> - **`127.0.0.1`** dans le YAML = machine où tourne le connecteur `cloudflared` (souvent le PC dev `.150`).  
+> - **`192.168.1.58`** = hôte LAN principal des conteneurs iahome / essentiels exposés au tunnel.  
+> - **`homeassistant.iahome.fr`** → ressources YAML statiques (`essentiels\codes-ha`, port **8123**) — **distinct** de **`ha.regispailler.fr`** (instance domotique VM `.51`).  
+> - Regénérer le tableau : `python docs/ARCHITECTURE-NUMERIQUE/sync-guide-tunnel-table.py`
 
 ---
 
@@ -698,16 +800,23 @@ Source : `cloudflare-active-config.yml`
 
 
 
-### Modifier le site (pages, images statiques)
+### Modifier le site (Next.js, `src/`, landings SEO)
 
-1. Éditer dans `public/` ou le code `src/`
-2. Pour les fichiers statiques seuls (ex. `public/photobooth-decouverte.html`) :
+1. Éditer dans `src/` ou `public/` sur le dépôt (`C:\Users\AAA\Documents\iahome`)
+2. **Build Next** (recommandé avant image Docker) :
    ```powershell
    cd C:\Users\AAA\Documents\iahome
-   docker compose -f docker-compose.prod.yml build iahome-app
-   docker compose -f docker-compose.prod.yml up -d --force-recreate iahome-app
+   npm run build
    ```
-3. Purger Cloudflare : `POST http://localhost:3000/api/purge-cloudflare-cache`
+3. Rebuild et redémarrage prod (sur l’hôte qui exécute Docker, souvent `.58`) :
+   ```powershell
+   docker compose -f docker-compose.prod.yml up -d --build --force-recreate iahome-app
+   ```
+4. Purger Cloudflare : `POST https://iahome.fr/api/purge-cloudflare-cache` (auth admin) ou script redeploy
+
+### Fichiers statiques seuls (`public/`)
+
+Même commandes Docker ; un `npm run build` n’est pas toujours nécessaire si seul `public/` change et que l’image recopie le dossier au build.
 
 ### Redéploiement complet
 
@@ -1126,7 +1235,27 @@ Modèle : `.env.synology.example`
 
 
 
-Le domaine **regispailler.fr** regroupe des services **personnels ou métier**, distincts de la marque commerciale **iahome.fr**. Ils sont exposés via **Cloudflare Tunnel** (PC) et/ou **Traefik** (PC, routage vers NAS ou LAN).
+Le domaine **regispailler.fr** regroupe des services **personnels ou métier**, distincts de la marque commerciale **iahome.fr**. Ils sont exposés via **Cloudflare Tunnel** (`cloudflare-active-config.yml` sur le PC) et/ou **Traefik** (routage vers NAS ou LAN).
+
+---
+
+
+
+## regispailler.fr — portail et alias `:8880` (2026)
+
+> **Résumé —** Site vitrine / hub perso sur le PC (port local **8880**) ; plusieurs hostnames tunnel pointent la même origine `127.0.0.1:8880`.
+
+| Hostname | Origine tunnel |
+|----------|----------------|
+| https://regispailler.fr · https://www.regispailler.fr | `127.0.0.1:8880` |
+| https://adam.regispailler.fr | `127.0.0.1:8880` |
+| https://playlists.regispailler.fr | `127.0.0.1:8880` |
+
+**Musique** : https://music.regispailler.fr et https://navidrome.regispailler.fr → NAS **`192.168.1.130:4533`** (Navidrome).
+
+**Monitoring** : https://kuma.regispailler.fr → NAS **`192.168.1.130:3001`** (Uptime Kuma).
+
+**Portainer PC** : https://portainerpc.regispailler.fr → `127.0.0.1:9002`.
 
 ---
 
@@ -1481,16 +1610,22 @@ Documentation : `docs/INSTALLATION-N8N-NAS.md`, `docs/CLOUDFLARE-N8N-SETUP.md`, 
 
 
 
-> **Ce tableau** : Routage tunnel Cloudflare : sous-domaine public → port local PC ou IP LAN (ex. 192.168.1.51:8123).
-| Sous-domaine | Service | Hôte | Port | Config |
-|--------------|---------|------|------|--------|
-| ha.regispailler.fr | Home Assistant VM | 192.168.1.51 | 8123 | `cloudflare-active-config.yml` |
-| immo.regispailler.fr | Immobilier | NAS | 3001 (interne) | `traefik/dynamic/real-estate.yml` |
-| n8n.regispailler.fr | n8n | NAS | 5678 | `traefik/dynamic/n8n.yml` |
-| resas.regispailler.fr | Réservations | PC | 5000 | `traefik/dynamic/resas.yml` |
-| home.regispailler.fr | Webhooks Stripe | (iahome) | 3000 | Stripe Dashboard |
-| photo.regispailler.fr | Portfolio photo | NAS | 9003 | `ambiancesphotos/cloudflared/` |
-| stablediffusion.regispailler.fr | SD (alt.) | PC / LAN | 7880 | `.env.local` |
+> **Ce tableau** : Routage tunnel Cloudflare regispailler (2026) — vérifier aussi le [tableau auto iahome](#sec-02-iahome) pour les hostnames mixtes.
+| Hostname | Service | Origine tunnel |
+|----------|---------|----------------|
+| regispailler.fr, www, adam, playlists | Portail perso | `127.0.0.1:8880` |
+| ha.regispailler.fr | Home Assistant VM | `192.168.1.51:8123` |
+| immo.regispailler.fr | Immobilier | `127.0.0.1:3054` |
+| n8n.regispailler.fr | n8n | `192.168.1.130:5678` |
+| nas.regispailler.fr | DSM / fichiers | `192.168.1.130:6401` |
+| portainer.regispailler.fr | Portainer NAS | `192.168.1.130:9000` |
+| portainerpc.regispailler.fr | Portainer PC | `127.0.0.1:9002` |
+| vaultwarden.regispailler.fr | Coffre mots de passe | `192.168.1.130:8222` |
+| kuma.regispailler.fr | Uptime Kuma | `192.168.1.130:3001` |
+| music / navidrome | Navidrome | `192.168.1.130:4533` |
+| photo.regispailler.fr | Portfolio (alias) | `127.0.0.1:9003` → NAS :9003 |
+| home.regispailler.fr | Webhooks Stripe | iahome (Stripe Dashboard) |
+| resas.regispailler.fr | Réservations jeux | PC :5000 · aussi `resas.iahome.fr` → `:3000` |
 
 ---
 
@@ -1639,6 +1774,22 @@ Créer une collection par plateforme :
 
 - Renouveler les clés API sensibles (Stripe webhook, Cloudflare) après transmission du coffre
 - Vérifier trimestriellement que Bitwarden est à jour avec les `.env` réels
+
+---
+
+## E-mail public iahome.fr (2026)
+
+> **Résumé —** Adresse affichée **`contact@iahome.fr`** ; réception via **Cloudflare Email Routing** ; envoi formulaire via **Resend**.
+
+| Canal | Détail |
+|-------|--------|
+| Adresse vitrine | `IAHOME_PUBLIC_CONTACT_EMAIL` dans `src/utils/siteNavigation.ts` → **`contact@iahome.fr`** |
+| Formulaire | `POST /api/contact` → Resend **`from`** `RESEND_FROM_EMAIL` (ex. `noreply@iahome.fr`) → **`to`** `contact@iahome.fr` |
+| Réception | Dashboard Cloudflare → **Compute → Email Service → Email Routing** — règle forward vers boîte personnelle (ex. Hotmail) |
+| Script API | `scripts/setup-cloudflare-email-routing-contact.ps1` (token `CLOUDFLARE_API_TOKEN` avec droits Email Routing) |
+| Réponses manuelles | Depuis Hotmail/Outlook : utiliser **Répondre à** `contact@iahome.fr` (comptes gratuits n’envoient pas « De : contact@ ») |
+
+Ne pas committer les tokens Cloudflare ni les clés Resend.
 
 ---
 
@@ -2079,7 +2230,9 @@ Pour chaque entrée : **Nom** · **URL** (dashboard) · **Identifiant** · **Mot
 | ☐ | Registrar iahome.fr | OVH, Gandi, Cloudflare Registrar… |
 | ☐ | Registrar regispailler.fr | |
 | ☐ | Registrar ambiancesphotos.fr | |
-| ☐ | Email contact / formateur | Boîtes utilisées dans Resend / CONTACT_EMAIL |
+| ☐ | Cloudflare Email Routing | Règle `contact@iahome.fr`, dashboard Compute → Email Service |
+| ☐ | Email contact iahome | `contact@iahome.fr` (forward) · Resend `RESEND_FROM_EMAIL` / `RESEND_API_KEY` |
+| ☐ | Email formateur / CNFPT | Boîtes pro (ex. CNFPT 78) distinctes du forward contact |
 
 
 
@@ -2625,7 +2778,7 @@ Documentation extended : `docs/FIX-N8N-502-*.md`, `docs/INSTALLATION-N8N-NAS.md`
 
 ## 7.1. Pages vitrine et navigation
 
-> **Résumé —** Pages marketing publiques sans login : accueil, argumentaire B2B, avantages, à propos, contact, FAQ, inscription — toutes servies par Next.js sous `src/app/`.
+> **Résumé —** Pages marketing sans login : accueil, **Entreprises** (`/formation`), **Particuliers** (`/aide-aux-debutants`), blog, contact — menu mobile/desktop **`HeaderQuickNav`** + **`Header.tsx`** (`src/utils/siteNavigation.ts`).
 
 
 
@@ -2658,8 +2811,8 @@ Documentation extended : `docs/FIX-N8N-502-*.md`, `docs/INSTALLATION-N8N-NAS.md`
 |---|---|
 | **URL** | https://iahome.fr/ |
 | **Accès** | 🌐 Public |
-| **Rôle** | Page d’entrée de la plateforme : présentation IAHome, modules mis en avant, appels à l’action (inscription, tarifs) |
-| **Modifier** | `src/app/page.tsx`, composants home, images `public/images/` |
+| **Rôle** | Page d’entrée : bandeau *« Un seul espace pour utiliser l’IA, se former et simplifier le numérique »* (`IAHOME_WELCOME_*`), modules mis en avant, lien aide particuliers |
+| **Modifier** | `src/app/page.tsx`, `HomeInteractive.tsx`, `src/utils/siteNavigation.ts`, `Header.tsx` |
 
 
 
@@ -2766,12 +2919,25 @@ Documentation extended : `docs/FIX-N8N-502-*.md`, `docs/INSTALLATION-N8N-NAS.md`
 |---|---|
 | **URL** | https://iahome.fr/contact |
 | **Accès** | 🌐 Public |
-| **Rôle** | Formulaire ou coordonnées support / partenariats |
-| **Modifier** | `src/app/contact/page.tsx` |
+| **Rôle** | Formulaire → API Resend ; e-mail affiché **`contact@iahome.fr`** (routing Cloudflare) |
+| **Modifier** | `src/app/contact/page.tsx`, `src/app/api/contact/route.ts` |
 
 
 
-### 7.1.6. Communauté — `/community`
+### 7.1.6. Aide aux particuliers — `/aide-aux-debutants`
+
+> **Résumé —** Fiche **Aide aux particuliers** : offre accompagnement numérique, hero photo, CTA contact — entrée menu **Particuliers**.
+
+| | |
+|---|---|
+| **URL** | https://iahome.fr/aide-aux-debutants |
+| **Accès** | 🌐 Public |
+| **Rôle** | Vitrine B2C : séances, tarifs indicatifs, `contact@iahome.fr`, image `public/images/particuliers/aide-informatique-particuliers.jpg` |
+| **Modifier** | `src/app/aide-aux-debutants/page.tsx`, `src/utils/particuliersMarketing.ts`, `ParticuliersAideHeroVisual.tsx` |
+
+
+
+### 7.1.7. Communauté — `/community`
 
 > **Résumé —** Fiche **Communauté** (`/community`) : URL publique, niveau d’accès (public/auth/admin), rôle métier et fichier source à modifier.
 
@@ -2798,7 +2964,7 @@ Documentation extended : `docs/FIX-N8N-502-*.md`, `docs/INSTALLATION-N8N-NAS.md`
 
 
 
-### 7.1.7. Recherche — `/search`
+### 7.1.8. Recherche — `/search`
 
 > **Résumé —** Fiche **Recherche** (`/search`) : URL publique, niveau d’accès (public/auth/admin), rôle métier et fichier source à modifier.
 

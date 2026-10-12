@@ -108,10 +108,13 @@ regispailler.fr (domotique, immo, n8n…), avec infrastructure
 PC/NAS/Cloudflare, Bitwarden et catalogues page par page.</p>
 </blockquote>
 <p>Documentation de reprise pour comprendre, exploiter, modifier et
-faire évoluer l’écosystème hébergé sur le <strong>PC Windows</strong>
-(<code>192.168.1.150</code>), le <strong>NAS Synology</strong>
-production (<code>192.168.1.130</code>) et le <strong>NAS de
-sauvegarde</strong> (<code>192.168.1.140</code>).</p>
+faire évoluer l’écosystème hébergé sur le <strong>poste Windows de
+développement</strong> (<code>192.168.1.150</code>, dépôt Git, GPU,
+tunnel <code>cloudflared</code>), l’<strong>hôte Docker production
+iahome</strong> (<code>192.168.1.58</code>, conteneur
+<code>:3000</code>), le <strong>NAS Synology</strong> production
+(<code>192.168.1.130</code>) et le <strong>NAS de sauvegarde</strong>
+(<code>192.168.1.140</code>).</p>
 <blockquote>
 <p><strong>Ce tableau</strong> : Les trois plateformes publiques et leur
 URL : iahome (commercial), ambiancesphotos (portfolio), ha.regispailler
@@ -121,6 +124,46 @@ https://iahome.fr | | ambiancesphotos.fr | https://ambiancesphotos.fr |
 </blockquote>
 <p><strong>Dépôts</strong> : <code>C:\Users\AAA\Documents\iahome</code>
 · <code>C:\Users\AAA\Documents\ambiancesphotos</code></p>
+<p><strong>Dernière révision guide</strong> : octobre 2026 (tunnel,
+landings SEO, contact@, navigation 2026).</p>
+<h2 id="mises-à-jour-majeures-2026">Mises à jour majeures (2026)</h2>
+<ul>
+<li><strong>Production iahome</strong> : le tunnel
+<code>iahome-new</code> cible l’hôte Docker
+<strong><code>192.168.1.58:3000</code></strong> (conteneur
+<code>iahome-app</code>), pas seulement <code>localhost</code> sur le
+poste dev.</li>
+<li><strong>Landings SEO <code>*.iahome.fr</code></strong> : 16 produits
+documentés dans <code>src/data/subdomainSeoManifest.ts</code>
+(photobooth, code-learning, detecteur-ia, favoris, tts, pdf, resas,
+reveil, etc.) — landings servies par Next.js <code>:3000</code>, apps
+backend sur ports dédiés.</li>
+<li><strong>Navigation vitrine</strong> : bandeau <strong>Applications ·
+Entreprises · Particuliers · Blog</strong>
+(<code>HeaderQuickNav</code>), section <strong>Aide aux
+particuliers</strong> → <code>/aide-aux-debutants</code>, formations →
+<code>/formation</code>.</li>
+<li><strong>Contact public</strong> :
+<strong><code>contact@iahome.fr</code></strong> (Cloudflare Email
+Routing → Hotmail) ; formulaire <code>/contact</code> et API Resend
+(<code>noreply@iahome.fr</code> → <code>contact@</code>).</li>
+<li><strong>Messagerie Cloudflare</strong> : Compute → Email Service →
+Email Routing (pas l’URL <code>/email/routing</code> du dashboard,
+souvent 404).</li>
+<li><strong>Portfolio photo</strong> : <code>ambiancesphotos.fr</code>
+et <code>photo.regispailler.fr</code> →
+<strong><code>127.0.0.1:9003</code></strong> sur la machine qui exécute
+<code>cloudflared</code> (proxy vers stack NAS).</li>
+<li><strong>regispailler.fr</strong> : portail local <code>:8880</code>,
+<strong>Navidrome</strong> (<code>music</code> /
+<code>navidrome</code>), <strong>adam</strong> /
+<strong>playlists</strong>, <strong>kuma</strong>,
+<strong>minecraft</strong> (TCP →
+<code>192.168.1.150:25565</code>).</li>
+<li><strong>Table tunnel</strong> : section <a
+href="#sec-02-iahome">Sous-domaines</a> régénérée via
+<code>docs/ARCHITECTURE-NUMERIQUE/sync-guide-tunnel-table.py</code>.</li>
+</ul>
 <h2 id="table-des-matières">Table des matières</h2>
 <blockquote>
 <p><strong>Résumé —</strong> Index cliquable : Partie I infrastructure
@@ -205,27 +248,27 @@ essentiels.</p>
 <h2 id="schéma-global">Schéma global</h2>
 <blockquote>
 <p><strong>Résumé —</strong> Diagramme Mermaid : Internet → Cloudflare →
-PC 192.168.1.150 / NAS prod 130 / NAS sauvegarde 140 / VM HA 51.</p>
+tunnel sur PC <code>.150</code> → hôte Docker iahome
+<code>.58:3000</code>, NAS prod 130, NAS sauvegarde 140, VM HA 51.</p>
 </blockquote>
 <pre class="mermaid"><code>flowchart TB
     subgraph Internet
         CF[Cloudflare DNS + SSL]
     end
 
-    subgraph PC[&quot;PC Windows 192.168.1.150 — Documents\\iahome&quot;]
+    subgraph PC[&quot;PC Windows 192.168.1.150 — tunnel + dev&quot;]
         TUN1[Tunnel cloudflared iahome-new]
-        DOCKER[Docker Desktop]
+        GIT[Dépôt iahome · cloudflared]
+        PHOTO_TUN[Proxy tunnel photo → NAS :9003]
+        TUN1 --&gt; GIT
+        TUN1 --&gt; PHOTO_TUN
+    end
+
+    subgraph HOST58[&quot;Hôte LAN 192.168.1.58 — Docker prod&quot;]
         IAHOME[iahome-app :3000]
-        GRADIO[Apps Gradio :7880-7887]
-        ESS[Essentiels :7006,8081,8085…]
-        PHOTOBOOTH[photobooth :7885]
-        GPU[ComfyUI :8188, Fooocus :7870…]
-        TUN1 --&gt; DOCKER
-        DOCKER --&gt; IAHOME
-        DOCKER --&gt; ESS
-        DOCKER --&gt; PHOTOBOOTH
-        TUN1 --&gt; GRADIO
-        TUN1 --&gt; GPU
+        ESS[Essentiels · Gradio · GPU]
+        TUN1 --&gt; IAHOME
+        TUN1 --&gt; ESS
     end
 
     subgraph NAS[&quot;NAS Synology production 192.168.1.130&quot;]
@@ -252,32 +295,52 @@ PC 192.168.1.150 / NAS prod 130 / NAS sauvegarde 140 / VM HA 51.</p>
 <hr />
 <h2 id="rôle-de-chaque-machine">Rôle de chaque machine</h2>
 <blockquote>
-<p><strong>Résumé —</strong> Qui fait quoi : PC 192.168.1.150 (iahome +
-tunnel), NAS prod 130 (photo, n8n), NAS sauvegarde 140, VM HA 51.</p>
+<p><strong>Résumé —</strong> Qui fait quoi : PC <code>.150</code>
+(tunnel, dev), hôte <code>.58</code> (iahome prod), NAS prod 130 (photo,
+n8n), NAS sauvegarde 140, VM HA 51.</p>
 </blockquote>
-<h3
-id="pc-windows-192.168.1.150-poste-principal-de-développement-et-production-iahome">PC
-Windows (<code>192.168.1.150</code>) — poste principal de développement
-et production iahome</h3>
+<h3 id="pc-windows-192.168.1.150-développement-tunnel-gpu">PC Windows
+(<code>192.168.1.150</code>) — développement, tunnel, GPU</h3>
 <blockquote>
-<p><strong>Résumé —</strong> PC <code>192.168.1.150</code> : iahome.fr
-(Docker), tunnel Cloudflare <code>iahome-new</code>, apps Gradio,
-ComfyUI/Fooocus, dépôt Git <code>Documents\iahome</code>.</p>
+<p><strong>Résumé —</strong> PC <code>192.168.1.150</code> : dépôt Git,
+<code>cloudflared</code> (<code>iahome-new</code>), apps IA locales
+(ComfyUI, Fooocus), proxy tunnel photo → NAS :9003.</p>
 </blockquote>
 <ul>
 <li><strong>IP LAN</strong> : <code>192.168.1.150</code></li>
-<li>Héberge <strong>iahome.fr</strong> et la majorité des sous-domaines
-<code>*.iahome.fr</code></li>
-<li>Exécute <strong>Docker Desktop</strong> avec les conteneurs de
-production</li>
-<li>Fait tourner le <strong>tunnel Cloudflare</strong>
-<code>iahome-new</code> (fichier
-<code>cloudflare-active-config.yml</code>)</li>
-<li>Sert aussi certaines apps <strong>hors Docker</strong> (Gradio
-Python, ComfyUI :8188, RuinedFooocus :7870, CogStudio :8080, serveur
-statique Home Assistant ressources)</li>
-<li>Dépôt Git principal :
-<code>C:\Users\AAA\Documents\iahome</code></li>
+<li><strong>Tunnel Cloudflare</strong> <code>iahome-new</code>
+(<code>cloudflare-active-config.yml</code>) — le connecteur tourne ici ;
+les routes <code>127.0.0.1</code> du YAML pointent donc ce PC</li>
+<li><strong>Production iahome.fr</strong> : conteneur Docker sur
+<strong><code>192.168.1.58:3000</code></strong> (hôte LAN dédié, image
+<code>iahome-app</code>) — c’est la cible du tunnel pour
+<code>iahome.fr</code> et la plupart des landings
+<code>:3000</code></li>
+<li>Apps <strong>hors conteneur Next</strong> selon le YAML : ComfyUI,
+CogStudio, whisper, librespeed, etc. sur
+<strong><code>.58</code></strong> ou <strong><code>.150</code></strong>
+(voir tableau tunnel)</li>
+<li>Dépôt Git et builds : <code>C:\Users\AAA\Documents\iahome</code>
+(<code>npm run build</code> puis
+<code>docker compose -f docker-compose.prod.yml …</code> sur l’hôte qui
+exécute Docker prod)</li>
+<li><strong>Minecraft</strong> public : route TCP tunnel →
+<code>192.168.1.150:25565</code></li>
+</ul>
+<h3 id="hôte-docker-iahome-192.168.1.58">Hôte Docker iahome
+(<code>192.168.1.58</code>)</h3>
+<blockquote>
+<p><strong>Résumé —</strong> Machine LAN qui exécute
+<strong><code>iahome-app</code></strong> (port <strong>3000</strong>),
+Traefik et la majorité des services <code>*.iahome.fr</code> référencés
+dans le tunnel.</p>
+</blockquote>
+<ul>
+<li>Cible tunnel : <code>http://192.168.1.58:3000</code> pour le site,
+landings SEO et modules proxifiés par Next.js</li>
+<li>Ports applicatifs exposés via tunnel : ex. <code>8085</code>,
+<code>8093</code>, <code>8123</code>, <code>8188</code>,
+<code>9002</code>, etc. (cf. tableau auto)</li>
 </ul>
 <h3 id="nas-synology-production-192.168.1.130">NAS Synology production
 (<code>192.168.1.130</code>)</h3>
@@ -389,13 +452,46 @@ dev, serveur HA statique (:8123) |</p>
 <p><strong>Résumé —</strong> IPs LAN fixes : PC 192.168.1.150, NAS prod
 130, NAS sauvegarde 140, HA 51 — repères SSH, SMB et tunnel.</p>
 </blockquote>
-<p>|—-|————| | <code>192.168.1.150</code> | PC Windows (production
-iahome, tunnel, apps IA locales) | | <code>192.168.1.130</code> | NAS
-Synology production (portfolio, n8n, immo) | |
-<code>192.168.1.140</code> | NAS Synology sauvegarde (Hyper Backup,
-snapshots) | | <code>192.168.1.51</code> | VM Home Assistant | |
-<code>127.0.0.1</code> / <code>localhost</code> | Services sur le PC
-(équivalent local sans passer par l’IP LAN) |</p>
+<table>
+<colgroup>
+<col style="width: 64%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr>
+<th>IP / hôte</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>192.168.1.150</code></td>
+<td>PC Windows (dépôt Git, tunnel <code>cloudflared</code>, GPU local,
+Minecraft TCP)</td>
+</tr>
+<tr>
+<td><code>192.168.1.58</code></td>
+<td>Hôte Docker <strong>production iahome</strong>
+(<code>iahome-app</code> :3000, essentiels tunnel)</td>
+</tr>
+<tr>
+<td><code>192.168.1.130</code></td>
+<td>NAS Synology production (portfolio, n8n, immo)</td>
+</tr>
+<tr>
+<td><code>192.168.1.140</code></td>
+<td>NAS Synology sauvegarde (Hyper Backup, snapshots)</td>
+</tr>
+<tr>
+<td><code>192.168.1.51</code></td>
+<td>VM Home Assistant</td>
+</tr>
+<tr>
+<td><code>127.0.0.1</code> / <code>localhost</code></td>
+<td>Services sur le PC (équivalent local sans passer par l’IP LAN)</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="fichiers-de-configuration-clés">Fichiers de configuration
 clés</h2>
@@ -454,23 +550,28 @@ campagnes (voir <code>docs/ADMINISTRATION_ADMIN.md</code>)</li>
 <h2 id="où-est-elle-hébergée">Où est-elle hébergée ?</h2>
 <blockquote>
 <p><strong>Résumé —</strong> Carte d’hébergement iahome : conteneur
-<code>iahome-app</code> sur PC (port 3000), Traefik local, Supabase et
-Stripe en SaaS, tunnel Cloudflare sur le PC — le tableau détaille chaque
-brique et son emplacement physique ou cloud.</p>
+<code>iahome-app</code> sur
+<strong><code>192.168.1.58:3000</code></strong>, tunnel
+<code>cloudflared</code> sur le PC <code>.150</code>, Supabase et Stripe
+en SaaS — tableau ci-dessous.</p>
 </blockquote>
 <blockquote>
 <p><strong>Ce tableau</strong> : Où tourne chaque brique iahome : PC
 (Docker/Traefik), SaaS (Supabase/Stripe), Cloudflare tunnel. | Composant
 | Hébergement | Détail | |———–|————-|——–| | Application principale |
-<strong>PC Windows</strong> | Conteneur Docker <code>iahome-app</code>,
-port <strong>3000</strong> | | Fichiers statiques | Image Docker |
+<strong>Hôte LAN <code>192.168.1.58</code></strong> | Conteneur Docker
+<code>iahome-app</code>, port <strong>3000</strong> (build depuis le
+dépôt sur <code>.150</code>) | | Fichiers statiques | Image Docker |
 Dossier <code>public/</code> copié au build | | Base de données / auth |
 <strong>Cloud Supabase</strong> | Hors PC (SaaS) | | Paiements |
 <strong>Stripe</strong> | Webhooks configurés sur domaine regispailler |
 | Tunnel public | <strong>Cloudflare</strong> | <code>cloudflared</code>
-sur le PC → <code>localhost:3000</code> | | Reverse proxy local |
-<strong>Traefik</strong> | Conteneur <code>iahome-traefik</code> (ports
-80, 443, 8080) |</p>
+(<code>iahome-new</code>) →
+<strong><code>http://192.168.1.58:3000</code></strong> pour iahome.fr |
+| E-mail contact | <strong>Cloudflare Email Routing</strong> |
+<code>contact@iahome.fr</code> → boîte personnelle (forward) | | Reverse
+proxy local | <strong>Traefik</strong> | Conteneur
+<code>iahome-traefik</code> (ports 80, 443, 8080) |</p>
 </blockquote>
 <p><strong>Dépôt source</strong> :
 <code>C:\Users\AAA\Documents\iahome</code></p>
@@ -494,12 +595,19 @@ autrement, ressources HA) — point d’entrée visiteur.</p>
 <blockquote>
 <p><strong>Ce tableau</strong> : Liens HTTPS visiteur iahome : site,
 tarifs, photobooth, sous-domaines apps — aucun login requis. | Ressource
-| URL | |———–|—–| | Site principal | https://iahome.fr | | Tarifs /
-photobooth | https://iahome.fr/pricing2 | | Page photobooth découverte |
-https://iahome.fr/photobooth-decouverte.html | | Photobooth app |
+| URL | |———–|—–| | Site principal | https://iahome.fr | | Catalogue
+applis | https://iahome.fr/applis | | Formations (Entreprises) |
+https://iahome.fr/formation | | Aide aux particuliers |
+https://iahome.fr/aide-aux-debutants | | Blog / articles |
+https://iahome.fr/blog | | Tarifs / crédits | https://iahome.fr/pricing2
+| | Contact | https://iahome.fr/contact ·
+<strong>contact@iahome.fr</strong> | | Landing photobooth (SEO) |
 https://photobooth.iahome.fr | | Apprendre autrement |
-https://apprendre-autrement.iahome.fr | | Ressources Home Assistant |
-https://homeassistant.iahome.fr |</p>
+https://apprendre-autrement.iahome.fr | | Favoris |
+https://favoris.iahome.fr | | Détecteur IA (landing) |
+https://detecteur-ia.iahome.fr | | Ressources Home Assistant (site) |
+https://homeassistant.iahome.fr | | Instance domotique réelle |
+https://ha.regispailler.fr |</p>
 </blockquote>
 <h3 id="accès-développeur-admin-local">Accès développeur / admin
 (local)</h3>
@@ -591,44 +699,376 @@ https://birefnet.iahome.fr | | Animagine XL | 7883 |
 https://animaginexl.iahome.fr | | Florence-2 | 7884 |
 https://florence2.iahome.fr | | MuseTalk | 7886 |
 https://musetalk.iahome.fr | | ComfyUI | 8188
-(<code>192.168.1.150</code>, PC) | https://comfyui.iahome.fr | |
-RuinedFooocus | 7870 (<code>192.168.1.150</code>, PC) |
-https://ruinedfooocus.iahome.fr |</p>
+(<code>192.168.1.58</code>) | https://comfyui.iahome.fr | |
+RuinedFooocus | landing <code>:3000</code> + backend GPU (cf. fiche
+module) | https://ruinedfooocus.iahome.fr |</p>
 </blockquote>
 <p>Démarrage groupé : <code>.\scripts\start-all-apps.ps1</code> ou
 <code>.\scripts\start-apps-gradio-et-homeassistant.ps1</code></p>
 <hr />
+<h2 id="landings-seo-.iahome.fr-2026">Landings SEO
+<code>*.iahome.fr</code> (2026)</h2>
+<blockquote>
+<p><strong>Résumé —</strong> 16 sous-domaines produits servent une
+<strong>landing Next.js</strong> (SEO, JSON-LD, CTA connexion) ; la
+config est centralisée dans le code, pas dupliquée dans 16 fichiers
+layout.</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Détail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manifeste</td>
+<td><code>src/data/subdomainSeoManifest.ts</code> — clés
+<code>SUBDOMAIN_LANDING_KEYS</code></td>
+</tr>
+<tr>
+<td>Builder</td>
+<td><code>src/utils/buildProductLandingSeo.ts</code> + layouts
+<code>src/app/(product-landings)/…</code></td>
+</tr>
+<tr>
+<td>Hosts publics</td>
+<td><code>src/utils/productLandingHosts.ts</code></td>
+</tr>
+<tr>
+<td>Tunnel</td>
+<td>Hostnames <code>*.iahome.fr</code> → souvent
+<strong><code>192.168.1.58:3000</code></strong> (Next) ; backends
+Gradio/Docker sur ports dédiés (voir tableau tunnel)</td>
+</tr>
+<tr>
+<td>Nouvelle landing</td>
+<td>Ajouter clé au manifeste, host, middleware/sitemap si besoin, route
+dans <code>cloudflare-active-config.yml</code>, regénérer le tableau
+guide</td>
+</tr>
+</tbody>
+</table>
+<p>Liste des 16 landings : photobooth, code-learning, psitransfer,
+metube, ruinedfooocus, resas-system, apprendre-autrement, reveil,
+stablediffusion, detecteur-ia, favoris, tts, pdf, administration,
+birefnet, florence2.</p>
+<hr />
 <h2 id="sous-domaines-iahome.fr-liste-complète-tunnel">Sous-domaines
 iahome.fr (liste complète tunnel)</h2>
 <blockquote>
-<p><strong>Résumé —</strong> Table de routage tunnel : chaque
-sous-domaine public <code>*.iahome.fr</code> pointe vers un port local
-(PC) ou une IP LAN — indispensable pour corriger un 502 ou ajouter une
-nouvelle route Cloudflare.</p>
+<p><strong>Résumé —</strong> Table de routage tunnel : chaque hostname
+public pointe vers une origine LAN — indispensable pour corriger un 502
+ou ajouter une route Cloudflare (regénération auto possible).</p>
 </blockquote>
 <p>Source : <code>cloudflare-active-config.yml</code></p>
+<!-- TUNNEL-TABLE-AUTO:START -->
 <blockquote>
-<p><strong>Ce tableau</strong> : Routage tunnel Cloudflare :
-sous-domaine public → port local PC ou IP LAN (ex. 192.168.1.51:8123). |
-Sous-domaine | Origine locale | |————–|—————-| | iahome.fr, www |
-localhost:3000 | | qrcodes | 127.0.0.1:7006 | | librespeed |
-localhost:8085 | | whisper | localhost:8093 | | psitransfer |
-localhost:8087 | | metube | localhost:8081 | | pdf | localhost:8086 | |
-photomaker | 127.0.0.1:7881 | | birefnet | 127.0.0.1:7882 | |
-animaginexl | 127.0.0.1:7883 | | florence2 | 127.0.0.1:7884 | |
-stablediffusion | 127.0.0.1:7880 | | comfyui | 192.168.1.150:8188 | |
-ruinedfooocus | 192.168.1.150:7870 | | cogstudio | 192.168.1.150:8080 |
-| meeting-reports | localhost:3050 | | hunyuan3d | localhost:8888 | |
-homeassistant | localhost:8123 | | apprendre-autrement | 127.0.0.1:9001
-| | prompt-generator | 127.0.0.1:3002 | | voice-isolation |
-localhost:8100 | | portainer | localhost:9002 | | photobooth,
-www.photobooth | 127.0.0.1:7885 |</p>
+<p><strong>Ce tableau</strong> : Généré automatiquement depuis
+<code>cloudflare-active-config.yml</code> (mise à jour 2026).</p>
 </blockquote>
+<table>
+<thead>
+<tr>
+<th>Hostname public</th>
+<th>Origine (service tunnel)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kuma.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:3001</code></td>
+</tr>
+<tr>
+<td><code>iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>code-learning.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>detecteur-ia.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.detecteur-ia.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>photobooth.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.photobooth.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>qrcodes.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.qrcodes.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>librespeed.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8085</code></td>
+</tr>
+<tr>
+<td><code>whisper.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8093</code></td>
+</tr>
+<tr>
+<td><code>psitransfer.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.psitransfer.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>metube.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.metube.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>animaginexl.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.animaginexl.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>pdf.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8086</code></td>
+</tr>
+<tr>
+<td><code>photomaker.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7881</code></td>
+</tr>
+<tr>
+<td><code>birefnet.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7882</code></td>
+</tr>
+<tr>
+<td><code>musetalk.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7886</code></td>
+</tr>
+<tr>
+<td><code>florence2.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7884</code></td>
+</tr>
+<tr>
+<td><code>photo-vivante.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7887</code></td>
+</tr>
+<tr>
+<td><code>stablediffusion.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.stablediffusion.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>comfyui.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8188</code></td>
+</tr>
+<tr>
+<td><code>ruinedfooocus.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.ruinedfooocus.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>cogstudio.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8080</code></td>
+</tr>
+<tr>
+<td><code>meeting-reports.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3050</code></td>
+</tr>
+<tr>
+<td><code>hunyuan3d.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>homeassistant.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8123</code></td>
+</tr>
+<tr>
+<td><code>regispailler.fr</code></td>
+<td><code>http://127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td><code>www.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td><code>nas.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:6401</code></td>
+</tr>
+<tr>
+<td><code>portainer.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:9000</code></td>
+</tr>
+<tr>
+<td><code>portainerpc.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:9002</code></td>
+</tr>
+<tr>
+<td><code>vaultwarden.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:8222</code></td>
+</tr>
+<tr>
+<td><code>n8n.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:5678</code></td>
+</tr>
+<tr>
+<td><code>immo.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:3054</code></td>
+</tr>
+<tr>
+<td><code>ha.regispailler.fr</code></td>
+<td><code>http://192.168.1.51:8123</code></td>
+</tr>
+<tr>
+<td><code>ma.regispailler.fr</code></td>
+<td><code>http://192.168.1.51:8095</code></td>
+</tr>
+<tr>
+<td><code>apprendre-autrement.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.apprendre-autrement.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>prompt-generator.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3002</code></td>
+</tr>
+<tr>
+<td><code>cv.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>favoris.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.favoris.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>voice-isolation.iahome.fr</code></td>
+<td><code>http://192.168.1.58:8100</code></td>
+</tr>
+<tr>
+<td><code>tts.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>vote.iahome.fr</code></td>
+<td><code>http://192.168.1.58:7890</code></td>
+</tr>
+<tr>
+<td><code>reveil.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.reveil.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>reveil-intelligent.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.reveil-intelligent.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>portainer.iahome.fr</code></td>
+<td><code>http://192.168.1.58:9002</code></td>
+</tr>
+<tr>
+<td><code>resas.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>www.resas.iahome.fr</code></td>
+<td><code>http://192.168.1.58:3000</code></td>
+</tr>
+<tr>
+<td><code>game.iahome.fr</code></td>
+<td><code>http://192.168.1.58:5000</code></td>
+</tr>
+<tr>
+<td><code>minecraft.iahome.fr</code></td>
+<td><code>tcp://192.168.1.150:25565</code></td>
+</tr>
+<tr>
+<td><code>adam.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td><code>playlists.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td><code>navidrome.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:4533</code></td>
+</tr>
+<tr>
+<td><code>music.regispailler.fr</code></td>
+<td><code>http://192.168.1.130:4533</code></td>
+</tr>
+<tr>
+<td><code>photo.regispailler.fr</code></td>
+<td><code>http://127.0.0.1:9003</code></td>
+</tr>
+<tr>
+<td><code>ambiancesphotos.fr</code></td>
+<td><code>http://127.0.0.1:9003</code></td>
+</tr>
+<tr>
+<td><code>www.ambiancesphotos.fr</code></td>
+<td><code>http://127.0.0.1:9003</code></td>
+</tr>
+</tbody>
+</table>
+<!-- TUNNEL-TABLE-AUTO:END -->
 <blockquote>
-<p><code>homeassistant.iahome.fr</code> sert le dossier
-<code>essentiels\codes-ha</code> via
-<code>python -m http.server 8123</code> — ce n’est <strong>pas</strong>
-l’instance domotique.</p>
+<p><strong>Notes (2026)</strong><br />
+- <strong><code>127.0.0.1</code></strong> dans le YAML = machine où
+tourne le connecteur <code>cloudflared</code> (souvent le PC dev
+<code>.150</code>).<br />
+- <strong><code>192.168.1.58</code></strong> = hôte LAN principal des
+conteneurs iahome / essentiels exposés au tunnel.<br />
+- <strong><code>homeassistant.iahome.fr</code></strong> → ressources
+YAML statiques (<code>essentiels\codes-ha</code>, port
+<strong>8123</strong>) — <strong>distinct</strong> de
+<strong><code>ha.regispailler.fr</code></strong> (instance domotique VM
+<code>.51</code>).<br />
+- Regénérer le tableau :
+<code>python docs/ARCHITECTURE-NUMERIQUE/sync-guide-tunnel-table.py</code></p>
 </blockquote>
 <hr />
 <h2 id="déploiement-et-modification">Déploiement et modification</h2>
@@ -638,32 +1078,40 @@ code/<code>public/</code>, rebuild image Docker, redémarrage conteneur,
 purge cache Cloudflare — commandes PowerShell prêtes à copier selon
 l’ampleur du changement.</p>
 </blockquote>
-<h3 id="modifier-le-site-pages-images-statiques">Modifier le site
-(pages, images statiques)</h3>
+<h3 id="modifier-le-site-next.js-src-landings-seo">Modifier le site
+(Next.js, <code>src/</code>, landings SEO)</h3>
 <ol type="1">
-<li><p>Éditer dans <code>public/</code> ou le code
-<code>src/</code></p></li>
-<li><p>Pour les fichiers statiques seuls (ex.
-<code>public/photobooth-decouverte.html</code>) :</p>
+<li><p>Éditer dans <code>src/</code> ou <code>public/</code> sur le
+dépôt (<code>C:\Users\AAA\Documents\iahome</code>)</p></li>
+<li><p><strong>Build Next</strong> (recommandé avant image Docker) :</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> build iahome-app</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>force-recreate iahome-app</span></code></pre></div></li>
-<li><p>Purger Cloudflare :
-<code>POST http://localhost:3000/api/purge-cloudflare-cache</code></p></li>
-</ol>
-<h3 id="redéploiement-complet">Redéploiement complet</h3>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>npm run build</span></code></pre></div></li>
+<li><p>Rebuild et redémarrage prod (sur l’hôte qui exécute Docker,
+souvent <code>.58</code>) :</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\redeploy-prod-full<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>build <span class="op">--</span>force-recreate iahome-app</span></code></pre></div></li>
+<li><p>Purger Cloudflare :
+<code>POST https://iahome.fr/api/purge-cloudflare-cache</code> (auth
+admin) ou script redeploy</p></li>
+</ol>
+<h3 id="fichiers-statiques-seuls-public">Fichiers statiques seuls
+(<code>public/</code>)</h3>
+<p>Même commandes Docker ; un <code>npm run build</code> n’est pas
+toujours nécessaire si seul <code>public/</code> change et que l’image
+recopie le dossier au build.</p>
+<h3 id="redéploiement-complet">Redéploiement complet</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\redeploy-prod-full<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
 <p>Options : <code>-SkipCloudflare</code>, <code>-SkipBuild</code></p>
 <h3 id="démarrage-simple-sans-rebuild">Démarrage simple (sans
 rebuild)</h3>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-iahome<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
-<h3 id="photobooth-seul">Photobooth seul</h3>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> photobooth</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\rebuild<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-iahome<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<h3 id="photobooth-seul">Photobooth seul</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> photobooth</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\rebuild<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
 <hr />
 <h2 id="variables-denvironnement">Variables d’environnement</h2>
 <blockquote>
@@ -865,24 +1313,24 @@ des photos d’albums généraux</h3>
 <li><p>Copier les fichiers dans <code>photos\</code> sur le
 <strong>PC</strong></p></li>
 <li><p>Régénérer les manifestes :</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>node build-albums<span class="op">.</span><span class="fu">js</span></span></code></pre></div></li>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>node build-albums<span class="op">.</span><span class="fu">js</span></span></code></pre></div></li>
 <li><p>Synchroniser vers le NAS (SMB, SCP ou script de
 déploiement)</p></li>
 <li><p>Redémarrer le conteneur portfolio si <code>nginx.conf</code> a
 changé :</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/ambiancesphotos</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml restart portfolio</span></code></pre></div></li>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/ambiancesphotos</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml restart portfolio</span></code></pre></div></li>
 </ol>
 <h3 id="portfolio-mariage-ex.-stéphanie-david">Portfolio mariage (ex.
 Stéphanie-David)</h3>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>node build-mariage-portfolio<span class="op">.</span><span class="fu">js</span>          <span class="co"># ou build-mariage-portfolio-ia.js</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\deploy-mariage-photos<span class="op">.</span><span class="fu">ps1</span>              <span class="co"># sync /MIR vers NAS</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>node build-mariage-portfolio<span class="op">.</span><span class="fu">js</span>          <span class="co"># ou build-mariage-portfolio-ia.js</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\deploy-mariage-photos<span class="op">.</span><span class="fu">ps1</span>              <span class="co"># sync /MIR vers NAS</span></span></code></pre></div>
 <h3 id="modifier-le-site-htmlcss">Modifier le site (HTML/CSS)</h3>
 <ol type="1">
 <li>Éditer sur le PC</li>
@@ -959,8 +1407,50 @@ documentés.</p>
 <p>Le domaine <strong>regispailler.fr</strong> regroupe des services
 <strong>personnels ou métier</strong>, distincts de la marque
 commerciale <strong>iahome.fr</strong>. Ils sont exposés via
-<strong>Cloudflare Tunnel</strong> (PC) et/ou <strong>Traefik</strong>
-(PC, routage vers NAS ou LAN).</p>
+<strong>Cloudflare Tunnel</strong>
+(<code>cloudflare-active-config.yml</code> sur le PC) et/ou
+<strong>Traefik</strong> (routage vers NAS ou LAN).</p>
+<hr />
+<h2 id="regispailler.fr-portail-et-alias-8880-2026">regispailler.fr —
+portail et alias <code>:8880</code> (2026)</h2>
+<blockquote>
+<p><strong>Résumé —</strong> Site vitrine / hub perso sur le PC (port
+local <strong>8880</strong>) ; plusieurs hostnames tunnel pointent la
+même origine <code>127.0.0.1:8880</code>.</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hostname</th>
+<th>Origine tunnel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>https://regispailler.fr · https://www.regispailler.fr</td>
+<td><code>127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td>https://adam.regispailler.fr</td>
+<td><code>127.0.0.1:8880</code></td>
+</tr>
+<tr>
+<td>https://playlists.regispailler.fr</td>
+<td><code>127.0.0.1:8880</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Musique</strong> : https://music.regispailler.fr et
+https://navidrome.regispailler.fr → NAS
+<strong><code>192.168.1.130:4533</code></strong> (Navidrome).</p>
+<p><strong>Monitoring</strong> : https://kuma.regispailler.fr → NAS
+<strong><code>192.168.1.130:3001</code></strong> (Uptime Kuma).</p>
+<p><strong>Portainer PC</strong> : https://portainerpc.regispailler.fr →
+<code>127.0.0.1:9002</code>.</p>
 <hr />
 <h2 id="ha.regispailler.fr-home-assistant-domotique">ha.regispailler.fr
 — Home Assistant (domotique)</h2>
@@ -1247,21 +1737,26 @@ iahome : URL configurée dans le dashboard Stripe, hébergée sur le
 domaine regispailler (distinct du site vitrine iahome.fr).</p>
 </blockquote>
 <blockquote>
-<p><strong>Ce tableau</strong> : Routage tunnel Cloudflare :
-sous-domaine public → port local PC ou IP LAN (ex. 192.168.1.51:8123). |
-Sous-domaine | Service | Hôte | Port | Config | |————–|———|——|——|——–| |
-ha.regispailler.fr | Home Assistant VM | 192.168.1.51 | 8123 |
-<code>cloudflare-active-config.yml</code> | | immo.regispailler.fr |
-Immobilier | NAS | 3001 (interne) |
-<code>traefik/dynamic/real-estate.yml</code> | | n8n.regispailler.fr |
-n8n | NAS | 5678 | <code>traefik/dynamic/n8n.yml</code> | |
-resas.regispailler.fr | Réservations | PC | 5000 |
-<code>traefik/dynamic/resas.yml</code> | | home.regispailler.fr |
-Webhooks Stripe | (iahome) | 3000 | Stripe Dashboard | |
-photo.regispailler.fr | Portfolio photo | NAS | 9003 |
-<code>ambiancesphotos/cloudflared/</code> | |
-stablediffusion.regispailler.fr | SD (alt.) | PC / LAN | 7880 |
-<code>.env.local</code> |</p>
+<p><strong>Ce tableau</strong> : Routage tunnel Cloudflare regispailler
+(2026) — vérifier aussi le <a href="#sec-02-iahome">tableau auto
+iahome</a> pour les hostnames mixtes. | Hostname | Service | Origine
+tunnel | |———-|———|—————-| | regispailler.fr, www, adam, playlists |
+Portail perso | <code>127.0.0.1:8880</code> | | ha.regispailler.fr |
+Home Assistant VM | <code>192.168.1.51:8123</code> | |
+immo.regispailler.fr | Immobilier | <code>127.0.0.1:3054</code> | |
+n8n.regispailler.fr | n8n | <code>192.168.1.130:5678</code> | |
+nas.regispailler.fr | DSM / fichiers | <code>192.168.1.130:6401</code> |
+| portainer.regispailler.fr | Portainer NAS |
+<code>192.168.1.130:9000</code> | | portainerpc.regispailler.fr |
+Portainer PC | <code>127.0.0.1:9002</code> | |
+vaultwarden.regispailler.fr | Coffre mots de passe |
+<code>192.168.1.130:8222</code> | | kuma.regispailler.fr | Uptime Kuma |
+<code>192.168.1.130:3001</code> | | music / navidrome | Navidrome |
+<code>192.168.1.130:4533</code> | | photo.regispailler.fr | Portfolio
+(alias) | <code>127.0.0.1:9003</code> → NAS :9003 | |
+home.regispailler.fr | Webhooks Stripe | iahome (Stripe Dashboard) | |
+resas.regispailler.fr | Réservations jeux | PC :5000 · aussi
+<code>resas.iahome.fr</code> → <code>:3000</code> |</p>
 </blockquote>
 <hr />
 <h2 id="accès-admin-transverses">Accès admin transverses</h2>
@@ -1395,6 +1890,60 @@ transmission du coffre</li>
 <li>Vérifier trimestriellement que Bitwarden est à jour avec les
 <code>.env</code> réels</li>
 </ul>
+<hr />
+<h2 id="e-mail-public-iahome.fr-2026">E-mail public iahome.fr
+(2026)</h2>
+<blockquote>
+<p><strong>Résumé —</strong> Adresse affichée
+<strong><code>contact@iahome.fr</code></strong> ; réception via
+<strong>Cloudflare Email Routing</strong> ; envoi formulaire via
+<strong>Resend</strong>.</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Détail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adresse vitrine</td>
+<td><code>IAHOME_PUBLIC_CONTACT_EMAIL</code> dans
+<code>src/utils/siteNavigation.ts</code> →
+<strong><code>contact@iahome.fr</code></strong></td>
+</tr>
+<tr>
+<td>Formulaire</td>
+<td><code>POST /api/contact</code> → Resend
+<strong><code>from</code></strong> <code>RESEND_FROM_EMAIL</code> (ex.
+<code>noreply@iahome.fr</code>) → <strong><code>to</code></strong>
+<code>contact@iahome.fr</code></td>
+</tr>
+<tr>
+<td>Réception</td>
+<td>Dashboard Cloudflare → <strong>Compute → Email Service → Email
+Routing</strong> — règle forward vers boîte personnelle (ex.
+Hotmail)</td>
+</tr>
+<tr>
+<td>Script API</td>
+<td><code>scripts/setup-cloudflare-email-routing-contact.ps1</code>
+(token <code>CLOUDFLARE_API_TOKEN</code> avec droits Email Routing)</td>
+</tr>
+<tr>
+<td>Réponses manuelles</td>
+<td>Depuis Hotmail/Outlook : utiliser <strong>Répondre à</strong>
+<code>contact@iahome.fr</code> (comptes gratuits n’envoient pas « De :
+contact@ »)</td>
+</tr>
+</tbody>
+</table>
+<p>Ne pas committer les tokens Cloudflare ni les clés Resend.</p>
 <hr />
 <h2 id="complément-cloudflare-access">Complément : Cloudflare
 Access</h2>
@@ -1737,8 +2286,12 @@ fichier local.</p>
 dashboard cloud, variable <code>.env</code> ou chemin fichier local. | ☐
 | Nom Bitwarden | Notes | |—|—————|——-| | ☐ | Registrar iahome.fr | OVH,
 Gandi, Cloudflare Registrar… | | ☐ | Registrar regispailler.fr | | | ☐ |
-Registrar ambiancesphotos.fr | | | ☐ | Email contact / formateur |
-Boîtes utilisées dans Resend / CONTACT_EMAIL |</p>
+Registrar ambiancesphotos.fr | | | ☐ | Cloudflare Email Routing | Règle
+<code>contact@iahome.fr</code>, dashboard Compute → Email Service | | ☐
+| Email contact iahome | <code>contact@iahome.fr</code> (forward) ·
+Resend <code>RESEND_FROM_EMAIL</code> / <code>RESEND_API_KEY</code> | |
+☐ | Email formateur / CNFPT | Boîtes pro (ex. CNFPT 78) distinctes du
+forward contact |</p>
 </blockquote>
 <h3 id="collection-clients-galeries-privées">Collection
 <code>Clients — Galeries privées</code></h3>
@@ -1869,10 +2422,10 @@ https://www.cloudflarestatus.com/</p></li>
 <li><p><strong>Docker Desktop</strong> démarré (<code>docker info</code>
 doit répondre)</p></li>
 <li><p><strong>Tunnel cloudflared</strong> actif :</p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Process</span> cloudflared</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ou</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> cloudflared</span></code></pre></div></li>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Process</span> cloudflared</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ou</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> cloudflared</span></code></pre></div></li>
 <li><p><strong>NAS allumé</strong> (prod <code>192.168.1.130</code>,
 sauvegarde <code>192.168.1.140</code>) : ping les deux IP</p></li>
 <li><p><strong>Conteneurs</strong> : <code>docker ps</code> — vérifier
@@ -1886,43 +2439,43 @@ essentielles</h2>
 diagnostic, redémarrage, rebuild — adapter selon machine (PC ou
 NAS).</p>
 </blockquote>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Démarrer sans rebuild</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-iahome<span class="op">.</span><span class="fu">ps1</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild + redémarrer l&#39;app principale (HTML public, config)</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> build iahome-app</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>force-recreate iahome-app</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Redéploiement complet (long)</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\redeploy-prod-full<span class="op">.</span><span class="fu">ps1</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Purger cache Cloudflare</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="fu">Invoke-RestMethod</span> <span class="op">-</span>Uri <span class="st">&quot;http://localhost:3000/api/purge-cloudflare-cache&quot;</span> <span class="op">-</span>Method POST <span class="op">-</span>ContentType <span class="st">&quot;application/json&quot;</span> <span class="op">-</span>Body <span class="st">&quot;{}&quot;</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Logs</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>docker logs <span class="op">-</span>f iahome-app</span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérifier tunnel Cloudflare</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\verifier-config-cloudflare<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Démarrer sans rebuild</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-iahome<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild + redémarrer l&#39;app principale (HTML public, config)</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> build iahome-app</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">prod</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>force-recreate iahome-app</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Redéploiement complet (long)</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\redeploy-prod-full<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Purger cache Cloudflare</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">Invoke-RestMethod</span> <span class="op">-</span>Uri <span class="st">&quot;http://localhost:3000/api/purge-cloudflare-cache&quot;</span> <span class="op">-</span>Method POST <span class="op">-</span>ContentType <span class="st">&quot;application/json&quot;</span> <span class="op">-</span>Body <span class="st">&quot;{}&quot;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Logs</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>docker logs <span class="op">-</span>f iahome-app</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérifier tunnel Cloudflare</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\verifier-config-cloudflare<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
 <h3 id="docker-desktop-ne-démarre-pas">Docker Desktop ne démarre
 pas</h3>
-<div class="sourceCode" id="cb16"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Redémarrer la couche WSL Docker</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>wsl <span class="op">--</span>terminate docker-desktop</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Start-Process</span> <span class="st">&quot;C:\Program Files\Docker\Docker\Docker Desktop.exe&quot;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Attendre ~30 s puis : docker version</span></span></code></pre></div>
-<h3 id="photobooth">Photobooth</h3>
 <div class="sourceCode" id="cb17"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome\photobooth</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\rebuild<span class="op">.</span><span class="fu">ps1</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># URL : http://localhost:7885 — https://photobooth.iahome.fr</span></span></code></pre></div>
-<h3 id="apps-gradio-ha-ressources">Apps Gradio + HA ressources</h3>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Redémarrer la couche WSL Docker</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>wsl <span class="op">--</span>terminate docker-desktop</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Start-Process</span> <span class="st">&quot;C:\Program Files\Docker\Docker\Docker Desktop.exe&quot;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Attendre ~30 s puis : docker version</span></span></code></pre></div>
+<h3 id="photobooth">Photobooth</h3>
 <div class="sourceCode" id="cb18"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-apps-gradio-et-homeassistant<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome\photobooth</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\rebuild<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># URL : http://localhost:7885 — https://photobooth.iahome.fr</span></span></code></pre></div>
+<h3 id="apps-gradio-ha-ressources">Apps Gradio + HA ressources</h3>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\iahome</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\start-apps-gradio-et-homeassistant<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
 <hr />
 <h2 id="ambiancesphotos.fr-commandes-essentielles">ambiancesphotos.fr —
 Commandes essentielles</h2>
@@ -1936,45 +2489,45 @@ NAS).</p>
 <p><strong>Résumé —</strong> Commandes à lancer sur cette machine :
 build, sync SMB, docker compose restart/rebuild.</p>
 </blockquote>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Régénérer albums</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>node build-albums<span class="op">.</span><span class="fu">js</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Portfolio mariage</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>node build-mariage-portfolio<span class="op">.</span><span class="fu">js</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\deploy-mariage-photos<span class="op">.</span><span class="fu">ps1</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Copie manuelle vers NAS (exemple)</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">-</span>Recurse <span class="op">-</span>Force <span class="op">.</span>\photos \\<span class="dv">192.168</span><span class="op">.</span><span class="dv">1.130</span>\docker\ambiancesphotos\photos</span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">-</span>Force <span class="op">.</span>\index<span class="op">.</span><span class="fu">html</span><span class="op">,</span> <span class="op">.</span>\styles<span class="op">.</span><span class="fu">css</span> \\<span class="dv">192.168</span><span class="op">.</span><span class="dv">1.130</span>\docker\ambiancesphotos\</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Régénérer albums</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>node build-albums<span class="op">.</span><span class="fu">js</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Portfolio mariage</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>node build-mariage-portfolio<span class="op">.</span><span class="fu">js</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\deploy-mariage-photos<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Copie manuelle vers NAS (exemple)</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">-</span>Recurse <span class="op">-</span>Force <span class="op">.</span>\photos \\<span class="dv">192.168</span><span class="op">.</span><span class="dv">1.130</span>\docker\ambiancesphotos\photos</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">-</span>Force <span class="op">.</span>\index<span class="op">.</span><span class="fu">html</span><span class="op">,</span> <span class="op">.</span>\styles<span class="op">.</span><span class="fu">css</span> \\<span class="dv">192.168</span><span class="op">.</span><span class="dv">1.130</span>\docker\ambiancesphotos\</span></code></pre></div>
 <h3 id="sur-le-nas-ssh">Sur le NAS (SSH)</h3>
 <blockquote>
 <p><strong>Résumé —</strong> Commandes à lancer sur cette machine :
 build, sync SMB, docker compose restart/rebuild.</p>
 </blockquote>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/ambiancesphotos</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># État</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker ps</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Redémarrer le site</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml restart portfolio</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild complet</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml build <span class="at">--no-cache</span> portfolio api</span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml up <span class="at">-d</span></span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Logs</span></span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker logs <span class="at">-f</span> ambiances-photos-portfolio</span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker logs <span class="at">-f</span> portfolio-api</span></code></pre></div>
-<h3 id="tunnel-photo-pc-admin">Tunnel photo (PC, admin)</h3>
 <div class="sourceCode" id="cb21"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\retablir-tunnel-photo<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/ambiancesphotos</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># État</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker ps</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Redémarrer le site</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml restart portfolio</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild complet</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml build <span class="at">--no-cache</span> portfolio api</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose <span class="at">-f</span> docker-compose.synology.yml up <span class="at">-d</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Logs</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker logs <span class="at">-f</span> ambiances-photos-portfolio</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker logs <span class="at">-f</span> portfolio-api</span></code></pre></div>
+<h3 id="tunnel-photo-pc-admin">Tunnel photo (PC, admin)</h3>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\Users\AAA\Documents\ambiancesphotos</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\retablir-tunnel-photo<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
 <hr />
 <h2 id="ha.regispailler.fr-dépannage">ha.regispailler.fr —
 Dépannage</h2>
@@ -2003,11 +2556,11 @@ Dépannage rapide</h2>
 (port 5678) : webhooks, sync, notifications — usage admin/technique,
 routé par Traefik depuis le PC.</p>
 </blockquote>
-<div class="sourceCode" id="cb22"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/n8n</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose ps</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose restart</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> admin@192.168.1.130</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /volume1/docker/n8n</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose ps</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> docker compose restart</span></code></pre></div>
 <p>Documentation extended : <code>docs/FIX-N8N-502-*.md</code>,
 <code>docs/INSTALLATION-N8N-NAS.md</code></p>
 <hr />
@@ -2093,9 +2646,13 @@ Admin</p>
 <h2 id="pages-vitrine-et-navigation">7.1. Pages vitrine et
 navigation</h2>
 <blockquote>
-<p><strong>Résumé —</strong> Pages marketing publiques sans login :
-accueil, argumentaire B2B, avantages, à propos, contact, FAQ,
-inscription — toutes servies par Next.js sous <code>src/app/</code>.</p>
+<p><strong>Résumé —</strong> Pages marketing sans login : accueil,
+<strong>Entreprises</strong> (<code>/formation</code>),
+<strong>Particuliers</strong> (<code>/aide-aux-debutants</code>), blog,
+contact — menu mobile/desktop
+<strong><code>HeaderQuickNav</code></strong> +
+<strong><code>Header.tsx</code></strong>
+(<code>src/utils/siteNavigation.ts</code>).</p>
 </blockquote>
 <h3 id="accueil">7.1.1. Accueil — <code>/</code></h3>
 <blockquote>
@@ -2109,10 +2666,12 @@ inscription/tarifs, SEO — fichier <code>src/app/page.tsx</code>.</p>
 (public/auth/admin), rôle utilisateur, chemin fichier source Next.js ou
 <code>public/</code>. | | | |—|—| | <strong>URL</strong> |
 https://iahome.fr/ | | <strong>Accès</strong> | 🌐 Public | |
-<strong>Rôle</strong> | Page d’entrée de la plateforme : présentation
-IAHome, modules mis en avant, appels à l’action (inscription, tarifs) |
-| <strong>Modifier</strong> | <code>src/app/page.tsx</code>, composants
-home, images <code>public/images/</code> |</p>
+<strong>Rôle</strong> | Page d’entrée : bandeau <em>« Un seul espace
+pour utiliser l’IA, se former et simplifier le numérique »</em>
+(<code>IAHOME_WELCOME_*</code>), modules mis en avant, lien aide
+particuliers | | <strong>Modifier</strong> |
+<code>src/app/page.tsx</code>, <code>HomeInteractive.tsx</code>,
+<code>src/utils/siteNavigation.ts</code>, <code>Header.tsx</code> |</p>
 </blockquote>
 <h3 id="marketing-marketing">7.1.2. Marketing —
 <code>/marketing</code></h3>
@@ -2175,11 +2734,47 @@ commercial — page <code>/contact</code>.</p>
 (public/auth/admin), rôle utilisateur, chemin fichier source Next.js ou
 <code>public/</code>. | | | |—|—| | <strong>URL</strong> |
 https://iahome.fr/contact | | <strong>Accès</strong> | 🌐 Public | |
-<strong>Rôle</strong> | Formulaire ou coordonnées support / partenariats
-| | <strong>Modifier</strong> | <code>src/app/contact/page.tsx</code>
-|</p>
+<strong>Rôle</strong> | Formulaire → API Resend ; e-mail affiché
+<strong><code>contact@iahome.fr</code></strong> (routing Cloudflare) | |
+<strong>Modifier</strong> | <code>src/app/contact/page.tsx</code>,
+<code>src/app/api/contact/route.ts</code> |</p>
 </blockquote>
-<h3 id="communauté-community">7.1.6. Communauté —
+<h3 id="aide-aux-particuliers-aide-aux-debutants">7.1.6. Aide aux
+particuliers — <code>/aide-aux-debutants</code></h3>
+<blockquote>
+<p><strong>Résumé —</strong> Fiche <strong>Aide aux
+particuliers</strong> : offre accompagnement numérique, hero photo, CTA
+contact — entrée menu <strong>Particuliers</strong>.</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td><strong>URL</strong></td>
+<td>https://iahome.fr/aide-aux-debutants</td>
+</tr>
+<tr>
+<td><strong>Accès</strong></td>
+<td>🌐 Public</td>
+</tr>
+<tr>
+<td><strong>Rôle</strong></td>
+<td>Vitrine B2C : séances, tarifs indicatifs,
+<code>contact@iahome.fr</code>, image
+<code>public/images/particuliers/aide-informatique-particuliers.jpg</code></td>
+</tr>
+<tr>
+<td><strong>Modifier</strong></td>
+<td><code>src/app/aide-aux-debutants/page.tsx</code>,
+<code>src/utils/particuliersMarketing.ts</code>,
+<code>ParticuliersAideHeroVisual.tsx</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="communauté-community">7.1.7. Communauté —
 <code>/community</code></h3>
 <blockquote>
 <p><strong>Résumé —</strong> Fiche <strong>Communauté</strong>
@@ -2195,7 +2790,7 @@ https://iahome.fr/community | | <strong>Accès</strong> | 🌐 Public | |
 | <strong>Modifier</strong> | <code>src/app/community/page.tsx</code>
 |</p>
 </blockquote>
-<h3 id="recherche-search">7.1.7. Recherche — <code>/search</code></h3>
+<h3 id="recherche-search">7.1.8. Recherche — <code>/search</code></h3>
 <blockquote>
 <p><strong>Résumé —</strong> Fiche <strong>Recherche</strong>
 (<code>/search</code>) : URL publique, niveau d’accès
