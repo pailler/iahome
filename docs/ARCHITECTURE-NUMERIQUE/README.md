@@ -13,4 +13,9 @@ Contenu : infrastructure (PC, NAS, Cloudflare), trois plateformes, Bitwarden, op
 - Regénérer le tableau tunnel dans le guide : `python docs/ARCHITECTURE-NUMERIQUE/sync-guide-tunnel-table.py`
 - PDF : `docs/ARCHITECTURE-NUMERIQUE/build-guide-pdf.ps1`
 
+**Sur GitHub** ([dépôt `Iahome-2026`](https://github.com/pailler/Iahome-2026))
+
+- [Commit « guide architecture 2026 »](https://github.com/pailler/Iahome-2026/commit/9a35246546721ea11ccc65f8eb3f310958b89084) — révision doc octobre 2026
+- [Dossier `docs/ARCHITECTURE-NUMERIQUE/`](https://github.com/pailler/Iahome-2026/tree/cursor/iahome-login-promo-video-skill/docs/ARCHITECTURE-NUMERIQUE) (branche `cursor/iahome-login-promo-video-skill`)
+
 *Octobre 2026*
