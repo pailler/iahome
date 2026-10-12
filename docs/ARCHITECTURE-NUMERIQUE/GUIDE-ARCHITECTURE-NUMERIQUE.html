@@ -120,7 +120,8 @@ iahome</strong> (<code>192.168.1.58</code>, conteneur
 URL : iahome (commercial), ambiancesphotos (portfolio), ha.regispailler
 (domotique). | Plateforme | URL | |————|—–| | iahome.fr |
 https://iahome.fr | | ambiancesphotos.fr | https://ambiancesphotos.fr |
-| ha.regispailler.fr | https://ha.regispailler.fr |</p>
+| <strong>Portail perso</strong> | https://regispailler.fr | |
+ha.regispailler.fr | https://ha.regispailler.fr |</p>
 </blockquote>
 <p><strong>Dépôts</strong> : <code>C:\Users\AAA\Documents\iahome</code>
 · <code>C:\Users\AAA\Documents\ambiancesphotos</code></p>
@@ -183,7 +184,8 @@ iahome.fr</a></li>
 <li><strong>Ch. 03</strong> — <a
 href="#sec-03-ambiancesphotos">Plateforme ambiancesphotos.fr</a></li>
 <li><strong>Ch. 04</strong> — <a
-href="#sec-04-regispailler">Sous-domaines regispailler.fr</a></li>
+href="#sec-04-regispailler">Sous-domaines regispailler.fr</a> · <a
+href="#sec-04-portail-regispailler">Portail regispailler.fr</a></li>
 <li><strong>Ch. 05</strong> — <a href="#sec-05-secrets">Secrets et accès
 sécurisé</a></li>
 <li><strong>Ch. 06</strong> — <a href="#sec-06-bitwarden">Bitwarden —
@@ -1411,46 +1413,194 @@ commerciale <strong>iahome.fr</strong>. Ils sont exposés via
 (<code>cloudflare-active-config.yml</code> sur le PC) et/ou
 <strong>Traefik</strong> (routage vers NAS ou LAN).</p>
 <hr />
-<h2 id="regispailler.fr-portail-et-alias-8880-2026">regispailler.fr —
-portail et alias <code>:8880</code> (2026)</h2>
+<p><a id="sec-04-portail-regispailler"></a></p>
+<h2
+id="regispailler.fr-portail-personnel-portail-local-8880">regispailler.fr
+— portail personnel (<code>portail-local</code> :8880)</h2>
 <blockquote>
-<p><strong>Résumé —</strong> Site vitrine / hub perso sur le PC (port
-local <strong>8880</strong>) ; plusieurs hostnames tunnel pointent la
-même origine <code>127.0.0.1:8880</code>.</p>
+<p><strong>Résumé —</strong> <strong>Hub web perso</strong> (liens,
+pages famille, fichiers statiques) servi par <strong>nginx
+Docker</strong> sur le <strong>PC tunnel</strong>
+(<code>127.0.0.1:8880</code>). Cloudflare envoie le trafic HTTPS public
+vers ce port via <code>cloudflare-active-config.yml</code>. Ce n’est
+<strong>pas</strong> iahome.fr ni le portfolio photo.</p>
 </blockquote>
+<h3 id="rôle-et-public">Rôle et public</h3>
 <table>
 <colgroup>
-<col style="width: 38%" />
-<col style="width: 61%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td><strong>URL principale</strong></td>
+<td>https://regispailler.fr · https://www.regispailler.fr</td>
+</tr>
+<tr>
+<td><strong>Public</strong></td>
+<td>Famille / usage perso — page d’accès aux services
+<code>*.regispailler.fr</code> (liens, infos, partages)</td>
+</tr>
+<tr>
+<td><strong>Distinct de</strong></td>
+<td><strong>iahome.fr</strong> (SaaS commercial),
+<strong>ambiancesphotos.fr</strong> (portfolio pro),
+<strong>ha.regispailler.fr</strong> (domotique live)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hébergement-technique">Hébergement technique</h3>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
 </colgroup>
 <thead>
 <tr>
-<th>Hostname</th>
+<th>Élément</th>
+<th>Détail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Conteneur / stack</strong></td>
+<td>Service Docker <strong><code>portail-local</code></strong> (nginx),
+écoute hôte <strong><code>8880</code></strong></td>
+</tr>
+<tr>
+<td><strong>Machine</strong></td>
+<td>PC où tourne <strong><code>cloudflared</code></strong>
+(<code>192.168.1.150</code> en pratique) — les routes tunnel
+<code>127.0.0.1:8880</code> ciblent <strong>ce</strong> PC</td>
+</tr>
+<tr>
+<td><strong>Config tunnel</strong></td>
+<td><code>cloudflare-active-config.yml</code> — blocs
+<code># Portail regispailler.fr</code>,
+<code># Espace famille Adam</code>, <code># Playlists Adam</code></td>
+</tr>
+<tr>
+<td><strong>Fichiers site</strong></td>
+<td>Dossier <strong><code>portail/</code></strong> sur le PC opérateur
+(HTML/CSS, <code>playlists.html</code>, vhosts nginx) — peut être
+<strong>hors</strong> dépôt Git <code>iahome</code> ; vérifier sur le
+poste : <code>C:\Users\AAA\Documents\iahome\portail\</code> ou
+<code>Documents\portail\</code></td>
+</tr>
+<tr>
+<td><strong>Proxy NAS (DSM)</strong></td>
+<td><code>nas.regispailler.fr</code> → <code>192.168.1.130:6401</code> —
+script associé documenté dans le YAML :
+<code>portail/demarrer-nas-proxy.ps1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="virtual-hosts-même-nginx-8880">Virtual hosts (même nginx
+<code>:8880</code>)</h3>
+<p>Le tunnel envoie un <strong><code>Host:</code></strong> différent ;
+nginx choisit la page servie :</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 44%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hostname public</th>
+<th><code>httpHostHeader</code> (tunnel)</th>
+<th>Contenu attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>https://regispailler.fr</td>
+<td><code>regispailler.fr</code></td>
+<td>Accueil portail / liens services</td>
+</tr>
+<tr>
+<td>https://www.regispailler.fr</td>
+<td><code>www.regispailler.fr</code></td>
+<td>Même stack (alias www)</td>
+</tr>
+<tr>
+<td>https://adam.regispailler.fr</td>
+<td><code>adam.regispailler.fr</code></td>
+<td>Espace famille <strong>Adam</strong> (pages dédiées)</td>
+</tr>
+<tr>
+<td>https://playlists.regispailler.fr</td>
+<td><code>playlists.regispailler.fr</code></td>
+<td>Page <strong><code>playlists.html</code></strong> (listes / partages
+audio)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="services-regispailler-liés-autres-origines-tunnel">Services
+regispailler liés (autres origines tunnel)</h3>
+<p>Ces URLs sont souvent <strong>référencées depuis le portail</strong>
+mais <strong>ne</strong> passent <strong>pas</strong> par
+<code>:8880</code> :</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 16%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service</th>
+<th>URL</th>
 <th>Origine tunnel</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>https://regispailler.fr · https://www.regispailler.fr</td>
-<td><code>127.0.0.1:8880</code></td>
+<td>Navidrome</td>
+<td>https://music.regispailler.fr ·
+https://navidrome.regispailler.fr</td>
+<td><code>192.168.1.130:4533</code></td>
 </tr>
 <tr>
-<td>https://adam.regispailler.fr</td>
-<td><code>127.0.0.1:8880</code></td>
+<td>Uptime Kuma</td>
+<td>https://kuma.regispailler.fr</td>
+<td><code>192.168.1.130:3001</code></td>
 </tr>
 <tr>
-<td>https://playlists.regispailler.fr</td>
-<td><code>127.0.0.1:8880</code></td>
+<td>Portainer PC</td>
+<td>https://portainerpc.regispailler.fr</td>
+<td><code>127.0.0.1:9002</code></td>
+</tr>
+<tr>
+<td>Music Assistant</td>
+<td>https://ma.regispailler.fr</td>
+<td><code>192.168.1.51:8095</code></td>
+</tr>
+<tr>
+<td>Portfolio (alias)</td>
+<td>https://photo.regispailler.fr</td>
+<td><code>127.0.0.1:9003</code> → NAS</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Musique</strong> : https://music.regispailler.fr et
-https://navidrome.regispailler.fr → NAS
-<strong><code>192.168.1.130:4533</code></strong> (Navidrome).</p>
-<p><strong>Monitoring</strong> : https://kuma.regispailler.fr → NAS
-<strong><code>192.168.1.130:3001</code></strong> (Uptime Kuma).</p>
-<p><strong>Portainer PC</strong> : https://portainerpc.regispailler.fr →
-<code>127.0.0.1:9002</code>.</p>
+<h3 id="exploitation-courante">Exploitation courante</h3>
+<ol type="1">
+<li><strong>Vérifier le conteneur</strong> sur le PC tunnel : Portainer
+→ stack <strong><code>portail-local</code></strong>, ou
+<code>docker ps</code> → port <strong>8880</strong> publié.</li>
+<li><strong>Test LAN</strong> : <code>http://127.0.0.1:8880</code> avec
+en-tête Host (ou hosts file) — ou directement https://regispailler.fr si
+tunnel OK.</li>
+<li><strong>Modifier une page</strong> : éditer les fichiers dans
+<code>portail/</code> sur le PC, recharger nginx / redémarrer le
+conteneur.</li>
+<li><strong>502 sur regispailler.fr</strong> : cloudflared absent sur le
+PC, conteneur <code>:8880</code> arrêté, ou tunnel non synchronisé avec
+<code>cloudflare-active-config.yml</code>.</li>
+</ol>
+<h3 id="catalogue-pages-référence">Catalogue pages (référence)</h3>
+<p>Voir aussi <a href="#sec-9c0-portail">9.C.0 — Pages du portail
+regispailler.fr</a>.</p>
 <hr />
 <h2 id="ha.regispailler.fr-home-assistant-domotique">ha.regispailler.fr
 — Home Assistant (domotique)</h2>
@@ -1944,6 +2094,51 @@ contact@ »)</td>
 </tbody>
 </table>
 <p>Ne pas committer les tokens Cloudflare ni les clés Resend.</p>
+<hr />
+<h2 id="dépôt-github-accès-privé-obligatoire-pour-ce-guide">Dépôt GitHub
+— accès privé (obligatoire pour ce guide)</h2>
+<blockquote>
+<p><strong>Résumé —</strong> Ce guide décrit IPs LAN, tunnels, emails et
+secrets <strong>par emplacement</strong> : le dépôt
+<strong><code>pailler/Iahome-2026</code></strong> doit rester
+<strong>privé</strong> (compte GitHub personnel).</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 55%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Visibilité attendue</strong></td>
+<td><strong>Private</strong> — pas de fork public, pas de Pages GitHub
+sur ce repo</td>
+</tr>
+<tr>
+<td><strong>Vérifier</strong></td>
+<td>https://github.com/pailler/Iahome-2026/settings — section <em>Danger
+Zone</em> / <em>Change repository visibility</em></td>
+</tr>
+<tr>
+<td><strong>Script (GitHub CLI)</strong></td>
+<td><code>scripts/set-iahome-github-private.ps1</code> après
+<code>gh auth login</code></td>
+</tr>
+<tr>
+<td><strong>Doc pas à pas</strong></td>
+<td><a href="./GITHUB-ACCES-PRIVE.md">GITHUB-ACCES-PRIVE.md</a></td>
+</tr>
+</tbody>
+</table>
+<p>En octobre 2026, l’API GitHub publique indiquait le dépôt en
+<strong><code>public</code></strong> : à corriger manuellement si ce
+n’est pas déjà fait.</p>
 <hr />
 <h2 id="complément-cloudflare-access">Complément : Cloudflare
 Access</h2>
@@ -4995,6 +5190,63 @@ module iahome | https://iahome.fr/card/home-assistant |</p>
 Autres sous-domaines regispailler.fr (pages applicatives)</h1>
 <p>Référence rapide — détail infra dans <a
 href="#sec-04-regispailler">04 — regispailler</a>.</p>
+<p><a id="sec-9c0-portail"></a></p>
+<h2 id="c.0.-regispailler.fr-portail-pages-nginx-8880">9.C.0.
+regispailler.fr — portail (pages nginx :8880)</h2>
+<blockquote>
+<p><strong>Résumé —</strong> Pages statiques / hub servies par
+<strong><code>portail-local</code></strong> — infra détaillée en <a
+href="#sec-04-portail-regispailler">§ portail regispailler</a>.</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 72%" />
+</colgroup>
+<thead>
+<tr>
+<th>URL</th>
+<th>Page / rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>https://regispailler.fr</td>
+<td>Accueil portail perso (liens vers HA, n8n, musique, immo, etc.)</td>
+</tr>
+<tr>
+<td>https://www.regispailler.fr</td>
+<td>Alias www</td>
+</tr>
+<tr>
+<td>https://adam.regispailler.fr</td>
+<td>Espace <strong>Adam</strong> (contenu famille)</td>
+</tr>
+<tr>
+<td>https://playlists.regispailler.fr</td>
+<td><strong><code>playlists.html</code></strong> — playlists / partages
+(complément Navidrome / Music Assistant)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td><strong>Modifier</strong></td>
+<td>Fichiers HTML/CSS dans le dossier <code>portail/</code> sur le PC +
+config nginx du conteneur</td>
+</tr>
+<tr>
+<td><strong>Ne pas confondre</strong></td>
+<td><code>home.regispailler.fr</code> (webhooks Stripe) ·
+<code>photo.regispailler.fr</code> (portfolio)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="c.1.-immo.regispailler.fr">9.C.1. immo.regispailler.fr</h2>
 <blockquote>
 <p><strong>Résumé —</strong> Module recherche immobilière (real-estate)
