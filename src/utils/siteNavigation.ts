@@ -1,0 +1,64 @@
+/** Chemin canonique du catalogue unifié (outils + IA générative). */
+export const APPLIS_PATH = '/applis';
+
+export const APPLIS_IA_SECTION = `${APPLIS_PATH}#applis-ia-generatives`;
+export const APPLIS_OUTILS_SECTION = `${APPLIS_PATH}#applis-outils`;
+
+export const APPLIS_BREADCRUMB = {
+  label: 'Applications',
+  href: APPLIS_PATH,
+} as const;
+
+/** Libellé du menu principal pour le catalogue. */
+export const APPLIS_NAV_LABEL = 'Applications';
+
+/** Navigation principale — volet Entreprises. */
+export const ENTREPRISES_HUB_LABEL = 'Entreprises';
+
+export const ENTREPRISES_FORMER_PATH = '/entreprises/former';
+export const ENTREPRISES_FORMER_LABEL = 'Former';
+
+export const ENTREPRISES_DEVELOPPER_PATH = '/entreprises/developper';
+export const ENTREPRISES_DEVELOPPER_LABEL = 'Développer';
+
+export const ENTREPRISES_BREADCRUMB = {
+  label: ENTREPRISES_HUB_LABEL,
+  href: ENTREPRISES_FORMER_PATH,
+} as const;
+
+export const ENTREPRISES_FORMER_BREADCRUMB = {
+  label: ENTREPRISES_FORMER_LABEL,
+  href: ENTREPRISES_FORMER_PATH,
+} as const;
+
+export const ENTREPRISES_DEVELOPPER_BREADCRUMB = {
+  label: ENTREPRISES_DEVELOPPER_LABEL,
+  href: ENTREPRISES_DEVELOPPER_PATH,
+} as const;
+
+/** Navigation principale — volet Particuliers / aide à l'utilisation. */
+export const PARTICULIERS_NAV_PATH = '/aide-aux-debutants';
+export const PARTICULIERS_NAV_LABEL = 'Particuliers';
+
+export const PARTICULIERS_BREADCRUMB = {
+  label: PARTICULIERS_NAV_LABEL,
+  href: PARTICULIERS_NAV_PATH,
+} as const;
+
+/** Espace articles + commentaires (URL /blog conservée pour le SEO). */
+export const DISCUSSIONS_PATH = '/blog';
+
+export const DISCUSSIONS_BREADCRUMB = {
+  label: 'Discussions',
+  href: DISCUSSIONS_PATH,
+} as const;
+
+/** Navigation principale — volet Blog. */
+export const BLOG_NAV_LABEL = 'Blog';
+export const BLOG_SECTION_TITLE = 'Articles IAHome';
+
+/** Textes génériques du site / e-mails. */
+export const IAHOME_WELCOME_TAGLINE =
+  'Un seul espace pour utiliser l’IA, se former et simplifier le numérique';
+export const IAHOME_WELCOME_FULL = IAHOME_WELCOME_TAGLINE;
+export const IAHOME_PUBLIC_CONTACT_EMAIL = 'contact@iahome.fr';

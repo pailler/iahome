@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { useCustomAuth } from '../hooks/useCustomAuth';
 import { isAdminUser } from '../utils/sessionDurationCheck';
 import DynamicNavigation from './DynamicNavigation';
+import HeaderQuickNav from './HeaderQuickNav';
 import { useTokenContext } from '../contexts/TokenContext';
-import { NotificationServiceClient } from '../utils/notificationServiceClient';
 import { useIframeDetection } from '../utils/useIframeDetection';
 import { isPathWithoutSiteChrome } from '../utils/siteChrome';
 
@@ -256,7 +256,17 @@ export default function Header() {
           
           <div className="flex items-center space-x-4">
             {isAuthenticated && user ? (
-              <button
+              <>
+                {role === 'admin' && (
+                  <Link
+                    href="/admin/users"
+                    className="px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white border border-red-400/70 hover:bg-red-500 transition-colors"
+                    title="Accéder à l'espace d'administration"
+                  >
+                    👑 Espace admin
+                  </Link>
+                )}
+                <button
                 onClick={async (e) => {
                   try {
                     e.preventDefault();
@@ -271,6 +281,7 @@ export default function Header() {
               >
                 Se déconnecter
               </button>
+              </>
             ) : (
               <div className="flex items-center space-x-3">
                 <Link 
@@ -352,67 +363,7 @@ export default function Header() {
               </div>
             )}
             
-            {/* Boutons Applis essentielles et Applis IA - Toujours visibles */}
-            <div className="flex items-center space-x-1 md:space-x-3 flex-shrink-0 relative z-30 mr-3 md:mr-0">
-              <Link 
-                href="/essentiels" 
-                data-nav-path="/essentiels"
-                className="font-medium text-white hover:text-blue-100 transition-colors px-2 py-1 md:px-3 md:py-2 rounded-lg border-2 border-yellow-300/50 md:border-yellow-300/30 relative text-xs md:text-base"
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-                style={{ zIndex: 30, position: 'relative' }}
-              >
-                ⭐ <span className="hidden sm:inline">Applis essentielles</span><span className="sm:hidden">Essentielles</span>
-              </Link>
-              <Link 
-                href="/applications" 
-                data-nav-path="/applications"
-                className="font-medium text-white hover:text-blue-100 transition-colors px-2 py-1 md:px-3 md:py-2 rounded-lg border-2 border-yellow-300/50 md:border-yellow-300/30 relative text-xs md:text-base"
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-                style={{ zIndex: 30, position: 'relative' }}
-              >
-                ⭐ <span className="hidden sm:inline">Applis IA</span><span className="sm:hidden">IA</span>
-              </Link>
-            </div>
-
-            {/* Navigation statique */}
-            <nav className="hidden md:flex items-center space-x-6" id="main-nav">
-              <Link 
-                href="/marketing" 
-                data-nav-path="/marketing"
-                className={`font-medium transition-colors ${
-                  pathname === '/marketing' || pathname?.startsWith('/marketing/')
-                    ? 'text-yellow-300'
-                    : 'text-white hover:text-blue-100'
-                }`}
-              >
-                Découvrir
-              </Link>
-              <Link 
-                href="/formation" 
-                data-nav-path="/formation"
-                className={`font-medium transition-colors ${
-                  pathname === '/formation' || pathname?.startsWith('/formation/')
-                    ? 'text-yellow-300'
-                    : 'text-white hover:text-blue-100'
-                }`}
-              >
-                Formation
-              </Link>
-              <Link 
-                href="/blog" 
-                data-nav-path="/blog"
-                className={`font-medium transition-colors ${
-                  pathname === '/blog' || pathname?.startsWith('/blog/')
-                    ? 'text-yellow-300'
-                    : 'text-white hover:text-blue-100'
-                }`}
-              >
-                Blog
-              </Link>
+            <div className="hidden md:flex items-center space-x-4">
               {/* Affichage des crédits après Blog */}
               {isAuthenticated && user && !tokensLoading && (
                 <div className="flex items-center space-x-1 px-2 py-1 rounded-md bg-white/10 border border-white/20">
@@ -433,7 +384,7 @@ export default function Header() {
                 </svg>
                 <span className="text-purple-800 font-bold">Obtenir +</span>
               </Link>
-            </nav>
+            </div>
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
@@ -477,6 +428,12 @@ export default function Header() {
           </div>
         </div>
 
+        <div className="hidden border-t border-blue-500/30 bg-blue-700/25 py-3 md:block">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <HeaderQuickNav className="w-full" />
+          </div>
+        </div>
+
         {/* Menu mobile déroulant */}
         {isMobileMenuOpen && (
           <div 
@@ -504,57 +461,8 @@ export default function Header() {
             }}
           >
             <div className="space-y-2 w-full">
-              {/* Navigation principale */}
-              <div className="px-2 sm:px-4 py-2 border-b border-blue-500 w-full">
-                <div className="text-sm text-blue-100 mb-2">Navigation</div>
-                <Link
-                  href="/marketing"
-                  className={`block px-4 py-2 transition-colors ${
-                    pathname === '/marketing' || pathname?.startsWith('/marketing/')
-                      ? 'text-yellow-300 underline decoration-yellow-300 decoration-2 underline-offset-2 bg-blue-600'
-                      : 'text-white hover:bg-blue-500'
-                  }`}
-                  onClick={(e) => {
-                    // Fermer le menu après un court délai pour permettre la navigation
-                    setTimeout(() => {
-                      setIsMobileMenuOpen(false);
-                    }, 100);
-                  }}
-                >
-                  Découvrir
-                </Link>
-                <Link
-                  href="/formation"
-                  className={`block px-4 py-2 transition-colors ${
-                    pathname === '/formation' || pathname?.startsWith('/formation/')
-                      ? 'text-yellow-300 underline decoration-yellow-300 decoration-2 underline-offset-2 bg-blue-600'
-                      : 'text-white hover:bg-blue-500'
-                  }`}
-                  onClick={(e) => {
-                    // Fermer le menu après un court délai pour permettre la navigation
-                    setTimeout(() => {
-                      setIsMobileMenuOpen(false);
-                    }, 100);
-                  }}
-                >
-                  Formation
-                </Link>
-                <Link
-                  href="/blog"
-                  className={`block px-4 py-2 transition-colors ${
-                    pathname === '/blog' || pathname?.startsWith('/blog/')
-                      ? 'text-yellow-300 underline decoration-yellow-300 decoration-2 underline-offset-2 bg-blue-600'
-                      : 'text-white hover:bg-blue-500'
-                  }`}
-                  onClick={(e) => {
-                    // Fermer le menu après un court délai pour permettre la navigation
-                    setTimeout(() => {
-                      setIsMobileMenuOpen(false);
-                    }, 100);
-                  }}
-                >
-                  Blog
-                </Link>
+              <div className="border-b border-blue-500 px-2 py-3">
+                <HeaderQuickNav />
                 {/* Affichage des crédits après Blog (mobile menu) */}
                 {isAuthenticated && user && !tokensLoading && (
                   <div className="px-4 py-2 flex items-center space-x-2 text-white">
@@ -562,41 +470,6 @@ export default function Header() {
                     <span className="text-base font-bold">{tokens !== null ? tokens : 0}</span>
                   </div>
                 )}
-                {/* Boutons Applis essentielles et Applis IA - Toujours visibles (mobile menu) */}
-                <Link
-                  href="/essentiels"
-                  className={`relative block px-4 py-3 transition-all duration-300 rounded-lg font-semibold border-2 ${
-                    pathname === '/essentiels' || pathname?.startsWith('/essentiels/')
-                      ? 'border-yellow-400 bg-yellow-400/10 text-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)]'
-                      : 'border-yellow-500/40 bg-yellow-500/5 text-white hover:border-yellow-400 hover:bg-yellow-400/10 hover:text-yellow-300 hover:shadow-[0_0_10px_rgba(250,204,21,0.3)]'
-                  }`}
-                  onClick={(e) => {
-                    // Fermer le menu après un court délai pour permettre la navigation
-                    setTimeout(() => {
-                      setIsMobileMenuOpen(false);
-                    }, 100);
-                  }}
-                >
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></span>
-                  <span className="relative z-10">⭐ Applis essentielles</span>
-                </Link>
-                <Link
-                  href="/applications"
-                  className={`relative block px-4 py-3 transition-all duration-300 rounded-lg font-semibold border-2 ${
-                    pathname === '/applications' || pathname?.startsWith('/applications/')
-                      ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.5)]'
-                      : 'border-cyan-500/40 bg-cyan-500/5 text-white hover:border-cyan-400 hover:bg-cyan-400/10 hover:text-cyan-300 hover:shadow-[0_0_10px_rgba(34,211,238,0.3)]'
-                  }`}
-                  onClick={(e) => {
-                    // Fermer le menu après un court délai pour permettre la navigation
-                    setTimeout(() => {
-                      setIsMobileMenuOpen(false);
-                    }, 100);
-                  }}
-                >
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></span>
-                  <span className="relative z-10">⭐ Applis IA</span>
-                </Link>
               </div>
 
               {/* Bouton Chat IA - Mobile */}

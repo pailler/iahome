@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Generateur de CV IA">
+  <defs>
+    <linearGradient id="cvBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="45%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="cvHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <filter id="cvShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#cvBg)"/>
+  <circle cx="90" cy="90" r="64" fill="#fff" opacity="0.08"/>
+  <circle cx="710" cy="410" r="96" fill="#fff" opacity="0.06"/>
+  <circle cx="680" cy="80" r="32" fill="#fff" opacity="0.1"/>
+
+  <g transform="translate(130,48)" filter="url(#cvShadow)">
+    <rect x="0" y="0" width="340" height="404" rx="20" fill="#fff"/>
+    <rect x="0" y="0" width="340" height="88" rx="20" fill="url(#cvHeader)"/>
+    <rect x="0" y="68" width="340" height="20" fill="url(#cvHeader)"/>
+    <circle cx="56" cy="44" r="24" fill="#dbeafe"/>
+    <circle cx="56" cy="40" r="10" fill="#93c5fd"/>
+    <path d="M44 58c4-8 24-8 28 0" stroke="#93c5fd" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="96" y="28" width="120" height="10" rx="5" fill="#fff" opacity="0.95"/>
+    <rect x="96" y="48" width="88" height="7" rx="3.5" fill="#fff" opacity="0.65"/>
+
+    <text x="28" y="118" fill="#64748b" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">PROFIL</text>
+    <rect x="28" y="128" width="284" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="28" y="142" width="248" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="28" y="156" width="220" height="8" rx="4" fill="#e2e8f0"/>
+
+    <text x="28" y="196" fill="#64748b" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">EXPERIENCE</text>
+    <rect x="28" y="206" width="180" height="9" rx="4.5" fill="#cbd5e1"/>
+    <rect x="28" y="222" width="284" height="7" rx="3.5" fill="#e2e8f0"/>
+    <rect x="28" y="236" width="260" height="7" rx="3.5" fill="#e2e8f0"/>
+    <rect x="28" y="258" width="160" height="9" rx="4.5" fill="#cbd5e1"/>
+    <rect x="28" y="274" width="284" height="7" rx="3.5" fill="#e2e8f0"/>
+    <rect x="28" y="288" width="240" height="7" rx="3.5" fill="#e2e8f0"/>
+
+    <text x="28" y="328" fill="#64748b" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">COMPETENCES</text>
+    <rect x="28" y="340" width="72" height="24" rx="12" fill="#dbeafe"/>
+    <rect x="108" y="340" width="88" height="24" rx="12" fill="#e0e7ff"/>
+    <rect x="204" y="340" width="64" height="24" rx="12" fill="#dbeafe"/>
+    <rect x="28" y="372" width="96" height="24" rx="12" fill="#e0e7ff"/>
+  </g>
+
+  <g transform="translate(500,110)" filter="url(#cvShadow)">
+    <rect x="0" y="0" width="170" height="220" rx="16" fill="#fff" opacity="0.97"/>
+    <rect x="0" y="0" width="170" height="52" rx="16" fill="#059669"/>
+    <rect x="0" y="36" width="170" height="16" fill="#059669"/>
+    <path d="M36 26l10 10 22-22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="85" y="34" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="18" font-weight="800">ATS</text>
+    <text x="85" y="78" text-anchor="middle" fill="#059669" font-family="system-ui,sans-serif" font-size="28" font-weight="800">92%</text>
+    <text x="85" y="102" text-anchor="middle" fill="#64748b" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Score compatible</text>
+    <rect x="24" y="118" width="122" height="8" rx="4" fill="#d1fae5"/>
+    <rect x="24" y="118" width="112" height="8" rx="4" fill="#10b981"/>
+    <rect x="24" y="140" width="122" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="24" y="156" width="98" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="24" y="180" width="122" height="28" rx="10" fill="#2563eb"/>
+    <text x="85" y="200" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="13" font-weight="700">Export PDF</text>
+  </g>
+
+  <g transform="translate(500,350)">
+    <rect x="0" y="0" width="170" height="54" rx="14" fill="#fff" opacity="0.15"/>
+    <rect x="16" y="14" width="26" height="26" rx="6" fill="#fff" opacity="0.9"/>
+    <text x="29" y="32" text-anchor="middle" fill="#2563eb" font-family="system-ui,sans-serif" font-size="14" font-weight="800">in</text>
+    <text x="54" y="33" fill="#fff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Import LinkedIn</text>
+  </g>
+</svg>

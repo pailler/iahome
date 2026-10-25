@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCustomAuth } from '../hooks/useCustomAuth';
 import Breadcrumb from '../components/Breadcrumb';
 import EcosystemValueBlock from '../components/marketing/EcosystemValueBlock';
+import HomeHeroCarouselSafe from '../components/marketing/HomeHeroCarouselSafe';
 import GpuInfrastructureBlock from '../components/marketing/GpuInfrastructureBlock';
 import FrenchTrustBlock from '../components/marketing/FrenchTrustBlock';
 import AudienceSegmentsBlock from '../components/marketing/AudienceSegmentsBlock';
@@ -204,67 +205,7 @@ export default function HomeInteractive() {
         </section>
       )}
 
-{/* Section héros principale */}
-      <section className="bg-gradient-to-br from-yellow-100 via-green-50 to-green-200 py-16 relative overflow-hidden">
-        {/* Effet de particules en arrière-plan */}
-        <div className="absolute inset-0">
-          <div className="absolute top-10 left-10 w-2 h-2 bg-yellow-400/30 rounded-full animate-pulse"></div>
-          <div className="absolute top-20 right-20 w-1 h-1 bg-green-400/25 rounded-full animate-bounce"></div>
-          <div className="absolute bottom-10 left-1/4 w-1.5 h-1.5 bg-yellow-500/20 rounded-full animate-pulse"></div>
-          <div className="absolute bottom-20 right-1/3 w-1 h-1 bg-green-500/30 rounded-full animate-bounce"></div>
-          <div className="absolute top-1/2 left-1/3 w-1 h-1 bg-yellow-600/15 rounded-full animate-pulse"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            {/* Contenu texte */}
-            <div className="flex-1 max-w-2xl">
-              <EcosystemValueBlock
-                variant="home"
-                layout="hero"
-                showPillars={false}
-                showAudiences={true}
-                primaryCta={{ href: '/applications', label: 'Explorer les applications →' }}
-                secondaryCta={{ href: '/essentiels', label: 'Voir les essentiels →' }}
-              />
-            </div>
-            
-            {/* Illustration avec bannière blanche */}
-            <div className="flex-1 flex justify-center">
-              <div className="relative w-80 h-64">
-                {/* Bannière blanche centrale */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-32 h-32 bg-white rounded-full shadow-lg flex items-center justify-center relative">
-                    {/* Aiguille du compteur */}
-                    <div className="absolute w-1 h-12 bg-black transform rotate-45 origin-bottom"></div>
-                    {/* Segments colorés autour */}
-                    <div className="absolute -top-2 -right-2 w-4 h-4 bg-red-400 rounded-full"></div>
-                    <div className="absolute -top-2 -left-2 w-4 h-4 bg-yellow-400 rounded-full"></div>
-                    <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-green-400 rounded-full"></div>
-                    {/* Texte central */}
-                    <div className="text-center z-10">
-                      <div className="text-2xl font-bold text-black">IA</div>
-                      <div className="text-xs text-gray-600">Performance</div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Formes géométriques abstraites avec animations */}
-                <div className="absolute top-0 left-0 w-24 h-24 bg-red-400 rounded-full opacity-60 animate-pulse"></div>
-                <div className="absolute top-16 right-0 w-20 h-20 bg-yellow-400 rounded-lg opacity-60 animate-bounce"></div>
-                <div className="absolute bottom-0 left-16 w-20 h-20 bg-green-400 transform rotate-45 opacity-60 animate-pulse"></div>
-                <div className="absolute bottom-16 right-16 w-16 h-16 bg-blue-400 rounded-full opacity-60 animate-bounce"></div>
-                
-                {/* Particules flottantes */}
-                <div className="absolute top-8 left-8 w-2 h-2 bg-orange-400 rounded-full animate-ping"></div>
-                <div className="absolute top-12 right-12 w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse"></div>
-                <div className="absolute bottom-8 left-8 w-1 h-1 bg-green-400 rounded-full animate-bounce"></div>
-                <div className="absolute bottom-12 right-8 w-2 h-2 bg-purple-400 rounded-full animate-ping"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeHeroCarouselSafe />
 
       <UserApplicationsBlock />
 
