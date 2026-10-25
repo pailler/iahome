@@ -69,6 +69,8 @@ export default function Header() {
     }
   }, [user]);
 
+  const hasAdminAccess = role === 'admin' || user?.role === 'admin' || isAdminUser(user?.email);
+
   // Appliquer les styles de soulignement uniquement au menu actif
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -257,13 +259,21 @@ export default function Header() {
           <div className="flex items-center space-x-4">
             {isAuthenticated && user ? (
               <>
-                {role === 'admin' && (
+                {hasAdminAccess ? (
                   <Link
                     href="/admin/users"
                     className="px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white border border-red-400/70 hover:bg-red-500 transition-colors"
                     title="Accéder à l'espace d'administration"
                   >
                     👑 Espace admin
+                  </Link>
+                ) : (
+                  <Link
+                    href="/account"
+                    className="px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white border border-green-400/70 hover:bg-green-500 transition-colors"
+                    title="Accéder à mon compte"
+                  >
+                    👤 Mon compte
                   </Link>
                 )}
                 <button
@@ -326,42 +336,6 @@ export default function Header() {
               </div>
               <span className="text-lg sm:text-xl font-bold text-white">IAhome</span>
             </Link>
-            
-            {/* Bouton « Mon compte » - Desktop et Mobile */}
-            {isAuthenticated && user && (
-              <div className="flex items-center space-x-1 md:space-x-3 flex-shrink-0 relative z-0 mr-3 md:mr-0" data-button-version="4.0.0">
-                <Link
-                  href="/account" 
-                  data-active={pathname === '/account' || pathname?.startsWith('/account/') ? 'true' : 'false'}
-                  data-button-type="mes-applis-compte"
-                  className="group relative bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white font-bold px-2.5 py-2 md:px-5 md:py-3 rounded-lg md:rounded-2xl text-sm md:text-base hover:from-green-600 hover:via-emerald-600 hover:to-green-700 transition-all duration-300 shadow-lg hover:shadow-2xl transform hover:scale-105 flex items-center space-x-1 md:space-x-3 border-2 border-white/20 hover:border-white/40 animate-pulse-subtle"
-                  title="Accéder à mon compte"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                  style={{ 
-                    WebkitTapHighlightColor: 'transparent',
-                    WebkitTouchCallout: 'none',
-                    userSelect: 'none',
-                    backgroundColor: 'rgb(34, 197, 94)',
-                    backgroundImage: 'linear-gradient(to right, rgb(34, 197, 94), rgb(16, 185, 129), rgb(22, 163, 74))',
-                    display: 'flex',
-                    position: 'relative',
-                    zIndex: 0,
-                    maxWidth: 'fit-content'
-                  }}
-                >
-                  {/* Effet de brillance animé */}
-                  <div className="absolute inset-0 rounded-lg md:rounded-2xl bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 pointer-events-none"></div>
-                  
-                  <span className="text-base md:text-xl relative z-10">📱</span>
-                  <span className="relative z-10 text-sm md:text-base font-semibold">Mon compte</span>
-                  <svg className="w-3 h-3 md:w-5 md:h-5 relative z-10 group-hover:translate-x-1 transition-transform hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            )}
             
             <div className="hidden md:flex items-center space-x-4">
               {/* Affichage des crédits après Blog */}
@@ -428,7 +402,7 @@ export default function Header() {
           </div>
         </div>
 
-        <div className="hidden border-t border-blue-500/30 bg-blue-700/25 py-3 md:block">
+        <div className="border-t border-blue-500/30 bg-blue-700/25 py-3">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <HeaderQuickNav className="w-full" />
           </div>
@@ -462,7 +436,6 @@ export default function Header() {
           >
             <div className="space-y-2 w-full">
               <div className="border-b border-blue-500 px-2 py-3">
-                <HeaderQuickNav />
                 {/* Affichage des crédits après Blog (mobile menu) */}
                 {isAuthenticated && user && !tokensLoading && (
                   <div className="px-4 py-2 flex items-center space-x-2 text-white">

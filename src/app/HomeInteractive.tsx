@@ -57,9 +57,10 @@ export default function HomeInteractive() {
     <>
       <div className="min-h-screen bg-blue-50 font-sans">
         <Breadcrumb />
+        <UserApplicationsBlock />
 
       {/* Section Admin - Visible uniquement pour les administrateurs */}
-      {isAuthenticated && user && user.role === 'admin' && (
+      {false && isAuthenticated && user && user.role === 'admin' && (
         <section className="py-8 bg-gradient-to-r from-red-50 to-orange-50 relative overflow-hidden border-t-4 border-red-200">
           {/* Particules flottantes */}
           <div className="absolute inset-0">
@@ -131,7 +132,7 @@ export default function HomeInteractive() {
       )}
 
       {/* Section Utilisateur Classique - Visible pour les utilisateurs authentifiés non-admin */}
-      {isAuthenticated && user && user.role !== 'admin' && (
+      {false && isAuthenticated && user && user.role !== 'admin' && (
         <section className="py-8 bg-gradient-to-r from-green-50 to-blue-50 relative overflow-hidden border-t-4 border-green-200">
           {/* Particules flottantes */}
           <div className="absolute inset-0">
@@ -206,8 +207,6 @@ export default function HomeInteractive() {
       )}
 
       <HomeHeroCarouselSafe />
-
-      <UserApplicationsBlock />
 
       <EcosystemValueBlock variant="home" useCasesOnly />
 
