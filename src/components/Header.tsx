@@ -11,6 +11,7 @@ import HeaderQuickNav from './HeaderQuickNav';
 import { useTokenContext } from '../contexts/TokenContext';
 import { useIframeDetection } from '../utils/useIframeDetection';
 import { isPathWithoutSiteChrome } from '../utils/siteChrome';
+import { IAHOME_GUEST_HEADER_TAGLINE } from '../utils/siteNavigation';
 
 // Version du Header - Incrémenter pour forcer le rechargement
 const HEADER_VERSION = '4.0.0';
@@ -230,7 +231,7 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full overflow-x-hidden">
         {/* Section supérieure - Informations de connexion */}
-        <div className="flex items-center justify-between h-10 border-b border-blue-500/30">
+        <div className="flex items-center justify-between min-h-10 py-1.5 border-b border-blue-500/30">
           <div className="flex items-center space-x-4 text-sm">
             {isAuthenticated && user ? (
               <>
@@ -252,7 +253,9 @@ export default function Header() {
                 )}
               </>
             ) : (
-              <span className="text-blue-100">Bienvenue sur IAhome</span>
+              <span className="text-blue-100 text-xs sm:text-sm leading-snug pr-2">
+                {IAHOME_GUEST_HEADER_TAGLINE}
+              </span>
             )}
           </div>
           

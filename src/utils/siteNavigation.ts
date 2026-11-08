@@ -61,4 +61,8 @@ export const BLOG_SECTION_TITLE = 'Articles IAHome';
 export const IAHOME_WELCOME_TAGLINE =
   'Un seul espace pour utiliser l’IA, se former et simplifier le numérique';
 export const IAHOME_WELCOME_FULL = IAHOME_WELCOME_TAGLINE;
+
+/** Bandeau header pour les visiteurs non connectés (accueil et pages publiques). */
+export const IAHOME_GUEST_HEADER_TAGLINE =
+  'Une plateforme unique, des applis indispensables, propulsées par l’IA';
 export const IAHOME_PUBLIC_CONTACT_EMAIL = 'contact@iahome.fr';
