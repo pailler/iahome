@@ -494,6 +494,13 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
         entity: 'input_boolean.mural_pi_bluetooth_bose',
         name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
       },
+      { entity: 'sensor.mural_pi_bluetooth_volume', name: 'Niveau actuel' },
+      {
+        entity: 'input_number.mural_pi_bluetooth_volume',
+        name: 'Régler',
+        type: 'custom:slider-entity-row',
+        full_row: true,
+      },
     ],
     card_mod: {
       style:

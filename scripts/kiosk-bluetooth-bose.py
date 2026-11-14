@@ -105,12 +105,25 @@ def status() -> dict:
         )
     except (subprocess.SubprocessError, json.JSONDecodeError):
         pass
+    bt_volume_percent = 0
+    if bt_sink:
+        try:
+            vol = subprocess.check_output(
+                ["pactl", "get-sink-volume", bt_sink],
+                text=True,
+                timeout=4,
+            )
+            m = re.search(r"(\d+)%", vol)
+            bt_volume_percent = int(m.group(1)) if m else 0
+        except (subprocess.SubprocessError, ValueError):
+            pass
     return {
         "ok": True,
         "mac": MAC,
         "bluetooth_connected": _bt_connected(),
         "bluetooth_routed": bool(bt_sink and default == bt_sink),
         "bt_sink": bt_sink,
+        "bt_volume_percent": bt_volume_percent,
         "default_sink": default,
         "hdmi_sink": _hdmi_sink(),
         "audio": audio,
