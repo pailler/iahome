@@ -6,6 +6,7 @@ if (!token) process.exit(1);
 
 const NATIVE = new Set([
   'markdown',
+  'heading',
   'divider',
   'grid',
   'horizontal-stack',

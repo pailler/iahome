@@ -1,4 +1,4 @@
-// Reconstruction lumieres : API live, séparateurs, thème noctis (sombre), Light Entity = cartes HA light.
+// Reconstruction lumieres : API live, sections + heading/divider natifs, light HA native.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -26,18 +26,11 @@ const PATIO_COLORS = [
   ['scene.patio_couleur_blanche', 'Blanc'],
 ];
 
-/** Trait de séparation visible entre styles (sans card_mod). */
-const styleSeparator = (label) => ({
-  type: 'grid',
-  cards: [
-    { type: 'divider' },
-    { type: 'divider' },
-    {
-      type: 'markdown',
-      content: `**${label}**`,
-    },
-    { type: 'divider' },
-  ],
+const heading = (text, icon) => ({
+  type: 'heading',
+  heading: text,
+  heading_style: 'title',
+  ...(icon ? { icon } : {}),
 });
 
 const bubbleLight = (entity, name, icon) => ({
@@ -103,44 +96,30 @@ const LUMIERES_VIEW = {
   max_columns: 4,
   sections: [
     section(
-      {
-        type: 'markdown',
-        content: '## Bubble — lampes',
-      },
+      heading('Bubble — lampes', 'mdi:chart-bubble'),
       grid(
         3,
         LIGHTS.map(([e, n, i]) => bubbleLight(e, n, i)),
       ),
     ),
     section(
-      {
-        type: 'markdown',
-        content: '### Patio · thèmes couleurs',
-      },
+      heading('Patio · couleurs', 'mdi:palette'),
       grid(
         3,
         PATIO_COLORS.map(([id, name]) => patioSceneButton(id, name)),
       ),
     ),
-    styleSeparator('——— Mushroom ———'),
     section(
-      {
-        type: 'markdown',
-        content: '## Mushroom — lampes',
-      },
+      { type: 'divider' },
+      heading('Mushroom — lampes', 'mdi:mushroom'),
       grid(
         3,
         LIGHTS.map(([e, n, i]) => mushroomLight(e, n, i)),
       ),
     ),
-    styleSeparator('——— Light Entity ———'),
     section(
-      {
-        type: 'markdown',
-        content:
-          '## Light Entity — 6 lampes\n' +
-          '*Cartes intégrées Home Assistant (le custom Light Entity provoquait des erreurs de configuration).*',
-      },
+      { type: 'divider' },
+      heading('Lampes intégrées Home Assistant', 'mdi:lightbulb'),
       grid(
         2,
         LIGHTS.map(([e, n]) => haLight(e, n)),
@@ -209,7 +188,14 @@ const leCustom = JSON.stringify(v).includes('custom:light-entity-card');
 ws.close();
 
 console.log('Vue lumieres reconstruite');
+const markdownCards = v.sections
+  .flatMap((s) => s.cards || [])
+  .filter((c) => c?.type === 'markdown').length;
+const headingCards = v.sections
+  .flatMap((s) => s.cards || [])
+  .filter((c) => c?.type === 'heading').length;
 console.log('theme:', v.theme ?? '(global)', '| sections:', v.sections.length);
+console.log('markdown (doit être 0):', markdownCards, '| heading:', headingCards);
 const patioButtons = JSON.stringify(v).includes('custom:bubble-card') &&
   v.sections
     .flatMap((s) => s.cards || [])
