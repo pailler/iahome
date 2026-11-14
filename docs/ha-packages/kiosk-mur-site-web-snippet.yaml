@@ -7,7 +7,72 @@ input_text:
     initial: "https://"
     mode: text
 
+input_boolean:
+  mural_site_web_audio_bose:
+    name: Audio site sur la Bose (Chromecast)
+    icon: mdi:web
+    initial: true
+
 script:
+  mural_site_web_avec_bose_sync:
+    alias: Mur — site web + Bose (son Bose, mur muet)
+    mode: single
+    icon: mdi:web-sync
+    fields:
+      target_url:
+        description: URL du site
+      bose_player:
+        description: media_player cible
+    sequence:
+      - action: rest_command.rasp5_kiosk_set_pi_mute
+        data:
+          muted: true
+        continue_on_error: true
+      - action: rest_command.rasp5_kiosk_navigate
+        data:
+          url: "{{ target_url }}"
+          mute_local: true
+        continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: switch.multiprise_musique_bose
+            state: "off"
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.multiprise_musique_bose
+            continue_on_error: true
+          - delay:
+              seconds: 12
+        else:
+          - delay:
+              seconds: 2
+      - if:
+          - condition: template
+            value_template: "{{ 'musique_bose_4' in bose_player }}"
+        then:
+          - action: music_assistant.play_media
+            data:
+              entity_id: "{{ bose_player }}"
+              media_id: "{{ target_url }}"
+              media_type: url
+              enqueue: replace
+            continue_on_error: true
+        else:
+          - action: media_player.play_media
+            target:
+              entity_id: "{{ bose_player }}"
+            data:
+              media_content_id: "{{ target_url }}"
+              media_content_type: music
+            continue_on_error: true
+      - delay:
+          seconds: 2
+      - action: rest_command.rasp5_kiosk_set_pi_mute
+        data:
+          muted: true
+        continue_on_error: true
+
   mural_afficher_site_web_lovelace:
     alias: Mur — site web plein écran (Pi)
     mode: single
@@ -17,6 +82,12 @@ script:
           target_url: >-
             {% set u = (url | default('') | trim) %}
             {{ u if u else states('input_text.mural_site_web_url') | trim }}
+          bose_audio: >-
+            {% set s = states('input_boolean.mural_site_web_audio_bose') %}
+            {{ s == 'on' if s not in ['unknown', 'unavailable'] else true }}
+          bose_player: >-
+            {{ states('input_select.mural_bose_media_player')
+               | default('media_player.musique_bose_2', true) | trim }}
       - condition: template
         value_template: >-
           {{ target_url not in ['', 'unknown', 'unavailable']
@@ -26,6 +97,20 @@ script:
           entity_id: input_text.mural_ecran_actif
         data:
           value: mur-site-web
-      - action: rest_command.rasp5_kiosk_navigate
-        data:
-          url: "{{ target_url }}"
+      - if:
+          - condition: template
+            value_template: "{{ bose_audio }}"
+        then:
+          - action: script.mural_site_web_avec_bose_sync
+            data:
+              target_url: "{{ target_url }}"
+              bose_player: "{{ bose_player }}"
+        else:
+          - action: rest_command.rasp5_kiosk_set_pi_mute
+            data:
+              muted: false
+            continue_on_error: true
+          - action: rest_command.rasp5_kiosk_navigate
+            data:
+              url: "{{ target_url }}"
+            continue_on_error: true

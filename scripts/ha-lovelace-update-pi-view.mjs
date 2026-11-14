@@ -499,6 +499,20 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
       style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
     },
   },
+  {
+    type: 'entities',
+    title: 'Son site web',
+    show_header_toggle: false,
+    entities: [
+      {
+        entity: 'input_boolean.mural_site_web_audio_bose',
+        name: 'Jouer le son sur la Bose (site muet sur le mur)',
+      },
+    ],
+    card_mod: {
+      style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
+    },
+  },
   entityTable('Son HDMI (mur)', [
     { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
     {

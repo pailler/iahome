@@ -41,7 +41,11 @@ read -r -a CHR_EXTRA <<<"${KIOSK_CHROMIUM_SITE_FLAGS:---ozone-platform=x11 --dis
 pkill -x chromium 2>/dev/null || true
 pkill -f 'firefox-esr.*kiosk-profile' 2>/dev/null || pkill -x firefox-esr 2>/dev/null || true
 sleep 1
-pactl set-sink-mute @DEFAULT_SINK@ 0 2>/dev/null || true
+if [ "${KIOSK_MUTE_LOCAL:-0}" = "1" ]; then
+  pactl set-sink-mute @DEFAULT_SINK@ 1 2>/dev/null || true
+else
+  pactl set-sink-mute @DEFAULT_SINK@ 0 2>/dev/null || true
+fi
 
 printf '%s\n' "$url" >"${HOME}/.kiosk-external-active"
 echo "external-chromium: $url $(date)" >>"$LOG"
