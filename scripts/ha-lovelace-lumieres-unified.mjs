@@ -1,8 +1,8 @@
-// Vue lumieres : bloc Bubble (haut) + 2e style (bas). Sans stats.
+// Vue lumieres : Bubble (+ couleurs patio), Mushroom, Light Entity — lampes seulement hors Bubble.
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
-const ALT_STYLE = (process.env.LUMIERES_ALT_STYLE || 'mushroom').toLowerCase();
+const THIRD_STYLE = (process.env.LUMIERES_THIRD_STYLE || 'light-entity').toLowerCase();
 const token = (readFileSync('.env.home-assistant', 'utf8').match(/^API_ACCESS_TOKEN=(.*)$/m) || [])[1]?.trim();
 if (!token) {
   console.error('API_ACCESS_TOKEN manquant');
@@ -65,18 +65,17 @@ const mushroomLight = (entity, name, icon) => ({
   show_brightness_control: true,
 });
 
-const mushroomScene = (sceneId, name, icon) => ({
-  type: 'custom:mushroom-template-card',
-  entity: sceneId,
-  primary: name,
-  icon,
-  icon_color: 'var(--primary-color)',
-  tap_action: {
-    action: 'call-service',
-    service: 'scene.turn_on',
-    target: { entity_id: sceneId },
-  },
-  layout: 'horizontal',
+const lightEntityLight = (entity, name) => ({
+  type: 'custom:light-entity-card',
+  entity,
+  header: name,
+  shorten_cards: true,
+  consolidate_entities: true,
+  brightness: true,
+  color_temp: true,
+  color_wheel: false,
+  full_width_sliders: true,
+  show_slider_percent: true,
 });
 
 const compactLight = (entity, name, icon) => ({
@@ -89,75 +88,58 @@ const compactLight = (entity, name, icon) => ({
   glow: true,
 });
 
-const compactScene = (sceneId, name, icon) => ({
-  type: 'button',
-  entity: sceneId,
-  name,
-  icon,
-  show_name: true,
-  show_icon: true,
-  tap_action: {
-    action: 'call-service',
-    service: 'scene.turn_on',
-    target: { entity_id: sceneId },
-  },
+function lightCard(style, entity, name, icon) {
+  if (style === 'mushroom') return mushroomLight(entity, name, icon);
+  if (style === 'light-entity') return lightEntityLight(entity, name);
+  if (style === 'compact') return compactLight(entity, name, icon);
+  return bubbleLight(entity, name, icon);
+}
+
+const lightGrid = (cards) => ({
+  type: 'grid',
+  columns: 3,
+  square: false,
+  cards,
 });
 
-const STYLE_LABELS = {
-  bubble: 'Bubble Card',
-  mushroom: 'Mushroom Light (couleurs : Mushroom Template)',
-  compact: 'Compact Light (couleurs : bouton scène)',
-};
-
-function cardFor(style, entity, name, icon, kind) {
-  if (style === 'mushroom') {
-    return kind === 'scene' ? mushroomScene(entity, name, icon) : mushroomLight(entity, name, icon);
-  }
-  if (style === 'compact') {
-    return kind === 'scene' ? compactScene(entity, name, icon) : compactLight(entity, name, icon);
-  }
-  return kind === 'scene' ? bubbleScene(entity, name, icon) : bubbleLight(entity, name, icon);
-}
-
-function cardsForStyle(style) {
-  const lightCards = LIGHTS.map(([entity, name, icon]) => cardFor(style, entity, name, icon, 'light'));
-  const colorCards = PATIO_COLORS.map(([entity, name, icon]) => cardFor(style, entity, name, icon, 'scene'));
-  return { lightCards, colorCards };
-}
-
-function styleBlock(style, lightsTitle, colorsSubtitle) {
-  const { lightCards, colorCards } = cardsForStyle(style);
-  const label = STYLE_LABELS[style] || style;
-  return [
+const lightsSection = (title, subtitle, cards) => ({
+  type: 'grid',
+  column_span: 4,
+  cards: [
     {
-      type: 'grid',
-      column_span: 4,
-      cards: [
-        {
-          type: 'custom:mushroom-title-card',
-          title: lightsTitle,
-          subtitle: `${label} — pièces`,
-        },
-        { type: 'grid', columns: 3, square: false, cards: lightCards },
-      ],
+      type: 'custom:mushroom-title-card',
+      title,
+      subtitle,
     },
-    {
-      type: 'grid',
-      column_span: 4,
-      cards: [
-        { type: 'divider' },
-        {
-          type: 'custom:mushroom-title-card',
-          title: 'Patio · thèmes couleurs',
-          subtitle: colorsSubtitle || `${label} — scènes`,
-        },
-        { type: 'grid', columns: 3, square: false, cards: colorCards },
-      ],
-    },
-  ];
-}
+    lightGrid(cards),
+  ],
+});
 
-const altLabel = STYLE_LABELS[ALT_STYLE] || ALT_STYLE;
+const separatorSection = (title, subtitle) => ({
+  type: 'grid',
+  column_span: 4,
+  cards: [
+    { type: 'divider' },
+    {
+      type: 'custom:mushroom-title-card',
+      title,
+      subtitle,
+    },
+  ],
+});
+
+const bubbleLightCards = LIGHTS.map(([e, n, i]) => lightCard('bubble', e, n, i));
+const bubbleColorCards = PATIO_COLORS.map(([e, n, i]) => bubbleScene(e, n, i));
+const mushroomLightCards = LIGHTS.map(([e, n, i]) => lightCard('mushroom', e, n, i));
+
+const thirdLabel =
+  THIRD_STYLE === 'light-entity'
+    ? 'Light Entity Card'
+    : THIRD_STYLE === 'compact'
+      ? 'Compact Light Card'
+      : THIRD_STYLE;
+
+const thirdLightCards = LIGHTS.map(([e, n, i]) => lightCard(THIRD_STYLE, e, n, i));
 
 const LUMIERES_VIEW = {
   title: 'Lumières',
@@ -167,7 +149,7 @@ const LUMIERES_VIEW = {
   type: 'sections',
   max_columns: 4,
   sections: [
-    ...styleBlock('bubble', 'Lumières', 'Bubble Card — scènes'),
+    lightsSection('Lumières', 'Bubble Card — pièces', bubbleLightCards),
     {
       type: 'grid',
       column_span: 4,
@@ -175,20 +157,25 @@ const LUMIERES_VIEW = {
         { type: 'divider' },
         {
           type: 'custom:mushroom-title-card',
-          title: `Deuxième style — ${ALT_STYLE === 'mushroom' ? 'Mushroom' : ALT_STYLE === 'compact' ? 'Compact Light' : ALT_STYLE}`,
-          subtitle: altLabel,
+          title: 'Patio · thèmes couleurs',
+          subtitle: 'Bubble Card — scènes (uniquement ici)',
         },
+        lightGrid(bubbleColorCards),
       ],
     },
+    separatorSection('Deuxième style — Mushroom', 'Mushroom Light — pièces (sans couleurs patio)'),
+    lightsSection('Lumières (Mushroom)', 'Mushroom Light', mushroomLightCards),
+    separatorSection(
+      `Troisième style — ${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact Light' : THIRD_STYLE}`,
+      `${thirdLabel} — pièces uniquement`,
+    ),
+    lightsSection(
+      `Lumières (${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact' : THIRD_STYLE})`,
+      thirdLabel,
+      thirdLightCards,
+    ),
   ],
 };
-
-const altSections = styleBlock(
-  ALT_STYLE,
-  `Lumières (${ALT_STYLE === 'mushroom' ? 'Mushroom' : ALT_STYLE === 'compact' ? 'Compact' : ALT_STYLE})`,
-  `${altLabel} — scènes`,
-);
-LUMIERES_VIEW.sections.push(...altSections);
 
 const ws = new WebSocket(HA_URL.replace(/^http/, 'ws') + '/api/websocket');
 const queue = new Map();
@@ -231,6 +218,6 @@ cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
 
-console.log('lumieres : Bubble (haut) +', ALT_STYLE, '(bas)');
+console.log('lumieres : Bubble (+ couleurs patio), Mushroom,', THIRD_STYLE);
 console.log('sections:', LUMIERES_VIEW.sections.length);
-console.log('Compact : $env:LUMIERES_ALT_STYLE="compact"; node scripts/ha-lovelace-lumieres-unified.mjs');
+console.log('3e style compact : $env:LUMIERES_THIRD_STYLE="compact"; node scripts/ha-lovelace-lumieres-unified.mjs');
