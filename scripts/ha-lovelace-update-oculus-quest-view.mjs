@@ -29,6 +29,44 @@ const cardTint = (accent, accent2) => ({
     `}\n`,
 });
 
+const QUEST_WATERMARK = '/local/quest3-watermark.jpg';
+
+/** Bandeau titre VR : dégradé + filigrane Quest 3 à droite. */
+const heroBanner = () => ({
+  type: 'custom:mushroom-template-card',
+  primary: 'Quest 2',
+  secondary: 'Domotique',
+  icon: 'mdi:virtual-reality',
+  icon_color: 'white',
+  layout: 'horizontal',
+  card_mod: {
+    style:
+      `ha-card {\n` +
+      `  border-radius: 24px;\n` +
+      `  border: 1px solid rgba(255,255,255,0.14);\n` +
+      `  min-height: 104px;\n` +
+      `  background:\n` +
+      `    linear-gradient(110deg, rgba(99,102,241,0.94) 0%, rgba(79,70,229,0.9) 40%, rgba(15,23,42,0.85) 100%),\n` +
+      `    url('${QUEST_WATERMARK}');\n` +
+      `  background-size: cover, auto 78%;\n` +
+      `  background-position: left center, right 6% center;\n` +
+      `  background-repeat: no-repeat, no-repeat;\n` +
+      `  box-shadow: 0 10px 40px rgba(99,102,241,0.38);\n` +
+      `}\n` +
+      `mushroom-state-info {\n` +
+      `  --icon-color: white !important;\n` +
+      `  --primary-text-color: #ffffff;\n` +
+      `  --secondary-text-color: rgba(255,255,255,0.92);\n` +
+      `}\n` +
+      `mushroom-shape-icon {\n` +
+      `  --shape-color: rgba(255,255,255,0.22) !important;\n` +
+      `  --icon-size: 50px !important;\n` +
+      `}\n` +
+      `.primary { font-size: 1.55rem !important; font-weight: 700; letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0,0,0,0.4); }\n` +
+      `.secondary { font-size: 1.12rem !important; text-shadow: 0 1px 10px rgba(0,0,0,0.35); }\n`,
+  },
+});
+
 const sectionBanner = (primary, secondary, icon, accent, accent2) => ({
   type: 'custom:mushroom-template-card',
   primary,
@@ -173,15 +211,7 @@ const OCULUS_VIEW = {
     {
       type: 'grid',
       column_span: 4,
-      cards: [
-        sectionBanner(
-          'Quest 2',
-          'Domotique',
-          'mdi:virtual-reality',
-          '#6366f1',
-          '#4f46e5',
-        ),
-      ],
+      cards: [heroBanner()],
     },
     { type: 'grid', cards: [batteryCol] },
     { type: 'grid', cards: [networkCol] },
