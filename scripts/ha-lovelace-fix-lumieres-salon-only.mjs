@@ -1,4 +1,4 @@
-// Corrige uniquement la section Salon de la vue lumieres (4 styles dans un cadre carré).
+// Salon seul : cadre carré 2×2 (4 styles visibles, sans erreur de config).
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -10,95 +10,111 @@ if (!token) {
 
 const ENTITY = 'light.salon_lumiere';
 const ICON = 'mdi:track-light';
+const FRAME_PX = 460;
+const GAP_PX = 10;
 
-/** Styles communs : chaque quart du carré 2×2, sans débordement */
-const cellMod = (extra = '') => ({
-  style:
-    `ha-card { height: 100% !important; max-height: 100% !important; min-height: 0 !important; overflow: hidden !important; margin: 0 !important; box-sizing: border-box !important; contain: layout style paint !important; }\n` +
-    `:host { height: 100% !important; min-height: 0 !important; display: block !important; overflow: hidden !important; }\n` +
-    extra,
+const compactCard = () => ({
+  type: 'custom:compact-light-card',
+  entity: ENTITY,
+  name: 'Compact',
+  icon: ICON,
+  height: 70,
+  font_size: 14,
+  glow: true,
+  icon_border: true,
 });
 
-const salonFourStylesGrid = () => ({
-  type: 'grid',
-  columns: 2,
-  square: true,
-  cards: [
-    {
-      type: 'custom:compact-light-card',
-      entity: ENTITY,
-      name: 'Compact',
-      icon: ICON,
-      height: 56,
-      font_size: 13,
-      glow: true,
-      icon_border: true,
-      card_mod: cellMod('compact-light-card { --height: 56px; }\n'),
-    },
-    {
-      type: 'custom:light-entity-card',
-      entity: ENTITY,
-      header: 'Light Entity',
-      brightness: true,
-      color_temp: true,
-      color_wheel: false,
-      full_width_sliders: true,
-      show_slider_percent: true,
-      card_mod: cellMod(
-        'ha-card { overflow: auto !important; -webkit-overflow-scrolling: touch; }\n',
-      ),
-    },
-    {
-      type: 'custom:luma-control-card',
-      title: 'Luma',
-      theme_mode: 'auto',
-      show_eyebrow: false,
-      layout: 'one',
-      lights: [{ entity: ENTITY, name: 'Salon', icon: ICON }],
-      card_mod: cellMod(
-        '.lc-shell { max-height: 100% !important; overflow: hidden !important; }\n',
-      ),
-    },
-    {
-      type: 'custom:bubble-card',
-      card_type: 'button',
-      button_type: 'slider',
-      entity: ENTITY,
-      name: 'Bubble',
-      icon: ICON,
-      card_layout: 'large',
-      show_icon: true,
-      force_icon: true,
-      card_mod: cellMod(),
-    },
-  ],
+const lightEntityCard = () => ({
+  type: 'custom:light-entity-card',
+  entity: ENTITY,
+  header: 'Light Entity',
+  hide_header: false,
+  shorten_cards: true,
+  consolidate_entities: true,
+  child_card: false,
+  brightness: true,
+  color_temp: true,
+  color_wheel: false,
+  full_width_sliders: true,
+  show_slider_percent: true,
+});
+
+const lumaCard = () => ({
+  type: 'custom:luma-control-card',
+  title: 'Luma',
+  theme_mode: 'auto',
+  show_eyebrow: false,
+  show_title: true,
+  show_automation: false,
+  ambient_glow: false,
+  layout: 'one',
+  lights: [{ entity: ENTITY, name: 'Salon', icon: ICON }],
+});
+
+const bubbleCard = () => ({
+  type: 'custom:bubble-card',
+  card_type: 'button',
+  button_type: 'slider',
+  entity: ENTITY,
+  name: 'Bubble',
+  icon: ICON,
+  slider_live_update: true,
+  show_state: false,
+  show_attribute: false,
+  show_last_changed: false,
+  tap_action: { action: 'toggle' },
+});
+
+/** Une case du carré : mod-card (pas de card_mod sur la carte custom interne). */
+const quadrant = (inner) => ({
+  type: 'custom:mod-card',
+  card: inner,
   card_mod: {
     style:
-      'ha-card {\n' +
-      '  max-width: min(100%, 440px);\n' +
-      '  margin-left: auto;\n' +
-      '  margin-right: auto;\n' +
-      '  aspect-ratio: 1 / 1;\n' +
-      '  overflow: hidden !important;\n' +
-      '  contain: strict;\n' +
-      '  padding: 10px;\n' +
-      '  box-sizing: border-box;\n' +
-      '}\n' +
-      '#root {\n' +
-      '  height: 100% !important;\n' +
-      '  min-height: 0 !important;\n' +
-      '  max-height: 100% !important;\n' +
-      '  overflow: hidden !important;\n' +
-      '  grid-auto-rows: 1fr !important;\n' +
-      '  align-content: stretch !important;\n' +
-      '  gap: 10px !important;\n' +
-      '}\n' +
-      '#root > * {\n' +
-      '  min-height: 0 !important;\n' +
-      '  overflow: hidden !important;\n' +
-      '  display: flex !important;\n' +
-      '  flex-direction: column !important;\n' +
-      '}\n',
+      ':host { flex: 1 1 0 !important; min-width: 0 !important; min-height: 0 !important; display: block !important; height: 100% !important; }\n' +
+      'ha-card { height: 100% !important; margin: 0 !important; overflow: auto !important; box-sizing: border-box !important; }\n',
+  },
+});
+
+const salonSquareFrame = () => ({
+  type: 'custom:mod-card',
+  card: {
+    type: 'vertical-stack',
+    cards: [
+      {
+        type: 'horizontal-stack',
+        cards: [quadrant(compactCard()), quadrant(lightEntityCard())],
+      },
+      {
+        type: 'horizontal-stack',
+        cards: [quadrant(lumaCard()), quadrant(bubbleCard())],
+      },
+    ],
+  },
+  card_mod: {
+    style:
+      `:host { display: block !important; width: min(100%, ${FRAME_PX}px) !important; margin: 0 auto 16px !important; }\n` +
+      `ha-card {\n` +
+      `  width: min(100%, ${FRAME_PX}px) !important;\n` +
+      `  height: min(100vw, ${FRAME_PX}px) !important;\n` +
+      `  max-height: ${FRAME_PX}px !important;\n` +
+      `  margin: 0 auto !important;\n` +
+      `  padding: ${GAP_PX}px !important;\n` +
+      `  box-sizing: border-box !important;\n` +
+      `  overflow: hidden !important;\n` +
+      `  border: 2px solid var(--divider-color) !important;\n` +
+      `  border-radius: 16px !important;\n` +
+      `}\n` +
+      '#root { height: 100% !important; min-height: 0 !important; box-sizing: border-box !important; }\n' +
+      '#root hui-vertical-stack-card { height: 100% !important; display: flex !important; flex-direction: column !important; gap: ' +
+      GAP_PX +
+      'px !important; }\n' +
+      '#root hui-vertical-stack-card > * { flex: 1 1 50% !important; min-height: 0 !important; display: flex !important; }\n' +
+      '#root hui-horizontal-stack-card { height: 100% !important; width: 100% !important; display: flex !important; gap: ' +
+      GAP_PX +
+      'px !important; }\n' +
+      '#root hui-horizontal-stack-card > * { flex: 1 1 50% !important; min-width: 0 !important; min-height: 0 !important; }\n' +
+      'compact-light-card { width: 100% !important; }\n',
   },
 });
 
@@ -110,9 +126,9 @@ const salonSection = () => ({
     {
       type: 'custom:mushroom-title-card',
       title: 'Salon',
-      subtitle: 'Compact · Light Entity · Luma · Bubble (cadre carré test)',
+      subtitle: 'Compact · Light Entity · Luma · Bubble',
     },
-    salonFourStylesGrid(),
+    salonSquareFrame(),
   ],
 });
 
@@ -173,7 +189,6 @@ if (salonIdx < 0) {
   process.exit(1);
 }
 
-const beforeKeys = JSON.stringify(sections[salonIdx]).length;
 sections[salonIdx] = salonSection();
 views[viewIdx] = { ...view, sections };
 cfg.views = views;
@@ -181,6 +196,5 @@ cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
 
-console.log('lumieres : section Salon seule mise à jour (index', salonIdx + ')');
-console.log('taille config Salon:', beforeKeys, '→', JSON.stringify(sections[salonIdx]).length);
-console.log('Chevet / SDB / Patio / couleurs : inchangés');
+console.log('Salon : cadre carré', FRAME_PX + 'px, 2×2 vertical/horizontal-stack + mod-card');
+console.log('Section index:', salonIdx, '— autres lampes inchangées');
