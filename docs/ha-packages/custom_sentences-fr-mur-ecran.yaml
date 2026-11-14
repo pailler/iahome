@@ -8,23 +8,55 @@ lists:
         out: tableau_mural
       - in: "l'accueil mur"
         out: tableau_mural
-      - in: "l accueil mur"
-        out: tableau_mural
       - in: "l'accueil"
         out: tableau_mural
-      - in: "le plan trois d"
-        out: plan_3d
+      - in: "ecranmural"
+        out: tableau_mural
+      - in: "le dashboard principal"
+        out: dashboard_principal
+      - in: "dashboard principal"
+        out: dashboard_principal
+      - in: "la météo"
+        out: meteo
+      - in: "la météo complète"
+        out: meteo
+      - in: "carte météo"
+        out: meteo
       - in: "le plan 3 d"
         out: plan_3d
       - in: "plan 3 d"
         out: plan_3d
       - in: "plan trois d"
         out: plan_3d
-      - in: "le plan 3D"
+      - in: "le plan trois d"
         out: plan_3d
+      - in: "les lumières"
+        out: lumieres
+      - in: "lumières"
+        out: lumieres
+      - in: "les lumieres"
+        out: lumieres
+      - in: "la sécurité"
+        out: securite
+      - in: "securite"
+        out: securite
+      - in: "les caméras"
+        out: securite
+      - in: "sécurité et caméras"
+        out: securite
+      - in: "la surveillance nas"
+        out: nas
+      - in: "surveillance nas"
+        out: nas
+      - in: "le nas"
+        out: nas
+      - in: "la musique"
+        out: musique
+      - in: "vue musique"
+        out: musique
       - in: "music assistant"
         out: music_assistant
-      - in: "musique"
+      - in: "musique assistant"
         out: music_assistant
       - in: "les intégrations"
         out: integrations
@@ -44,6 +76,88 @@ lists:
         out: site_web
       - in: "site web"
         out: site_web
+      - in: "la carte des vents"
+        out: mur_carte_vents
+      - in: "carte des vents"
+        out: mur_carte_vents
+      - in: "la carte pm2 point 5"
+        out: mur_carte_pm25
+      - in: "carte pm2.5"
+        out: mur_carte_pm25
+      - in: "particules fines"
+        out: mur_carte_pm25
+      - in: "le radar pluie"
+        out: mur_carte_windy
+      - in: "radar pluie"
+        out: mur_carte_windy
+      - in: "windy"
+        out: mur_carte_windy
+      - in: "la vigilance yvelines"
+        out: mur_carte_vigilance_78
+      - in: "vigilance 78"
+        out: mur_carte_vigilance_78
+      - in: "la vigilance nationale"
+        out: mur_carte_vigilance_fr
+      - in: "vigilance france"
+        out: mur_carte_vigilance_fr
+      - in: "la carte des orages"
+        out: mur_carte_orages
+      - in: "carte des éclairs"
+        out: mur_carte_orages
+      - in: "orages"
+        out: mur_carte_orages
+      - in: "vigicrues"
+        out: mur_carte_vigicrues
+      - in: "les crues"
+        out: mur_carte_vigicrues
+      - in: "le diaporama nas"
+        out: mur_carte_nas_diaporama
+      - in: "photos du nas"
+        out: mur_carte_nas_diaporama
+      - in: "le diaporama annaelle"
+        out: mur_diapo_annaelle
+      - in: "mariage annaelle"
+        out: mur_diapo_annaelle
+      - in: "le diaporama stéphanie"
+        out: mur_diapo_stephanie
+      - in: "mariage stéphanie"
+        out: mur_diapo_stephanie
+      - in: "la rétrospective 2025"
+        out: mur_diapo_retro2025
+      - in: "retro 2025"
+        out: mur_diapo_retro2025
+      - in: "le best off"
+        out: mur_diapo_bestoff
+      - in: "best off"
+        out: mur_diapo_bestoff
+      - in: "le diaporama humain"
+        out: mur_diapo_humain
+      - in: "humain"
+        out: mur_diapo_humain
+      - in: "le diaporama urbain"
+        out: mur_diapo_urbain
+      - in: "urbain"
+        out: mur_diapo_urbain
+      - in: "le diaporama terrain"
+        out: mur_diapo_terrain
+      - in: "terrain"
+        out: mur_diapo_terrain
+      - in: "le diaporama artistique"
+        out: mur_diapo_artistique
+      - in: "artistique"
+        out: mur_diapo_artistique
+      - in: "le diaporama animal"
+        out: mur_diapo_animal
+      - in: "animal"
+        out: mur_diapo_animal
+      - in: "le diaporama paris"
+        out: mur_diapo_paris
+      - in: "paris"
+        out: mur_diapo_paris
+      - in: "la galerie privée"
+        out: mur_diapo_prive
+      - in: "galerie privée"
+        out: mur_diapo_prive
   site_url:
     wildcard: true
 intents:

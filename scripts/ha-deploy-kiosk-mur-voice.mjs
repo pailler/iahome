@@ -11,6 +11,12 @@ const sentSrc = join(root, 'docs/ha-packages/custom_sentences-fr-mur-ecran.yaml'
 mkdirSync(join(HA_SHARE, 'packages'), { recursive: true });
 mkdirSync(join(HA_SHARE, 'custom_sentences', 'fr'), { recursive: true });
 
+import { spawnSync } from 'node:child_process';
+spawnSync(process.execPath, [join(root, 'scripts/ha-generate-mur-voice-package.mjs')], {
+  stdio: 'inherit',
+  cwd: root,
+});
+
 copyFileSync(pkgSrc, join(HA_SHARE, 'packages', 'kiosk_mur_voice.yaml'));
 copyFileSync(sentSrc, join(HA_SHARE, 'custom_sentences', 'fr', 'mur_ecran.yaml'));
 

@@ -1,9 +1,9 @@
-# Voix Assist / Google — choix d'écran sur le kiosque mur (rasp5).
-# Phrases : config/custom_sentences/fr/mur_ecran.yaml (déployé par ha-deploy-kiosk-mur-voice.mjs)
+# Voix Assist — tous les boutons vue /lovelace/pi
+# Généré par scripts/ha-generate-mur-voice-package.mjs
 
 intent_script:
   MurAfficherEcran:
-    description: Affiche un écran connu sur le mur Raspberry Pi
+    description: Affiche un écran sur le mur Raspberry Pi
     speech:
       text: "J'affiche {{ ecran }} sur le mur."
     action:
@@ -30,18 +30,41 @@ script:
       ecran:
         name: Écran
         required: true
-        description: >-
-          tableau_mural, plan_3d, music_assistant, integrations, automatisations, youtube, site_web
         selector:
           select:
             options:
               - tableau_mural
+              - dashboard_principal
+              - meteo
               - plan_3d
+              - lumieres
+              - securite
+              - nas
+              - musique
               - music_assistant
               - integrations
               - automatisations
               - youtube
               - site_web
+              - mur_carte_vents
+              - mur_carte_pm25
+              - mur_carte_windy
+              - mur_carte_vigilance_78
+              - mur_carte_vigilance_fr
+              - mur_carte_orages
+              - mur_carte_vigicrues
+              - mur_carte_nas_diaporama
+              - mur_diapo_annaelle
+              - mur_diapo_stephanie
+              - mur_diapo_retro2025
+              - mur_diapo_bestoff
+              - mur_diapo_humain
+              - mur_diapo_urbain
+              - mur_diapo_terrain
+              - mur_diapo_artistique
+              - mur_diapo_animal
+              - mur_diapo_paris
+              - mur_diapo_prive
       url:
         name: URL (YouTube ou site web)
         required: false
@@ -49,64 +72,83 @@ script:
           text:
     sequence:
       - variables:
-          e: >-
-            {% set raw = (ecran | default('') | trim | lower) %}
-            {% set raw = raw | replace('é','e') | replace('è','e') | replace('ê','e') %}
-            {% if raw in ['tableau_mural','accueil','ecranmural','tableau','accueil mur','mur'] %}
-              tableau_mural
-            {% elif 'plan' in raw and ('3' in raw or 'trois' in raw) %}
-              plan_3d
-            {% elif 'music' in raw or raw == 'musique' %}
-              music_assistant
-            {% elif 'integration' in raw %}
-              integrations
-            {% elif 'automat' in raw %}
-              automatisations
-            {% elif 'youtube' in raw or raw in ['video','la video','la vidéo'] %}
-              youtube
-            {% elif 'site' in raw or raw == 'web' %}
-              site_web
-            {% else %}
-              {{ raw | replace(' ', '_') }}
-            {% endif %}
+          e: "{{ (ecran | default('') | trim | lower) | replace('-','_') }}"
+          nav_path: >-
+            {% set routes = {
+            'tableau_mural': {'path': '/lovelace/ecranmural', 'id': 'ecranmural'},
+            'dashboard_principal': {'path': '/lovelace/dashboard-principal', 'id': 'dashboard-principal'},
+            'meteo': {'path': '/lovelace/meteo', 'id': 'meteo'},
+            'plan_3d': {'path': '/lovelace/floorplan', 'id': 'floorplan'},
+            'lumieres': {'path': '/lovelace/lumieres', 'id': 'lumieres'},
+            'securite': {'path': '/lovelace/securite', 'id': 'securite'},
+            'nas': {'path': '/lovelace/nas', 'id': 'nas'},
+            'musique': {'path': '/lovelace/musique', 'id': 'musique'},
+            'music_assistant': {'path': '/d5369777_music_assistant', 'id': 'music-assistant'},
+            'integrations': {'path': '/config/integrations', 'id': 'config-integrations'},
+            'automatisations': {'path': '/config/automation/dashboard', 'id': 'config-automation'},
+            'mur_carte_vents': {'path': '/lovelace/mur-carte-vents', 'id': 'mur-carte-vents'},
+            'mur_carte_pm25': {'path': '/lovelace/mur-carte-pm25', 'id': 'mur-carte-pm25'},
+            'mur_carte_windy': {'path': '/lovelace/mur-carte-windy', 'id': 'mur-carte-windy'},
+            'mur_carte_vigilance_78': {'path': '/lovelace/mur-carte-vigilance-78', 'id': 'mur-carte-vigilance-78'},
+            'mur_carte_vigilance_fr': {'path': '/lovelace/mur-carte-vigilance-fr', 'id': 'mur-carte-vigilance-fr'},
+            'mur_carte_orages': {'path': '/lovelace/mur-carte-orages', 'id': 'mur-carte-orages'},
+            'mur_carte_vigicrues': {'path': '/lovelace/mur-carte-vigicrues', 'id': 'mur-carte-vigicrues'},
+            'mur_carte_nas_diaporama': {'path': '/lovelace/mur-carte-nas-diaporama', 'id': 'mur-carte-nas-diaporama'},
+            'mur_diapo_annaelle': {'path': '/lovelace/mur-carte-ambiancesphotos', 'id': 'mur-carte-ambiancesphotos'},
+            'mur_diapo_stephanie': {'path': '/lovelace/mur-carte-ambiancesphotos-stephanie', 'id': 'mur-carte-ambiancesphotos-stephanie'},
+            'mur_diapo_retro2025': {'path': '/lovelace/mur-carte-ambiancesphotos-retro2025', 'id': 'mur-carte-ambiancesphotos-retro2025'},
+            'mur_diapo_bestoff': {'path': '/lovelace/mur-carte-ambiancesphotos-bestoff', 'id': 'mur-carte-ambiancesphotos-bestoff'},
+            'mur_diapo_humain': {'path': '/lovelace/mur-carte-ambiancesphotos-humain', 'id': 'mur-carte-ambiancesphotos-humain'},
+            'mur_diapo_urbain': {'path': '/lovelace/mur-carte-ambiancesphotos-urbain', 'id': 'mur-carte-ambiancesphotos-urbain'},
+            'mur_diapo_terrain': {'path': '/lovelace/mur-carte-ambiancesphotos-terrain', 'id': 'mur-carte-ambiancesphotos-terrain'},
+            'mur_diapo_artistique': {'path': '/lovelace/mur-carte-ambiancesphotos-artistique', 'id': 'mur-carte-ambiancesphotos-artistique'},
+            'mur_diapo_animal': {'path': '/lovelace/mur-carte-ambiancesphotos-animal', 'id': 'mur-carte-ambiancesphotos-animal'},
+            'mur_diapo_paris': {'path': '/lovelace/mur-carte-ambiancesphotos-paris', 'id': 'mur-carte-ambiancesphotos-paris'},
+            'mur_diapo_prive': {'path': '/lovelace/mur-carte-ambiancesphotos-prive-galerie', 'id': 'mur-carte-ambiancesphotos-prive-galerie'},
+            } %}
+            {% set r = routes.get(e, {}) %}
+            {{ r.get('path', '') if r else '' }}
+          nav_id: >-
+            {% set routes = {
+            'tableau_mural': {'path': '/lovelace/ecranmural', 'id': 'ecranmural'},
+            'dashboard_principal': {'path': '/lovelace/dashboard-principal', 'id': 'dashboard-principal'},
+            'meteo': {'path': '/lovelace/meteo', 'id': 'meteo'},
+            'plan_3d': {'path': '/lovelace/floorplan', 'id': 'floorplan'},
+            'lumieres': {'path': '/lovelace/lumieres', 'id': 'lumieres'},
+            'securite': {'path': '/lovelace/securite', 'id': 'securite'},
+            'nas': {'path': '/lovelace/nas', 'id': 'nas'},
+            'musique': {'path': '/lovelace/musique', 'id': 'musique'},
+            'music_assistant': {'path': '/d5369777_music_assistant', 'id': 'music-assistant'},
+            'integrations': {'path': '/config/integrations', 'id': 'config-integrations'},
+            'automatisations': {'path': '/config/automation/dashboard', 'id': 'config-automation'},
+            'mur_carte_vents': {'path': '/lovelace/mur-carte-vents', 'id': 'mur-carte-vents'},
+            'mur_carte_pm25': {'path': '/lovelace/mur-carte-pm25', 'id': 'mur-carte-pm25'},
+            'mur_carte_windy': {'path': '/lovelace/mur-carte-windy', 'id': 'mur-carte-windy'},
+            'mur_carte_vigilance_78': {'path': '/lovelace/mur-carte-vigilance-78', 'id': 'mur-carte-vigilance-78'},
+            'mur_carte_vigilance_fr': {'path': '/lovelace/mur-carte-vigilance-fr', 'id': 'mur-carte-vigilance-fr'},
+            'mur_carte_orages': {'path': '/lovelace/mur-carte-orages', 'id': 'mur-carte-orages'},
+            'mur_carte_vigicrues': {'path': '/lovelace/mur-carte-vigicrues', 'id': 'mur-carte-vigicrues'},
+            'mur_carte_nas_diaporama': {'path': '/lovelace/mur-carte-nas-diaporama', 'id': 'mur-carte-nas-diaporama'},
+            'mur_diapo_annaelle': {'path': '/lovelace/mur-carte-ambiancesphotos', 'id': 'mur-carte-ambiancesphotos'},
+            'mur_diapo_stephanie': {'path': '/lovelace/mur-carte-ambiancesphotos-stephanie', 'id': 'mur-carte-ambiancesphotos-stephanie'},
+            'mur_diapo_retro2025': {'path': '/lovelace/mur-carte-ambiancesphotos-retro2025', 'id': 'mur-carte-ambiancesphotos-retro2025'},
+            'mur_diapo_bestoff': {'path': '/lovelace/mur-carte-ambiancesphotos-bestoff', 'id': 'mur-carte-ambiancesphotos-bestoff'},
+            'mur_diapo_humain': {'path': '/lovelace/mur-carte-ambiancesphotos-humain', 'id': 'mur-carte-ambiancesphotos-humain'},
+            'mur_diapo_urbain': {'path': '/lovelace/mur-carte-ambiancesphotos-urbain', 'id': 'mur-carte-ambiancesphotos-urbain'},
+            'mur_diapo_terrain': {'path': '/lovelace/mur-carte-ambiancesphotos-terrain', 'id': 'mur-carte-ambiancesphotos-terrain'},
+            'mur_diapo_artistique': {'path': '/lovelace/mur-carte-ambiancesphotos-artistique', 'id': 'mur-carte-ambiancesphotos-artistique'},
+            'mur_diapo_animal': {'path': '/lovelace/mur-carte-ambiancesphotos-animal', 'id': 'mur-carte-ambiancesphotos-animal'},
+            'mur_diapo_paris': {'path': '/lovelace/mur-carte-ambiancesphotos-paris', 'id': 'mur-carte-ambiancesphotos-paris'},
+            'mur_diapo_prive': {'path': '/lovelace/mur-carte-ambiancesphotos-prive-galerie', 'id': 'mur-carte-ambiancesphotos-prive-galerie'},
+            } %}
+            {% set r = routes.get(e, {}) %}
+            {{ r.get('id', '') if r else '' }}
       - choose:
           - conditions:
               - condition: template
                 value_template: "{{ e == 'tableau_mural' }}"
             sequence:
               - action: script.mural_retour_accueil_lovelace
-          - conditions:
-              - condition: template
-                value_template: "{{ e == 'plan_3d' }}"
-            sequence:
-              - action: script.mural_naviguer_mur
-                data:
-                  path: /lovelace/floorplan
-                  ecran_id: floorplan
-          - conditions:
-              - condition: template
-                value_template: "{{ e == 'music_assistant' }}"
-            sequence:
-              - action: script.mural_naviguer_mur
-                data:
-                  path: /d5369777_music_assistant
-                  ecran_id: music-assistant
-          - conditions:
-              - condition: template
-                value_template: "{{ e == 'integrations' }}"
-            sequence:
-              - action: script.mural_naviguer_mur
-                data:
-                  path: /config/integrations
-                  ecran_id: config-integrations
-          - conditions:
-              - condition: template
-                value_template: "{{ e == 'automatisations' }}"
-            sequence:
-              - action: script.mural_naviguer_mur
-                data:
-                  path: /config/automation/dashboard
-                  ecran_id: config-automation
           - conditions:
               - condition: template
                 value_template: "{{ e == 'youtube' }}"
@@ -130,9 +172,16 @@ script:
               - action: script.mural_afficher_site_web_lovelace
                 data:
                   url: "{{ site_target }}"
+          - conditions:
+              - condition: template
+                value_template: "{{ nav_path | length > 0 }}"
+            sequence:
+              - action: script.mural_naviguer_mur
+                data:
+                  path: "{{ nav_path }}"
+                  ecran_id: "{{ nav_id }}"
         default:
           - action: persistent_notification.create
             data:
               title: Mur vocal
-              message: >-
-                Écran « {{ ecran }} » non reconnu. Dites par exemple « sur le mur, affiche music assistant ».
+              message: "Écran « {{ ecran }} » non reconnu."

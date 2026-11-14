@@ -1,31 +1,49 @@
-# Mur vocal (Assist / scripts)
+# Mur vocal — tous les boutons `/lovelace/pi`
 
-Déploiement : `node scripts/ha-deploy-kiosk-mur-voice.mjs` (copie package + phrases, puis `reload_all`).
+Génération : `node scripts/ha-generate-mur-voice-package.mjs`  
+Déploiement : `node scripts/ha-deploy-kiosk-mur-voice.mjs` (génère + copie + `reload_all` + `conversation/reload`)
 
-Après la **première** installation des phrases `custom_sentences/fr/mur_ecran.yaml`, un **redémarrage complet** de Home Assistant peut être nécessaire pour qu’Assist les charge (l’API `/conversation/process` renvoie sinon une erreur 500).
+**Phrase type :** `Sur le mur, affiche …` ou `Affiche … sur le mur`  
+**URL :** `Affiche iahome.fr sur le mur` (wildcard, inchangé)
 
-Test API : `node scripts/ha-test-mural-voice.mjs` (défaut : `music_assistant`).
+Tests : `node scripts/ha-test-mur-voice-all-phrases.mjs` (33 phrases → HTTP 200)
 
-## Phrase type (Assist)
+## Phrase recommandée par écran
 
-**« Sur le mur, affiche [écran] »**
+| Dites à Assist | Écran |
+|----------------|--------|
+| sur le mur affiche **le tableau mural** | Accueil ecranmural |
+| … **le dashboard principal** | Dashboard principal |
+| … **la météo** | Carte météo |
+| … **le plan 3 d** | Plan 3D |
+| … **les lumières** | Lumières |
+| … **la sécurité** | Sécurité & caméras |
+| … **la surveillance nas** | NAS |
+| … **la musique** | Vue musique |
+| … **music assistant** | Music Assistant |
+| … **les intégrations** | Intégrations |
+| … **les automatisations** | Automatisations |
+| … **youtube** | YouTube |
+| … **le site web** | Site (helper URL) |
+| **affiche iahome.fr sur le mur** | Site (domaine dans la phrase) |
+| … **la carte des vents** | Earth nullschool vents |
+| … **la carte pm2 point 5** | PM2.5 |
+| … **le radar pluie** | Windy |
+| … **la vigilance yvelines** | Vigilance 78 |
+| … **la vigilance nationale** | Vigilance France |
+| … **la carte des orages** | Blitzortung |
+| … **vigicrues** | Vigicrues |
+| … **le diaporama nas** | Photos NAS |
+| … **le diaporama annaelle** | Mariage Annaëlle |
+| … **le diaporama stéphanie** | Mariage Stéphanie |
+| … **la rétrospective 2025** | Rétro 2025 |
+| … **le best off** | Best off |
+| … **le diaporama humain** | Série Humain |
+| … **le diaporama urbain** | Urbain |
+| … **le diaporama terrain** | Terrain |
+| … **le diaporama artistique** | Artistique |
+| … **le diaporama animal** | Animal |
+| … **le diaporama paris** | Paris |
+| … **la galerie privée** | Galerie privée |
 
-Variantes reconnues : « Affiche [écran] sur le mur », « Mets [écran] sur l’écran mural ».
-
-Pour une URL : **« Affiche le site https://example.com sur le mur »**.
-
-## Noms d’écran (slots)
-
-| Dites… | Écran |
-|--------|--------|
-| tableau mural, l’accueil (mur) | Tableau mural (`ecranmural`) |
-| plan 3 D, plan trois D | Plan 3D |
-| music assistant, musique | Music Assistant |
-| intégrations | Intégrations HA |
-| automatisations | Automatisations HA |
-| youtube, la vidéo | YouTube (lien dans `input_text.mural_youtube_url`) |
-| site web | Site (`input_text.mural_site_web_url` ou URL dans la phrase) |
-
-Script technique : `script.mural_ecran_vocal` (champ `ecran` : codes `tableau_mural`, `plan_3d`, …).
-
-Google Home : le domaine `script` est déjà exposé ; la formulation naturelle passe surtout par **Assist** (app HA, satellite voix). Sinon appeler le script depuis une routine avec le champ `ecran`.
+Variantes : alias listés dans `scripts/mur-voice-pi-routes.mjs` (78 entrées `in:`).
