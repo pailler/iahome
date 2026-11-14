@@ -382,7 +382,7 @@ const MUR_VUES = [
   {
     name: 'Music Assistant',
     icon: 'mdi:music-box-multiple',
-    path: '/music-assistant',
+    path: '/d5369777_music_assistant',
     trackId: 'music-assistant',
     secondary: 'Panneau Home Assistant',
   },

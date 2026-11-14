@@ -1,8 +1,8 @@
-// Ajoute le bouton Music Assistant (panneau /music-assistant) dans « Dashboards HA » de la vue pi.
+// Bouton Music Assistant (panneau /d5369777_music_assistant) dans « Dashboards HA » de la vue pi.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
-const PANEL_PATH = '/music-assistant';
+const PANEL_PATH = '/d5369777_music_assistant';
 const TRACK_ID = 'music-assistant';
 
 const token = (readFileSync('.env.home-assistant', 'utf8').match(/^API_ACCESS_TOKEN=(.*)$/m) || [])[1]?.trim();
