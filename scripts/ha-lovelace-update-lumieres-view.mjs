@@ -18,6 +18,16 @@ const R = {
   global: '#eab308',
 };
 
+const bulbIcon = (lightId) =>
+  `{% if is_state('${lightId}', 'on') %}mdi:lightbulb{% else %}mdi:lightbulb-outline{% endif %}`;
+
+const bulbIconColor = (lightId) =>
+  `{% if is_state('${lightId}', 'on') %}amber{% else %}disabled{% endif %}`;
+
+const bulbIconSmall = `--icon-size: 28px !important; --shape-size: 40px !important;`;
+const bulbIconHero =
+  `--icon-size: 68px !important; --shape-size: 100px !important;`;
+
 const cardFrame = (accent) => ({
   style:
     `ha-card {\n` +
@@ -60,9 +70,8 @@ const lampHero = (entity, label, accent) => ({
   primary: label,
   secondary:
     "{% if is_state(entity, 'on') %}Allumé{% else %}Éteint{% endif %}",
-  icon: "{% if is_state(entity, 'on') %}mdi:lightbulb{% else %}mdi:lightbulb-outline{% endif %}",
-  icon_color:
-    "{% if is_state(entity, 'on') %}amber{% else %}disabled{% endif %}",
+  icon: bulbIcon(entity),
+  icon_color: bulbIconColor(entity),
   layout: 'vertical',
   fill_container: true,
   tap_action: { action: 'toggle' },
@@ -71,15 +80,14 @@ const lampHero = (entity, label, accent) => ({
     style:
       cardFrame(accent).style +
       `ha-card {\n` +
-      `  min-height: 118px;\n` +
-      `  max-height: 118px;\n` +
+      `  min-height: 176px !important;\n` +
       `  background: var(--card-background-color);\n` +
       `}\n` +
       `mushroom-shape-icon {\n` +
-      `  --icon-size: 52px !important;\n` +
-      `  --shape-size: 76px !important;\n` +
+      `  ${bulbIconHero}\n` +
       `}\n` +
-      `.primary { font-size: 1.05rem !important; font-weight: 600; }\n`,
+      `.primary { font-size: 1.22rem !important; font-weight: 700; }\n` +
+      `.secondary { font-size: 1rem !important; }\n`,
   },
 });
 
@@ -88,7 +96,7 @@ const lampBrightness = (entity, accent) => ({
   type: 'custom:mushroom-light-card',
   entity,
   name: 'Luminosité',
-  icon: 'mdi:brightness-6',
+  icon: bulbIcon(entity),
   use_light_color: true,
   show_brightness_control: true,
   show_color_control: false,
@@ -134,26 +142,31 @@ const lampStack = (entity, label, sensor, accent) => {
   return { type: 'vertical-stack', cards };
 };
 
-/** Scène — même gabarit pour la rangée du haut. */
-const sceneChip = (entity, label, icon, accent) => ({
+/** Scène — ampoule liée à la lampe de la pièce (même icône que carte grande). */
+const sceneChip = (sceneEntity, label, lightEntity, accent) => ({
   type: 'custom:mushroom-template-card',
+  entity: lightEntity,
   primary: label,
-  icon,
-  icon_color: accent,
+  icon: bulbIcon(lightEntity),
+  icon_color: bulbIconColor(lightEntity),
   layout: 'vertical',
   fill_container: true,
-  tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
+  tap_action: {
+    action: 'call-service',
+    service: 'scene.turn_on',
+    target: { entity_id: sceneEntity },
+  },
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 58px;\n` +
-      `  max-height: 58px;\n` +
+      `  min-height: 62px;\n` +
+      `  max-height: 62px;\n` +
       `  border-radius: 12px;\n` +
       `  border-top: 3px solid ${accent};\n` +
       `  box-shadow: none;\n` +
       `}\n` +
       `.primary { font-size: 0.78rem !important; font-weight: 600; text-align: center; }\n` +
-      `mushroom-shape-icon { --icon-size: 22px !important; --shape-size: 32px !important; }\n`,
+      `mushroom-shape-icon { ${bulbIconSmall} }\n`,
   },
 });
 
@@ -162,25 +175,31 @@ const scenesRow = {
   columns: 8,
   square: false,
   cards: [
-    sceneChip('scene.mode_defaut_lampe_du_salon', 'Salon', 'mdi:sofa', R.salon),
-    sceneChip('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'mdi:bed', R.chambre),
-    sceneChip('scene.mode_defaut_lampe_du_dressing', 'Dress.', 'mdi:hanger', R.dressing),
-    sceneChip('scene.mode_defaut_lampe_de_salle_de_bain', 'SDB', 'mdi:shower', R.sdb),
-    sceneChip('scene.mode_defaut_lampe_des_toilettes', 'WC', 'mdi:toilet', R.wc),
-    sceneChip('scene.patio_mode_veilleuse', 'Patio', 'mdi:lightbulb-night', R.patio),
+    sceneChip('scene.mode_defaut_lampe_du_salon', 'Salon', 'light.salon_lumiere', R.salon),
+    sceneChip('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'light.chevet_lumiere', R.chambre),
+    sceneChip('scene.mode_defaut_lampe_du_dressing', 'Dress.', 'light.dressing_lumiere', R.dressing),
+    sceneChip(
+      'scene.mode_defaut_lampe_de_salle_de_bain',
+      'SDB',
+      'light.salle_de_bain_lumiere_3',
+      R.sdb,
+    ),
+    sceneChip('scene.mode_defaut_lampe_des_toilettes', 'WC', 'light.wc', R.wc),
+    sceneChip('scene.patio_mode_veilleuse', 'Patio', 'light.patio_lumiere_2', R.patio),
     {
-      type: 'custom:mushroom-entity-card',
+      type: 'custom:mushroom-template-card',
       entity: 'light.toutes_les_lumieres',
-      name: 'Tout',
-      icon: 'mdi:home-lightning-bolt',
-      icon_color: R.global,
+      primary: 'Tout',
+      icon: bulbIcon('light.toutes_les_lumieres'),
+      icon_color: bulbIconColor('light.toutes_les_lumieres'),
       layout: 'vertical',
       fill_container: true,
       tap_action: { action: 'toggle' },
       card_mod: {
         style:
-          `ha-card { min-height: 58px; max-height: 58px; border-radius: 12px; border-top: 3px solid ${R.global}; box-shadow: none; }\n` +
-          `.info { font-size: 0.78rem !important; }\n`,
+          `ha-card { min-height: 62px; max-height: 62px; border-radius: 12px; border-top: 3px solid ${R.global}; box-shadow: none; }\n` +
+          `.primary { font-size: 0.78rem !important; font-weight: 600; text-align: center; }\n` +
+          `mushroom-shape-icon { ${bulbIconSmall} }\n`,
       },
     },
     {
@@ -199,24 +218,30 @@ const scenesRow = {
 };
 
 /** Couleur patio — bouton aligné largeur colonne (pas mosaïque). */
-const patioColorBtn = (entity, label, accent) => ({
+const patioColorBtn = (sceneEntity, label, accent) => ({
   type: 'custom:mushroom-template-card',
+  entity: 'light.patio_lumiere_2',
   primary: label,
-  icon: "{% if is_state('light.patio_lumiere_2', 'on') %}mdi:lightbulb{% else %}mdi:lightbulb-outline{% endif %}",
-  icon_color: accent,
+  icon: bulbIcon('light.patio_lumiere_2'),
+  icon_color: bulbIconColor('light.patio_lumiere_2'),
   layout: 'horizontal',
   fill_container: true,
-  tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
+  tap_action: {
+    action: 'call-service',
+    service: 'scene.turn_on',
+    target: { entity_id: sceneEntity },
+  },
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 44px;\n` +
-      `  max-height: 44px;\n` +
+      `  min-height: 48px;\n` +
+      `  max-height: 48px;\n` +
       `  border-radius: 10px;\n` +
       `  border-left: 4px solid ${accent};\n` +
       `  box-shadow: none;\n` +
       `}\n` +
-      `.primary { font-size: 0.88rem !important; font-weight: 600; }\n`,
+      `.primary { font-size: 0.88rem !important; font-weight: 600; }\n` +
+      `mushroom-shape-icon { ${bulbIconSmall} }\n`,
   },
 });
 
