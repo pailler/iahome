@@ -8,9 +8,20 @@ if (!token) {
   process.exit(1);
 }
 
-const noClip = {
-  style: 'ha-card { overflow: visible !important; }\n',
+const mod = {
+  compact: { style: 'ha-card { min-height: 92px; overflow: hidden; contain: layout style; }\n' },
+  lightEntity: {
+    style:
+      'ha-card { min-height: 210px; max-height: 320px; overflow: auto; contain: layout style; }\n',
+  },
+  luma: { style: 'ha-card { min-height: 240px; overflow: hidden; contain: layout style; }\n' },
+  bubble: { style: 'ha-card { min-height: 108px; overflow: hidden; contain: layout style; }\n' },
+  gridWrap: {
+    style: 'ha-card { overflow: hidden; margin-bottom: 8px; contain: layout; }\n',
+  },
 };
+
+const lampDivider = () => ({ type: 'divider' });
 
 const sectionTitle = (title, subtitle) => ({
   type: 'custom:mushroom-title-card',
@@ -27,7 +38,7 @@ const compactLight = (entity, name, icon, height = 80) => ({
   font_size: 16,
   glow: true,
   icon_border: true,
-  card_mod: noClip,
+  card_mod: mod.compact,
 });
 
 const lightEntity = (entity, header) => ({
@@ -41,7 +52,7 @@ const lightEntity = (entity, header) => ({
   full_width_sliders: true,
   show_slider_percent: true,
   child_card: false,
-  card_mod: noClip,
+  card_mod: mod.lightEntity,
 });
 
 const lumaSingle = (entity, name, icon, title) => ({
@@ -50,7 +61,7 @@ const lumaSingle = (entity, name, icon, title) => ({
   lights: [{ entity, name, icon }],
   show_header: true,
   theme: 'automatic',
-  card_mod: noClip,
+  card_mod: mod.luma,
 });
 
 const bubbleSlider = (entity, name, icon) => ({
@@ -63,7 +74,7 @@ const bubbleSlider = (entity, name, icon) => ({
   card_layout: 'large',
   show_icon: true,
   force_icon: true,
-  card_mod: noClip,
+  card_mod: mod.bubble,
 });
 
 const bubbleScene = (sceneId, name, icon = 'mdi:lightbulb') => ({
@@ -79,47 +90,40 @@ const bubbleScene = (sceneId, name, icon = 'mdi:lightbulb') => ({
     service: 'scene.turn_on',
     target: { entity_id: sceneId },
   },
-  card_mod: noClip,
+  card_mod: mod.bubble,
 });
 
-/** 4 styles pour une entité light.* */
-const fourLightStyles = (entity, label, icon) => ({
-  type: 'vertical-stack',
-  card_mod: noClip,
+const fourLightGrid = (entity, label, icon) => ({
+  type: 'grid',
+  columns: 2,
+  square: false,
   cards: [
-    sectionTitle(label, 'Compact · Light Entity · Luma · Bubble'),
-    {
-      type: 'grid',
-      columns: 2,
-      square: false,
-      cards: [
-        compactLight(entity, `Compact — ${label}`, icon),
-        lightEntity(entity, `Light Entity — ${label}`),
-        lumaSingle(entity, label, icon, `Luma — ${label}`),
-        bubbleSlider(entity, `Bubble — ${label}`, icon),
-      ],
-    },
+    compactLight(entity, `Compact`, icon),
+    lightEntity(entity, `Light Entity`),
+    lumaSingle(entity, label, icon, `Luma`),
+    bubbleSlider(entity, `Bubble`, icon),
   ],
+  card_mod: mod.gridWrap,
 });
 
-/** 4 styles pour une scène couleur patio (3× patio + 1× bubble scène). */
-const fourPatioColorStyles = (sceneId, label) => ({
-  type: 'vertical-stack',
-  card_mod: noClip,
+const fourPatioColorGrid = (sceneId, label) => ({
+  type: 'grid',
+  columns: 2,
+  square: false,
   cards: [
-    sectionTitle(`Couleur ${label}`, 'Compact · Entity · Luma sur patio · Bubble scène'),
-    {
-      type: 'grid',
-      columns: 2,
-      square: false,
-      cards: [
-        compactLight('light.patio_lumiere_2', `Compact — ${label}`, 'mdi:lightbulb', 76),
-        lightEntity('light.patio_lumiere_2', `Light Entity — ${label}`),
-        lumaSingle('light.patio_lumiere_2', label, 'mdi:lightbulb', `Luma — ${label}`),
-        bubbleScene(sceneId, `Bubble — ${label}`),
-      ],
-    },
+    compactLight('light.patio_lumiere_2', `Compact`, 'mdi:lightbulb', 76),
+    lightEntity('light.patio_lumiere_2', `Light Entity`),
+    lumaSingle('light.patio_lumiere_2', label, 'mdi:lightbulb', `Luma`),
+    bubbleScene(sceneId, `Bubble`),
   ],
+  card_mod: mod.gridWrap,
+});
+
+/** Section pleine largeur : séparateur + titre + grille 2×2 (pas de chevauchement). */
+const lampSection = (title, subtitle, grid) => ({
+  type: 'grid',
+  column_span: 4,
+  cards: [lampDivider(), sectionTitle(title, subtitle), grid],
 });
 
 const scenesChips = {
@@ -199,23 +203,6 @@ const PATIO_COLORS = [
   ['scene.patio_couleur_blanche', 'Blanc'],
 ];
 
-const salonCol = [fourLightStyles('light.salon_lumiere', 'Salon', 'mdi:track-light')];
-
-const chambreCol = [
-  fourLightStyles('light.chevet_lumiere', 'Chevet', 'mdi:floor-lamp'),
-  fourLightStyles('light.dressing_lumiere', 'Dressing', 'mdi:light-flood-down'),
-];
-
-const sdbCol = [
-  fourLightStyles('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light'),
-  fourLightStyles('light.wc', 'WC', 'mdi:toilet'),
-];
-
-const patioCol = [
-  fourLightStyles('light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light'),
-  ...PATIO_COLORS.map(([scene, label]) => fourPatioColorStyles(scene, label)),
-];
-
 const LUMIERES_VIEW = {
   title: 'Lumières',
   path: 'lumieres',
@@ -225,10 +212,19 @@ const LUMIERES_VIEW = {
   max_columns: 4,
   sections: [
     { type: 'grid', column_span: 4, cards: [scenesChips] },
-    { type: 'grid', cards: salonCol },
-    { type: 'grid', cards: chambreCol },
-    { type: 'grid', cards: sdbCol },
-    { type: 'grid', cards: patioCol },
+    lampSection('Salon', 'Compact · Light Entity · Luma · Bubble', fourLightGrid('light.salon_lumiere', 'Salon', 'mdi:track-light')),
+    lampSection('Chevet', '4 styles — chambre', fourLightGrid('light.chevet_lumiere', 'Chevet', 'mdi:floor-lamp')),
+    lampSection('Dressing', '4 styles — chambre', fourLightGrid('light.dressing_lumiere', 'Dressing', 'mdi:light-flood-down')),
+    lampSection(
+      'Salle de bain',
+      '4 styles',
+      fourLightGrid('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light'),
+    ),
+    lampSection('WC', '4 styles', fourLightGrid('light.wc', 'WC', 'mdi:toilet')),
+    lampSection('Patio', '4 styles — lampe principale', fourLightGrid('light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light')),
+    ...PATIO_COLORS.map(([scene, label]) =>
+      lampSection(`Patio · couleur ${label}`, 'Scène couleur', fourPatioColorGrid(scene, label)),
+    ),
   ],
 };
 
