@@ -463,20 +463,6 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
   },
   {
     type: 'entities',
-    title: 'Son vidéo',
-    show_header_toggle: false,
-    entities: [
-      {
-        entity: 'input_boolean.mural_youtube_audio_bose',
-        name: 'Jouer le son sur la Bose (vidéo muette sur le mur)',
-      },
-    ],
-    card_mod: {
-      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-youtube', C.video[0]),
-    },
-  },
-  {
-    type: 'entities',
     title: 'Ouvrir un site web sur le mur',
     show_header_toggle: false,
     entities: [{ entity: 'input_text.mural_site_web_url', name: 'Adresse du site (https://…)' }],
@@ -501,16 +487,18 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
   },
   {
     type: 'entities',
-    title: 'Son site web',
+    title: 'Bose Bluetooth (Pi)',
     show_header_toggle: false,
     entities: [
       {
-        entity: 'input_boolean.mural_site_web_audio_bose',
-        name: 'Jouer le son sur la Bose (site muet sur le mur)',
+        entity: 'input_boolean.mural_pi_bluetooth_bose',
+        name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
       },
     ],
     card_mod: {
-      style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
+      style:
+        cardTint(C.web[0], C.web[1]).style +
+        'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
     },
   },
   entityTable('Son HDMI (mur)', [

@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Connexion Bluetooth Pi → enceinte Bose et bascule sortie audio PipeWire."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+MAC = os.environ.get("KIOSK_BT_BOSE_MAC", "4C:87:5D:4B:71:BD")
+HDMI_SINK = os.environ.get(
+    "KIOSK_HDMI_SINK",
+    "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
+)
+CONNECT_WAIT = int(os.environ.get("KIOSK_BT_CONNECT_WAIT", "25"))
+
+
+def _run(argv: list[str], timeout: int = 30) -> tuple[int, str]:
+    try:
+        out = subprocess.check_output(
+            argv,
+            text=True,
+            timeout=timeout,
+            stderr=subprocess.STDOUT,
+        )
+        return 0, out
+    except subprocess.CalledProcessError as e:
+        return e.returncode, (e.output or str(e))
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return 1, str(e)
+
+
+def _bt_connected() -> bool:
+    code, out = _run(["bluetoothctl", "info", MAC], timeout=8)
+    if code != 0:
+        return False
+    return bool(re.search(r"Connected:\s*yes", out, re.I))
+
+
+def _find_bt_sink() -> str:
+    code, out = _run(["pactl", "list", "sinks", "short"], timeout=5)
+    if code != 0:
+        return ""
+    mac_slug = MAC.replace(":", "_")
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        name = parts[1]
+        if "bluez_output" in name and mac_slug in name:
+            return name
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2 and "bluez_output" in parts[1]:
+            return parts[1]
+    return ""
+
+
+def _hdmi_sink() -> str:
+    code, out = _run(["pactl", "list", "sinks", "short"], timeout=5)
+    if code != 0:
+        return HDMI_SINK
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2 and HDMI_SINK in parts[1]:
+            return parts[1]
+        if len(parts) >= 2 and "hdmi" in parts[1].lower():
+            return parts[1]
+    return HDMI_SINK
+
+
+def _move_streams_to(sink: str) -> None:
+    code, out = _run(["pactl", "list", "sink-inputs", "short"], timeout=5)
+    if code != 0:
+        return
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if not parts:
+            continue
+        stream_id = parts[0].strip()
+        if stream_id.isdigit():
+            subprocess.run(
+                ["pactl", "move-sink-input", stream_id, sink],
+                check=False,
+                timeout=4,
+            )
+
+
+def status() -> dict:
+    bt_sink = _find_bt_sink()
+    default = ""
+    code, out = _run(["pactl", "get-default-sink"], timeout=4)
+    if code == 0:
+        default = out.strip()
+    audio = {}
+    try:
+        audio = json.loads(
+            subprocess.check_output(
+                ["python3", os.path.expanduser("~/bin/kiosk-audio-status.py")],
+                text=True,
+                timeout=6,
+            )
+        )
+    except (subprocess.SubprocessError, json.JSONDecodeError):
+        pass
+    return {
+        "ok": True,
+        "mac": MAC,
+        "bluetooth_connected": _bt_connected(),
+        "bluetooth_routed": bool(bt_sink and default == bt_sink),
+        "bt_sink": bt_sink,
+        "default_sink": default,
+        "hdmi_sink": _hdmi_sink(),
+        "audio": audio,
+    }
+
+
+def enable() -> dict:
+    if not _bt_connected():
+        _run(["bluetoothctl", "trust", MAC], timeout=5)
+        code, out = _run(["bluetoothctl", "connect", MAC], timeout=45)
+        if code != 0 and "Already connected" not in out:
+            return {"ok": False, "error": "bt_connect_failed", "detail": out[-400:]}
+
+    bt_sink = ""
+    deadline = time.time() + CONNECT_WAIT
+    while time.time() < deadline:
+        bt_sink = _find_bt_sink()
+        if bt_sink:
+            break
+        time.sleep(0.5)
+
+    if not bt_sink:
+        return {"ok": False, "error": "bt_sink_missing", "connected": _bt_connected()}
+
+    subprocess.run(["pactl", "set-default-sink", bt_sink], check=False, timeout=5)
+    subprocess.run(["pactl", "set-sink-mute", bt_sink, "0"], check=False, timeout=4)
+    _move_streams_to(bt_sink)
+    subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"], check=False, timeout=4)
+
+    st = status()
+    st["action"] = "enable"
+    st["ok"] = st.get("bluetooth_routed", False)
+    return st
+
+
+def disable() -> dict:
+    hdmi = _hdmi_sink()
+    subprocess.run(["pactl", "set-default-sink", hdmi], check=False, timeout=5)
+    _move_streams_to(hdmi)
+    if _bt_connected():
+        _run(["bluetoothctl", "disconnect", MAC], timeout=12)
+    st = status()
+    st["action"] = "disable"
+    st["ok"] = st.get("default_sink") == hdmi or "hdmi" in (st.get("default_sink") or "")
+    return st
+
+
+def main() -> None:
+    cmd = (sys.argv[1] if len(sys.argv) > 1 else "status").lower()
+    if cmd in ("status", "get"):
+        print(json.dumps(status(), ensure_ascii=False))
+        return
+    if cmd in ("enable", "on", "1", "true", "connect"):
+        print(json.dumps(enable(), ensure_ascii=False))
+        return
+    if cmd in ("disable", "off", "0", "false", "disconnect"):
+        print(json.dumps(disable(), ensure_ascii=False))
+        return
+    if cmd == "apply":
+        raw = sys.stdin.read().strip()
+        try:
+            data = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            data = {}
+        enabled = data.get("enabled") in (True, "true", "1", 1, "on", "yes")
+        print(json.dumps(enable() if enabled else disable(), ensure_ascii=False))
+        return
+    print(json.dumps({"ok": False, "error": "unknown_command"}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

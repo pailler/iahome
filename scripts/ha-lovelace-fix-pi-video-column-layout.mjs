@@ -31,6 +31,7 @@ function findVideoStack(sections) {
 function cardKey(c) {
   if (!c || typeof c !== 'object') return '';
   if (c.entity === 'input_text.mural_youtube_url') return 'yt-url';
+  if (c.entity === 'input_boolean.mural_pi_bluetooth_bose') return 'pi-bt';
   if (c.entity === 'input_boolean.mural_youtube_audio_bose') return 'yt-bose';
   if (c.entity === 'input_boolean.mural_site_web_audio_bose') return 'site-bose';
   if (c.entity === 'input_text.mural_site_web_url') return 'site-url';
@@ -154,14 +155,6 @@ const youtubeUrlCard = {
   card_mod: { style: cardTint(C.video[0], C.video[1]) + activeBlinkStyle('mur-youtube', C.video[0]) },
 };
 
-const youtubeBoseCard = {
-  type: 'entities',
-  title: 'Son vidéo',
-  show_header_toggle: false,
-  entities: ytBose.length ? ytBose : [{ entity: 'input_boolean.mural_youtube_audio_bose', name: 'Jouer le son sur la Bose (vidéo muette sur le mur)' }],
-  card_mod: { style: cardTint(C.video[0], C.video[1]) + activeBlinkStyle('mur-youtube', C.video[0]) },
-};
-
 const siteUrlCard = {
   type: 'entities',
   title: 'Ouvrir un site web sur le mur',
@@ -170,24 +163,26 @@ const siteUrlCard = {
   card_mod: { style: cardTint(C.web[0], C.web[1]) + activeBlinkStyle('mur-site-web', C.web[0]) },
 };
 
-const siteBoseCard = {
+const piBluetoothCard = {
   type: 'entities',
-  title: 'Son site web',
+  title: 'Bose Bluetooth (Pi)',
   show_header_toggle: false,
-  entities: siteBose.length
-    ? siteBose
-    : [
-        {
-          entity: 'input_boolean.mural_site_web_audio_bose',
-          name: 'Jouer le son sur la Bose (site muet sur le mur)',
-        },
-      ],
-  card_mod: { style: cardTint(C.web[0], C.web[1]) + activeBlinkStyle('mur-site-web', C.web[0]) },
+  entities: [
+    {
+      entity: 'input_boolean.mural_pi_bluetooth_bose',
+      name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
+    },
+  ],
+  card_mod: {
+    style:
+      cardTint(C.web[0], C.web[1]) +
+      'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
+  },
 };
 
 const tail = found.stack.filter((c) => {
   const k = cardKey(c);
-  return k === 'hdmi' || k === 'bose-table';
+  return k === 'hdmi';
 });
 
 const banner = byKey.get('banner') || found.stack[0];
@@ -235,40 +230,15 @@ const hdmiTable =
     },
   };
 
-const boseTable =
-  tail.find((c) => cardKey(c) === 'bose-table') ||
-  byKey.get('bose-table') || {
-    type: 'entities',
-    title: 'Son Bose',
-    show_header_toggle: false,
-    state_color: true,
-    entities: [
-      { entity: 'sensor.mural_bose_volume', name: 'Volume Bose' },
-      {
-        entity: 'input_number.mural_bose_volume',
-        name: 'Régler',
-        type: 'custom:slider-entity-row',
-        full_row: true,
-      },
-      { entity: 'input_select.mural_bose_media_player', name: 'Enceinte' },
-    ],
-    card_mod: {
-      style:
-        'ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #7b5cff;\n  background: linear-gradient(145deg, #7b5cff28 0%, #5a3fd412 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #7b5cff22;\n}\n.card-header {\n  color: #7b5cff;\n  font-weight: 600;\n}\n',
-    },
-  };
-
-// Même ordre que YouTube : URL → action → son dédié → réglages volume (colonne).
+// YouTube / site → bouton affichage → Bluetooth Pi (remplace cast Chromecast) → volume HDMI.
 const ordered = [
   banner,
   youtubeUrlCard,
   ytSend,
-  youtubeBoseCard,
   siteUrlCard,
   siteSend,
-  siteBoseCard,
+  piBluetoothCard,
   hdmiTable,
-  boseTable,
 ];
 
 found.column.cards = ordered;

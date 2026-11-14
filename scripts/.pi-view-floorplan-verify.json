@@ -81,20 +81,6 @@
             },
             {
               "type": "entities",
-              "title": "Son vidéo",
-              "show_header_toggle": false,
-              "entities": [
-                {
-                  "entity": "input_boolean.mural_youtube_audio_bose",
-                  "name": "Jouer le son sur la Bose (vidéo muette sur le mur)"
-                }
-              ],
-              "card_mod": {
-                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #e63946;\n  background: linear-gradient(145deg, #e6394628 0%, #c1121f12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #e6394622;\n}\n.card-header {\n  color: #e63946; font-weight: 600; }\n{% if states('input_text.mural_ecran_actif') == 'mur-youtube' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #e63946 !important;\n  box-shadow: 0 0 22px #e63946aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
-              }
-            },
-            {
-              "type": "entities",
               "title": "Ouvrir un site web sur le mur",
               "show_header_toggle": false,
               "entities": [
@@ -124,16 +110,16 @@
             },
             {
               "type": "entities",
-              "title": "Son site web",
+              "title": "Bose Bluetooth (Pi)",
               "show_header_toggle": false,
               "entities": [
                 {
-                  "entity": "input_boolean.mural_site_web_audio_bose",
-                  "name": "Jouer le son sur la Bose (site muet sur le mur)"
+                  "entity": "input_boolean.mural_pi_bluetooth_bose",
+                  "name": "Envoyer le son du mur sur la Bose (Bluetooth)"
                 }
               ],
               "card_mod": {
-                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1; font-weight: 600; }\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #6366f1 !important;\n  box-shadow: 0 0 22px #6366f1aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1; font-weight: 600; }\nha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n"
               }
             },
             {
@@ -181,31 +167,6 @@
               ],
               "card_mod": {
                 "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n"
-              }
-            },
-            {
-              "type": "entities",
-              "title": "Son Bose",
-              "show_header_toggle": false,
-              "state_color": true,
-              "entities": [
-                {
-                  "entity": "sensor.mural_bose_volume",
-                  "name": "Volume Bose"
-                },
-                {
-                  "entity": "input_number.mural_bose_volume",
-                  "name": "Régler",
-                  "type": "custom:slider-entity-row",
-                  "full_row": true
-                },
-                {
-                  "entity": "input_select.mural_bose_media_player",
-                  "name": "Enceinte"
-                }
-              ],
-              "card_mod": {
-                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #7b5cff;\n  background: linear-gradient(145deg, #7b5cff28 0%, #5a3fd412 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #7b5cff22;\n}\n.card-header {\n  color: #7b5cff;\n  font-weight: 600;\n}\n"
               }
             }
           ]
