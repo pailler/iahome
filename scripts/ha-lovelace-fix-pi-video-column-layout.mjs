@@ -163,15 +163,100 @@ const siteUrlCard = {
   card_mod: { style: cardTint(C.web[0], C.web[1]) + activeBlinkStyle('mur-site-web', C.web[0]) },
 };
 
-const banner = byKey.get('banner') || found.stack[0];
+const piBluetoothCard = {
+  type: 'entities',
+  title: 'Bose Bluetooth (Pi)',
+  show_header_toggle: false,
+  entities: [
+    {
+      entity: 'input_boolean.mural_pi_bluetooth_bose',
+      name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
+    },
+  ],
+  card_mod: {
+    style:
+      cardTint(C.web[0], C.web[1]) +
+      'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
+  },
+};
 
-// Son HDMI / Bose / BT : barre dédiée en tête (ha-lovelace-fix-pi-layout-sound-top.mjs).
-const ordered = [banner, youtubeUrlCard, ytSend, siteUrlCard, siteSend];
+const tail = found.stack.filter((c) => {
+  const k = cardKey(c);
+  return k === 'hdmi';
+});
+
+const banner = byKey.get('banner') || found.stack[0];
+const hdmiTable =
+  tail.find((c) => cardKey(c) === 'hdmi') ||
+  byKey.get('hdmi') || {
+    type: 'entities',
+    title: 'Son HDMI (mur)',
+    show_header_toggle: false,
+    state_color: true,
+    entities: [
+      { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
+      {
+        entity: 'input_number.mural_pi_hdmi_volume',
+        name: 'Régler',
+        type: 'custom:slider-entity-row',
+        full_row: true,
+      },
+      {
+        type: 'button',
+        name: 'Couper le son',
+        icon: 'mdi:volume-off',
+        icon_height: '28px',
+        tap_action: {
+          action: 'call-service',
+          service: 'rest_command.rasp5_kiosk_set_pi_mute',
+          data: { muted: true },
+        },
+      },
+      {
+        type: 'button',
+        name: 'Rétablir le son',
+        icon: 'mdi:volume-high',
+        icon_height: '28px',
+        tap_action: {
+          action: 'call-service',
+          service: 'rest_command.rasp5_kiosk_set_pi_mute',
+          data: { muted: false },
+        },
+      },
+    ],
+    card_mod: {
+      style:
+        'ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n',
+    },
+  };
+
+const ordered = [banner, youtubeUrlCard, ytSend, siteUrlCard, siteSend, piBluetoothCard, hdmiTable];
 
 found.column.cards = ordered;
-if (views[idx].type === 'sections' && views[idx].cards) {
-  delete views[idx].cards;
+
+const view = views[idx];
+if (view.type === 'sections' && view.cards) delete view.cards;
+
+// Retrait barre son horizontale (fix-pi-layout-sound-top) + colonnes multi-grille.
+view.sections = (view.sections || []).filter((sec) => {
+  const hs = sec.cards?.[0];
+  if (sec.type === 'grid' && hs?.type === 'horizontal-stack') {
+    return !(hs.cards || []).some((c) => c.title === 'Son HDMI (mur)');
+  }
+  return true;
+});
+
+const headerTitle = 'Accueil mur (ecranmural)';
+for (const sec of view.sections || []) {
+  if (sec.type !== 'grid') continue;
+  const top = sec.cards?.[0];
+  const isHeader =
+    top?.primary === headerTitle ||
+    (top?.type === 'custom:mushroom-template-card' && top?.primary === headerTitle);
+  if (isHeader) sec.column_span = 4;
+  else delete sec.column_span;
 }
+
 await cmd('lovelace/config/save', { url_path, config: cfg });
 writeFileSync('scripts/.pi-view-floorplan-verify.json', JSON.stringify(views[idx], null, 2));
 ws.close();
