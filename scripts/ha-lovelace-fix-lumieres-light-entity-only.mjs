@@ -1,4 +1,4 @@
-// Corrige uniquement le bloc Light Entity : 6 lampes, sans card_mod ni option invalide.
+// Bloc Light Entity : 6 sections, 1 carte par lampe (entity+header seulement). Bubble/Mushroom inchangés.
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -17,40 +17,63 @@ const LIGHTS = [
   ['light.patio_lumiere_2', 'Patio'],
 ];
 
-/** Config strictement valide : entity + header + luminosité (voir light-entity-card setConfig). */
-const lightEntityCard = (entity, header) => ({
-  type: 'custom:light-entity-card',
-  entity,
-  header,
-  brightness: true,
-  shorten_cards: true,
-  full_width_sliders: true,
-});
+const ALLOWED_KEYS = new Set(['type', 'entity', 'header']);
 
-const lightsSection = {
-  type: 'grid',
-  column_span: 4,
-  cards: [
-    {
-      type: 'custom:mushroom-title-card',
-      title: 'Lumières (Light Entity)',
-      subtitle: '6 pièces — Salon, Chevet, Dressing, Sdb, WC, Patio',
-    },
-    {
-      type: 'vertical-stack',
-      cards: LIGHTS.map(([entity, header]) => lightEntityCard(entity, header)),
-    },
-  ],
+/** Une seule carte par section : uniquement les clés reconnues par light-entity-card. */
+const lightEntityCard = (entity, header) => {
+  const card = {
+    type: 'custom:light-entity-card',
+    entity,
+    header,
+  };
+  for (const k of Object.keys(card)) {
+    if (!ALLOWED_KEYS.has(k)) throw new Error(`clé interdite: ${k}`);
+  }
+  return card;
 };
 
-function findLightEntityLightsIndex(sections) {
-  return sections.findIndex(
-    (sec) =>
-      sec?.column_span === 4 &&
-      sec.cards?.some(
-        (c) => c.type === 'custom:mushroom-title-card' && c.title === 'Lumières (Light Entity)',
-      ),
+const oneLightSection = (entity, header) => ({
+  type: 'grid',
+  column_span: 4,
+  cards: [lightEntityCard(entity, header)],
+});
+
+function findLightEntityBlockStart(sections) {
+  const byTitle = sections.findIndex((sec) =>
+    sec.cards?.some(
+      (c) => c.type === 'custom:mushroom-title-card' && c.title === 'Lumières (Light Entity)',
+    ),
   );
+  if (byTitle >= 0) return byTitle;
+
+  const byStack = sections.findIndex((sec) =>
+    sec.cards?.some(
+      (c) =>
+        c.type === 'vertical-stack' &&
+        c.cards?.some((x) => x.type === 'custom:light-entity-card'),
+    ),
+  );
+  if (byStack >= 0) return byStack;
+
+  return sections.findIndex((sec) =>
+    sec.cards?.some((c) => c.type === 'custom:light-entity-card'),
+  );
+}
+
+function countLightEntityTail(sections, start) {
+  let n = 0;
+  for (let i = start; i < sections.length; i++) {
+    const onlyLe = sections[i].cards?.every(
+      (c) => c.type === 'custom:light-entity-card' || c.type === 'custom:mushroom-title-card',
+    );
+    const hasLe = sections[i].cards?.some((c) => c.type === 'custom:light-entity-card');
+    const hasBubble = sections[i].cards?.some((c) => c.type === 'custom:bubble-card');
+    const hasMushroom = sections[i].cards?.some((c) => c.type === 'custom:mushroom-light-card');
+    if (hasBubble || hasMushroom) break;
+    if (hasLe || (onlyLe && sections[i].cards?.some((c) => c.type === 'custom:mushroom-title-card'))) n++;
+    else if (n > 0) break;
+  }
+  return n || 1;
 }
 
 const ws = new WebSocket(HA_URL.replace(/^http/, 'ws') + '/api/websocket');
@@ -93,17 +116,42 @@ if (viewIdx < 0) {
 }
 
 const sections = cfg.views[viewIdx].sections || [];
-const idx = findLightEntityLightsIndex(sections);
-if (idx < 0) {
-  console.error('Section Light Entity introuvable');
+const preserveCount = Math.min(5, sections.length);
+const head = sections.slice(0, preserveCount);
+const start = findLightEntityBlockStart(sections);
+const tailLen = start >= 0 ? countLightEntityTail(sections, start) : 0;
+
+if (start >= 0 && start < preserveCount) {
+  console.warn('Bloc Light Entity dans les sections préservées — remplacement à partir index', start);
+}
+
+const newLightSections = LIGHTS.map(([entity, header]) => oneLightSection(entity, header));
+const nextSections = start >= preserveCount
+  ? [...head, ...newLightSections]
+  : [...sections.slice(0, start), ...newLightSections];
+
+cfg.views[viewIdx].sections = nextSections;
+await cmd('lovelace/config/save', { url_path, config: cfg });
+
+const verify = await cmd('lovelace/config', { url_path, force: true });
+const leCards = verify.views[viewIdx].sections
+  .flatMap((s) => s.cards || [])
+  .filter((c) => c.type === 'custom:light-entity-card');
+
+console.log('\n=== Vérification API ===');
+console.log('sections totales:', verify.views[viewIdx].sections.length);
+console.log('cartes light-entity:', leCards.length);
+for (const c of leCards) {
+  const keys = Object.keys(c);
+  const extra = keys.filter((k) => !ALLOWED_KEYS.has(k));
+  console.log(c.entity, c.header, 'clés:', keys.join(','), extra.length ? `INVALIDES: ${extra}` : 'OK');
+}
+ws.close();
+
+if (leCards.length !== 6) {
+  console.error('Échec: attendu 6 cartes light-entity');
   process.exit(1);
 }
 
-sections[idx] = lightsSection;
-cfg.views[viewIdx].sections = sections;
-await cmd('lovelace/config/save', { url_path, config: cfg });
-ws.close();
-
-console.log('Light Entity :', LIGHTS.length, 'lampes, vertical-stack, card_mod retiré');
-console.log('Options retirées : hide_header, color_temp, color_wheel, color_picker, card_mod');
-console.log('Bubble / Mushroom / couleurs : inchangés');
+console.log('\nRetiré: mushroom-title, vertical-stack, grid imbriqué, shorten_cards, brightness, card_mod');
+console.log('Bubble / Mushroom (sections 0–4) : inchangées si index ≥ 5');

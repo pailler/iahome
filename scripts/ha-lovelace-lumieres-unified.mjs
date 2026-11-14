@@ -69,15 +69,14 @@ const lightEntityLight = (entity, name) => ({
   type: 'custom:light-entity-card',
   entity,
   header: name,
-  brightness: true,
-  shorten_cards: true,
-  full_width_sliders: true,
 });
 
-const lightEntityStack = (cards) => ({
-  type: 'vertical-stack',
-  cards,
-});
+const lightEntitySections = () =>
+  LIGHTS.map(([entity, name]) => ({
+    type: 'grid',
+    column_span: 4,
+    cards: [lightEntityLight(entity, name)],
+  }));
 
 const compactLight = (entity, name, icon) => ({
   type: 'custom:compact-light-card',
@@ -168,20 +167,24 @@ const LUMIERES_VIEW = {
     lightsSection('Lumières (Mushroom)', 'Mushroom Light', mushroomLightCards),
     separatorSection(
       `Troisième style — ${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact Light' : THIRD_STYLE}`,
-      `${thirdLabel} — pièces uniquement`,
+      `${thirdLabel} — une carte par lampe`,
     ),
-    {
-      type: 'grid',
-      column_span: 4,
-      cards: [
-        {
-          type: 'custom:mushroom-title-card',
-          title: `Lumières (${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact' : THIRD_STYLE})`,
-          subtitle: `${thirdLabel} — 6 pièces (vertical-stack)`,
-        },
-        THIRD_STYLE === 'light-entity' ? lightEntityStack(thirdLightCards) : lightGrid(thirdLightCards),
-      ],
-    },
+    ...(THIRD_STYLE === 'light-entity'
+      ? lightEntitySections()
+      : [
+          {
+            type: 'grid',
+            column_span: 4,
+            cards: [
+              {
+                type: 'custom:mushroom-title-card',
+                title: `Lumières (${THIRD_STYLE === 'compact' ? 'Compact' : THIRD_STYLE})`,
+                subtitle: thirdLabel,
+              },
+              lightGrid(thirdLightCards),
+            ],
+          },
+        ]),
   ],
 };
 
