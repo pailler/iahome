@@ -1,0 +1,1029 @@
+{
+  "themes": {
+    "themes": {},
+    "default_theme": "default",
+    "default_dark_theme": null
+  },
+  "resources": [
+    {
+      "url": "/hacsfiles/mini-media-player/mini-media-player-bundle.js?hacstag=1485208381169",
+      "type": "module",
+      "id": "8d158bbaee014dd1a1bb9e20c74c347c"
+    },
+    {
+      "url": "/hacsfiles/lovelace-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js?hacstag=193372044224",
+      "type": "module",
+      "id": "0db4446bcc9a489e8d20fbf9268f5d1d"
+    },
+    {
+      "url": "/hacsfiles/lovelace-slider-entity-row/slider-entity-row.js?hacstag=1448997001741",
+      "type": "module",
+      "id": "ccd9397938cb4b21a33381b0a8d01c00"
+    },
+    {
+      "url": "/hacsfiles/simple-thermostat/simple-thermostat.js?hacstag=158654878250",
+      "type": "module",
+      "id": "8782123969f748c998065ad750f7b03a"
+    },
+    {
+      "url": "/hacsfiles/lovelace-layout-card/layout-card.js?hacstag=156434866245",
+      "type": "module",
+      "id": "4ad6e5223e564295bd0d3cd77d3ff2e6"
+    },
+    {
+      "url": "/hacsfiles/lovelace-card-mod/card-mod.js?hacstag=190927524421",
+      "type": "module",
+      "id": "95f9287375574ff482ec42e7440003f7"
+    },
+    {
+      "url": "/hacsfiles/rgb-light-card/card.js?hacstag=2153271951130",
+      "type": "module",
+      "id": "32810c469f6c42a98796e67a5f0df5e2"
+    },
+    {
+      "url": "/hacsfiles/HACS-camect-custom_card/HACS-camect-custom_card.js?hacstag=2361277272020051001",
+      "type": "module",
+      "id": "b1f91721d22348f7a18492762c6fa137"
+    },
+    {
+      "url": "/hacsfiles/honeycomb-menu/honeycomb-menu.js?hacstag=2591267600147",
+      "type": "module",
+      "id": "976968fcca8c40eda77c75c2849f4247"
+    },
+    {
+      "url": "/hacsfiles/floor3d-card/floor3d-card.js?hacstag=361776538153",
+      "type": "module",
+      "id": "4d603962df2d463a8c35180a4bc7c803"
+    },
+    {
+      "url": "/hacsfiles/lovelace-fold-entity-row/fold-entity-row.js?hacstag=1507819942014",
+      "type": "module",
+      "id": "e3ec7056866b4625a372624e1ac5f011"
+    },
+    {
+      "url": "/hacsfiles/ha-floorplan/floorplan.js?hacstag=1883234941048",
+      "type": "module",
+      "id": "ed19024b5bfa41cabcfea19ceb53ca5f"
+    },
+    {
+      "url": "/hacsfiles/light-entity-card/light-entity-card.js?hacstag=168744428613",
+      "type": "module",
+      "id": "ededbf35c0204b339f47ea8c32ac641d"
+    },
+    {
+      "url": "/hacsfiles/Multiline-Entity-Card/multiline-entity-card.js?hacstag=351472550122",
+      "type": "module",
+      "id": "0ff20560e923405dbded1a31cbc0694e"
+    },
+    {
+      "url": "/hacsfiles/beer-card/beer-card.js?hacstag=143850865024",
+      "type": "module",
+      "id": "a8b16af7b92c41abaaecc68b7a319b81"
+    },
+    {
+      "url": "/hacsfiles/PlexMeetsHomeAssistant/plex-meets-homeassistant.js?hacstag=3634289193611",
+      "type": "module",
+      "id": "14f6a41a35ce4ae1bcadba0de992119f"
+    },
+    {
+      "url": "/hacsfiles/flex-table-card/flex-table-card.js?hacstag=156292058078",
+      "type": "module",
+      "id": "971943268f5c4b52af3ebccff1fad977"
+    },
+    {
+      "url": "/hacsfiles/weather-card/weather-card.js?hacstag=192732636150",
+      "type": "module",
+      "id": "f9962f1234dc4ba4977b26e946fab51f"
+    },
+    {
+      "url": "/hacsfiles/mini-graph-card/mini-graph-card-bundle.js?hacstag=15128006201301",
+      "type": "module",
+      "id": "be18b16d1a48478e9ab79c39c7a1c81e"
+    },
+    {
+      "url": "/hacsfiles/upcoming-media-card/upcoming-media-card.js?hacstag=146783593043",
+      "type": "module",
+      "id": "22990e352d4246a5ae6ffa2cca99fcde"
+    },
+    {
+      "url": "/hacsfiles/hass-hue-icons/hass-hue-icons.js?hacstag=3844345221253",
+      "type": "module",
+      "id": "f42ccfef8fbf4ca5bd5bb394fe4a8966"
+    },
+    {
+      "url": "/hacsfiles/apexcharts-card/apexcharts-card.js?hacstag=331701152223",
+      "type": "module",
+      "id": "014d1c9635454b0785d154d7e4c602f8"
+    },
+    {
+      "url": "/hacsfiles/hass-blind-card/hass-blind-card.js?hacstag=402799177104",
+      "type": "module",
+      "id": "cd9e8390f5c9465da15b16d6d4eca1a8"
+    },
+    {
+      "url": "/hacsfiles/lovelace-miflora-card/miflora-card.js",
+      "type": "module",
+      "id": "0bbd41897407478baa1156ea2bdceb4c"
+    },
+    {
+      "url": "/hacsfiles/miflora-card/miflora-card.js?hacstag=197715418010",
+      "type": "module",
+      "id": "3a7fd860cb50493b8f37fe962955a386"
+    },
+    {
+      "url": "/hacsfiles/radial-menu/radial-menu.js?hacstag=181124811161",
+      "type": "module",
+      "id": "0206d8e840344f7f9b491727f33d3ef3"
+    },
+    {
+      "url": "https://github.com/custom-cards/button-card.git",
+      "type": "module",
+      "id": "75281aff953345be8497f3a498893421"
+    },
+    {
+      "url": "/hacsfiles/lovelace-meteofrance-weather-card/meteofrance-weather-card.js?hacstag=30550174820241001",
+      "type": "module",
+      "id": "69e1cf075e8846128dfdc6173cbe8435"
+    },
+    {
+      "url": "/hacsfiles/button-card/button-card.js?hacstag=146194325701",
+      "type": "module",
+      "id": "d5f822cac7124ae6acf113ce866972a8"
+    },
+    {
+      "url": "/local/button-card.js",
+      "type": "module",
+      "id": "7c164972b88b4225a9c37761d7c6695f"
+    },
+    {
+      "url": "/hacsfiles/zigbee2mqtt-networkmap/zigbee2mqtt-networkmap.js?hacstag=201292040090",
+      "type": "module",
+      "id": "b3d5ee940b804cfb8620a31e754cbc6a"
+    },
+    {
+      "url": "/hacsfiles/alarmo-card/alarmo-card.js?hacstag=391372854152",
+      "type": "module",
+      "id": "7f4de69ccf6d4c60bb4c6a148d3acd86"
+    },
+    {
+      "url": "/hacsfiles/slider-button-card/slider-button-card.js?hacstag=4987940331130",
+      "type": "module",
+      "id": "84a4fb1e04294d4196cf1f2a30a95d0b"
+    },
+    {
+      "url": "/local/slider-button-card.js",
+      "type": "module",
+      "id": "e9f5d14ff0434b03a1ad6a51601954b4"
+    },
+    {
+      "url": "/hacsfiles/MeteoalarmCard/meteoalarm-card.js?hacstag=361205663290",
+      "type": "module",
+      "id": "c1a4eb1b0fc54a4ea87e42dedd303807"
+    },
+    {
+      "url": "/local/meteoalarm-card.js",
+      "type": "module",
+      "id": "3a33b8368aaa485e9a41d3eecaf5c46d"
+    },
+    {
+      "url": "/local/unused-card.js",
+      "type": "module",
+      "id": "b1d04b7be8ee4a8f8aad7a0e745eced4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kuuji/button-card/master/tracker.json",
+      "type": "module",
+      "id": "ccf18f917eb445c98b3bffa46c7bff58"
+    },
+    {
+      "url": "/hacsfiles/homeassistant-minimalistic-area-card/minimalistic-area-card.js?hacstag=489457357120",
+      "type": "module",
+      "id": "bc80d0d1765345e79a3c847959ddcacc"
+    },
+    {
+      "url": "/hacsfiles/lovelace-hue-like-light-card/hue-like-light-card.js?hacstag=492996183171",
+      "type": "module",
+      "id": "3982a2d9a6eb4ca7b4695a6d391d48f2"
+    },
+    {
+      "url": "/hacsfiles/last-changed-element/last-changed-element.js?hacstag=4203650623310",
+      "type": "module",
+      "id": "a9a74db9f5184149983bb5f8c3f47982"
+    },
+    {
+      "url": "/hacsfiles/flipdown-timer-card/flipdown-timer-card.js?hacstag=42308207104",
+      "type": "module",
+      "id": "33919b5a662f4d6b801ef26ad8cf8dc1"
+    },
+    {
+      "url": "/local/timer-bar-card.js",
+      "type": "module",
+      "id": "50b14f1096f74355ac9771caad0dbed6"
+    },
+    {
+      "url": "/hacsfiles/bar-card/bar-card.js?hacstag=163363577320",
+      "type": "module",
+      "id": "947ed94f599746fab4510e3548758adb"
+    },
+    {
+      "url": "/hacsfiles/timer-bar-card/timer-bar-card.js?hacstag=3769045171302",
+      "type": "module",
+      "id": "10e68a55013b4816995ca264fb204bf3"
+    },
+    {
+      "url": "/hacsfiles/atomic-calendar-revive/atomic-calendar-revive.js?hacstag=2465497471000",
+      "type": "module",
+      "id": "a09b84d639b242c48e95192b9d0dd4e6"
+    },
+    {
+      "url": "https://fonts.googleapis.com/css?family=Raleway",
+      "type": "module",
+      "id": "6e589dbad7fb4b41a38bdb0faf23add3"
+    },
+    {
+      "url": "/hacsfiles/lovelace-card-tools/card-tools.js?hacstag=16140332811",
+      "type": "module",
+      "id": "8c404a49f7fd46649ae03939b912f437"
+    },
+    {
+      "url": "/hacsfiles/lovelace-battery-entity-row/battery-entity-row.js?hacstag=303857065131",
+      "type": "module",
+      "id": "36fca008abc34c8193c956e0d8d88359"
+    },
+    {
+      "url": "/hacsfiles/Home-Assistant-Lovelace-Local-Conditional-card/local-conditional-card.js?hacstag=218178802211",
+      "type": "module",
+      "id": "48786cc0a1f844fbb21bcca41c56e169"
+    },
+    {
+      "url": "/hacsfiles/lovelace-vertical-slider-cover-card/vertical-slider-cover-card.js?hacstag=276636213015",
+      "type": "module",
+      "id": "9bc1a20ee14b4c5a9da6164f67a00e05"
+    },
+    {
+      "url": "/hacsfiles/weather-radar-card/weather-radar-card.js?hacstag=4876809713130",
+      "type": "module",
+      "id": "5201812e9a7141248a03e391231f78e6"
+    },
+    {
+      "url": "/hacsfiles/kiosk-mode/kiosk-mode.js?hacstag=4973191281500",
+      "type": "module",
+      "id": "fe8f7125345e47b3be8ba2b4b99d99fe"
+    },
+    {
+      "url": "https://github.com/custom-cards/cover-element/releases/tag/0.3.0",
+      "type": "module",
+      "id": "2d15e7c123674f49b1b74bf28f131b98"
+    },
+    {
+      "url": "/local/cover-element-bundle.js?v=0.3.0",
+      "type": "module",
+      "id": "fc1beecec548497892467b213346586d"
+    },
+    {
+      "id": "263fb3447fc843ae8d9dc7e57f92db2d",
+      "url": "/hacsfiles/gallery-card/gallery-card.js?hacstag=284283867351",
+      "type": "module"
+    },
+    {
+      "id": "b7282dc0f1e64bfc9bdc82b299044142",
+      "url": "/hacsfiles/compass-card/compass-card.js?hacstag=286038496200",
+      "type": "module"
+    },
+    {
+      "id": "70f9ac6dcad547559433fdb722ad9d9e",
+      "url": "/hacsfiles/rain-gauge-card/rain-gauge-card.js?hacstag=609593305140",
+      "type": "module"
+    },
+    {
+      "id": "4a0655da90854a95b450edd13aaa904c",
+      "url": "/hacsfiles/lovelace-wallpanel/wallpanel.js?hacstag=3095064164672",
+      "type": "module"
+    },
+    {
+      "id": "6e2bb047c4b947258c3bf429e320601c",
+      "url": "/hacsfiles/clock-weather-card/clock-weather-card.js?hacstag=522634019287",
+      "type": "module"
+    },
+    {
+      "id": "d1aa126649d8483585b559239161fdf4",
+      "url": "/hacsfiles/lovelace-mushroom/mushroom.js?hacstag=444350375523",
+      "type": "module"
+    },
+    {
+      "id": "367d9f21a84c4b07801c8bc582ad195d",
+      "url": "https://github.com/thomasloven/lovelace-card-mod",
+      "type": "module"
+    },
+    {
+      "id": "b1689ef44d4645f8a9c7123bb3cd6835",
+      "url": "/local/card-mod.js",
+      "type": "module"
+    },
+    {
+      "id": "bcbf00c1e31c49fcad8b39f00b6a854e",
+      "url": "/hacsfiles/vertical-stack-in-card/vertical-stack-in-card.js?hacstag=142051833101",
+      "type": "module"
+    },
+    {
+      "id": "e8a3bf76500f4bdeb68dea894853fd43",
+      "url": "/hacsfiles/fullscreen-card/fullscreen-card.js?hacstag=29028126708",
+      "type": "module"
+    },
+    {
+      "id": "c4bdf2666ce24922a44271d8b1e567de",
+      "url": "/hacsfiles/harmony-remote-card/harmony-remote-card.js?hacstag=3647698212011",
+      "type": "module"
+    },
+    {
+      "id": "c7fbd0ae741d4e4aa3a29458990329cb",
+      "url": "/hacsfiles/frigate-hass-card/frigate-hass-card.js?hacstag=394082552612",
+      "type": "module"
+    },
+    {
+      "id": "a6bcfc670b5d4737bef0f1bc9da24609",
+      "url": "/hacsfiles/weather-chart-card/weather-chart-card.js?hacstag=6655018292411",
+      "type": "module"
+    },
+    {
+      "id": "eb8243047e1f4b9385e3f0574104a509",
+      "url": "/hacsfiles/lovelace-horizon-card/lovelace-horizon-card.js?hacstag=614083491131",
+      "type": "module"
+    },
+    {
+      "id": "c89b4c7302d441828023defec06c5751",
+      "url": "/hacsfiles/swiss-army-knife-card/swiss-army-knife-card.js?hacstag=214786112251",
+      "type": "module"
+    },
+    {
+      "id": "ec4b3bd0050f45f5834b1a5fd8c6a082",
+      "url": "/hacsfiles/mushroom-strategy/mushroom-strategy.js?hacstag=619284862210",
+      "type": "module"
+    },
+    {
+      "id": "441e165813fe45c8b0509e860ab36ae9",
+      "url": "/hacsfiles/android-tv-card/universal-remote-card.min.js?hacstag=654393646435",
+      "type": "module"
+    },
+    {
+      "id": "2ec51d4cf3324534a67f10c870fed1a5",
+      "url": "/hacsfiles/custom-icons/custom-icons.js?hacstag=491465538037",
+      "type": "module"
+    },
+    {
+      "id": "10daa2ed2aa74674bd8fe6b57212d6e9",
+      "url": "/hacsfiles/Bubble-Card/bubble-card.js?hacstag=680112919342",
+      "type": "module"
+    },
+    {
+      "id": "b6b99b995dc04b05b62605701304c835",
+      "url": "/hacsfiles/pollenprognos-card/pollenprognos-card.js?hacstag=632590573440",
+      "type": "module"
+    },
+    {
+      "id": "6e1aed05d8484d6f879e816c1a56c23b",
+      "url": "/hacsfiles/tv-card/tv-card.js?hacstag=505459170052",
+      "type": "module"
+    },
+    {
+      "id": "a15285921b964ad48619eb6d4aa0eb95",
+      "url": "/hacsfiles/keep-texts-in-tabs/keep-texts-in-tabs.js?hacstag=683553739130",
+      "type": "module"
+    },
+    {
+      "id": "57c1bfb83cb24f03804dcdc41f3d8730",
+      "url": "/hacsfiles/HA-Firemote/HA-Firemote.js?hacstag=536329656418",
+      "type": "module"
+    },
+    {
+      "id": "b86c7627c807422abdebcd5a73eb57b4",
+      "url": "/hacsfiles/simple-weather-clock/simple-weather-clock.js?hacstag=59933400310005",
+      "type": "module"
+    },
+    {
+      "id": "6e43018d78584ce99fa362f3591fa85e",
+      "url": "/hacsfiles/swipe-card/swipe-card.js?hacstag=192732887500",
+      "type": "module"
+    },
+    {
+      "id": "c306faa72e3a44df8f71728377555006",
+      "url": "/hacsfiles/banner-card/banner-card.js?hacstag=1867657040130",
+      "type": "module"
+    },
+    {
+      "id": "fe6d27d9a3b34aedbeface1e2a5f3f85",
+      "url": "/hacsfiles/lovelace-header-cards/lovelace-header-cards.js?hacstag=4661961920010",
+      "type": "module"
+    },
+    {
+      "id": "75dc718392ba43188b39f408ea27368f",
+      "url": "/hacsfiles/gauge-card/gauge-card.js?hacstag=187245495023",
+      "type": "module"
+    },
+    {
+      "id": "67c8d00ee9734eb1ad561edf40d987cf",
+      "url": "/hacsfiles/dual-gauge-card/dual-gauge-card.js?hacstag=143762825053",
+      "type": "module"
+    },
+    {
+      "id": "273349b3fbd34fdab48866f2bae4acd6",
+      "url": "/hacsfiles/hatc-gauge-card/hatc-gauge-card.js?hacstag=5662029730540",
+      "type": "module"
+    },
+    {
+      "id": "a9d0ad5261ef4412a43a48a59e8e993c",
+      "url": "/hacsfiles/simple-weather-card/simple-weather-card-bundle.js?hacstag=172998062085",
+      "type": "module"
+    },
+    {
+      "id": "9852c16de0494ce583ab69bfc97c2d9e",
+      "url": "/hacsfiles/lunar-phase-card/lunar-phase-card.js?hacstag=8317394991191",
+      "type": "module"
+    },
+    {
+      "id": "1fd6111f1e07499f8d3642d8cdc5290d",
+      "url": "/hacsfiles/Home-Assistant-Lovelace-HTML-Jinja2-Template-card/html-template-card.js?hacstag=205261230102",
+      "type": "module"
+    },
+    {
+      "id": "23d5537bfe7f4d4f9d756221ab0374ec",
+      "url": "/hacsfiles/lovelace-html-card/html-card.js?hacstag=193408399100",
+      "type": "module"
+    },
+    {
+      "id": "eea5a673ceb7456691b697fd45807f4e",
+      "url": "/local/card-mod.js",
+      "type": "module"
+    },
+    {
+      "id": "c956be496e184257bf4f02d4a5a9d9c8",
+      "url": "/hacsfiles/custom-more-info/custom-more-info.js?hacstag=733922637201",
+      "type": "module"
+    },
+    {
+      "id": "23c2ca902e5b420eb7eea3d92b521bd1",
+      "url": "/hacsfiles/custom-attributes/custom-attributes.js?hacstag=728990161100",
+      "type": "module"
+    },
+    {
+      "id": "1dae2a78cd6c44ae8ae287417c7e244a",
+      "url": "/hacsfiles/lovelace-template-entity-row/template-entity-row.js?hacstag=231674882141",
+      "type": "module"
+    },
+    {
+      "id": "d493f43fc6bb4e03a56a00df63f7bd59",
+      "url": "/hacsfiles/flex-cells-card/flex-cells-card.js?hacstag=10361836470300",
+      "type": "module"
+    },
+    {
+      "id": "fac15f0c8bc14e5ab476c73b2503872e",
+      "url": "/bambu_lab/ha-bambulab-cards.js?v=0.6.54",
+      "type": "module"
+    },
+    {
+      "id": "3a1bf58a62a744cd96657e56c0391ca4",
+      "url": "/local/compact-light-card.js",
+      "type": "module"
+    },
+    {
+      "id": "3f7fdc90af65409caf04d90d8d23d69b",
+      "url": "/local/luma-control-card.js",
+      "type": "module"
+    }
+  ],
+  "report": {
+    "missing": [],
+    "themeInvalid": false,
+    "cards": [
+      {
+        "path": ".sections[0].cards[0]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[0]",
+        "type": "custom:bubble-card",
+        "entity": "light.salon_lumiere",
+        "name": "Salon",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[1]",
+        "type": "custom:bubble-card",
+        "entity": "light.chevet_lumiere",
+        "name": "Chevet",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[2]",
+        "type": "custom:bubble-card",
+        "entity": "light.dressing_lumiere",
+        "name": "Dressing",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[3]",
+        "type": "custom:bubble-card",
+        "entity": "light.salle_de_bain_lumiere_3",
+        "name": "Salle de bain",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[4]",
+        "type": "custom:bubble-card",
+        "entity": "light.wc",
+        "name": "WC",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[0].cards[1].cards[5]",
+        "type": "custom:bubble-card",
+        "entity": "light.patio_lumiere_2",
+        "name": "Patio",
+        "button_type": "slider"
+      },
+      {
+        "path": ".sections[1].cards[0]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[0]",
+        "type": "button",
+        "name": "Rouge"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[1]",
+        "type": "button",
+        "name": "Vert"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[2]",
+        "type": "button",
+        "name": "Bleu"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[3]",
+        "type": "button",
+        "name": "Jaune"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[4]",
+        "type": "button",
+        "name": "Violet"
+      },
+      {
+        "path": ".sections[1].cards[1].cards[5]",
+        "type": "button",
+        "name": "Blanc"
+      },
+      {
+        "path": ".sections[2].cards[0]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[2].cards[1]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[2].cards[2]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[2].cards[3]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[3].cards[0]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[0]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.salon_lumiere",
+        "name": "Salon"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[1]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.chevet_lumiere",
+        "name": "Chevet"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[2]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.dressing_lumiere",
+        "name": "Dressing"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[3]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.salle_de_bain_lumiere_3",
+        "name": "Salle de bain"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[4]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.wc",
+        "name": "WC"
+      },
+      {
+        "path": ".sections[3].cards[1].cards[5]",
+        "type": "custom:mushroom-light-card",
+        "entity": "light.patio_lumiere_2",
+        "name": "Patio"
+      },
+      {
+        "path": ".sections[4].cards[0]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[4].cards[1]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[4].cards[2]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[4].cards[3]",
+        "type": "divider"
+      },
+      {
+        "path": ".sections[5].cards[0]",
+        "type": "markdown"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[0]",
+        "type": "light",
+        "entity": "light.salon_lumiere",
+        "name": "Salon"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[1]",
+        "type": "light",
+        "entity": "light.chevet_lumiere",
+        "name": "Chevet"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[2]",
+        "type": "light",
+        "entity": "light.dressing_lumiere",
+        "name": "Dressing"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[3]",
+        "type": "light",
+        "entity": "light.salle_de_bain_lumiere_3",
+        "name": "Salle de bain"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[4]",
+        "type": "light",
+        "entity": "light.wc",
+        "name": "WC"
+      },
+      {
+        "path": ".sections[5].cards[1].cards[5]",
+        "type": "light",
+        "entity": "light.patio_lumiere_2",
+        "name": "Patio"
+      }
+    ]
+  },
+  "lumieres": {
+    "title": "Lumières",
+    "path": "lumieres",
+    "icon": "mdi:lamp",
+    "type": "sections",
+    "max_columns": 4,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "markdown",
+            "content": "## Bubble — lampes"
+          },
+          {
+            "type": "grid",
+            "columns": 3,
+            "square": false,
+            "cards": [
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.salon_lumiere",
+                "name": "Salon",
+                "icon": "mdi:track-light",
+                "card_layout": "normal",
+                "show_icon": true
+              },
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.chevet_lumiere",
+                "name": "Chevet",
+                "icon": "mdi:floor-lamp",
+                "card_layout": "normal",
+                "show_icon": true
+              },
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.dressing_lumiere",
+                "name": "Dressing",
+                "icon": "mdi:light-flood-down",
+                "card_layout": "normal",
+                "show_icon": true
+              },
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.salle_de_bain_lumiere_3",
+                "name": "Salle de bain",
+                "icon": "mdi:ceiling-light",
+                "card_layout": "normal",
+                "show_icon": true
+              },
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.wc",
+                "name": "WC",
+                "icon": "mdi:toilet",
+                "card_layout": "normal",
+                "show_icon": true
+              },
+              {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "slider",
+                "entity": "light.patio_lumiere_2",
+                "name": "Patio",
+                "icon": "mdi:bulkhead-light",
+                "card_layout": "normal",
+                "show_icon": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "markdown",
+            "content": "### Patio · thèmes couleurs"
+          },
+          {
+            "type": "grid",
+            "columns": 3,
+            "square": false,
+            "cards": [
+              {
+                "type": "button",
+                "name": "Rouge",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_rouge"
+                  }
+                }
+              },
+              {
+                "type": "button",
+                "name": "Vert",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_verte_2"
+                  }
+                }
+              },
+              {
+                "type": "button",
+                "name": "Bleu",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_bleue_2"
+                  }
+                }
+              },
+              {
+                "type": "button",
+                "name": "Jaune",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_jaune"
+                  }
+                }
+              },
+              {
+                "type": "button",
+                "name": "Violet",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_violette"
+                  }
+                }
+              },
+              {
+                "type": "button",
+                "name": "Blanc",
+                "icon": "mdi:palette",
+                "show_name": true,
+                "show_icon": true,
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "scene.turn_on",
+                  "target": {
+                    "entity_id": "scene.patio_couleur_blanche"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "divider"
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "markdown",
+            "content": "**——— Mushroom ———**"
+          },
+          {
+            "type": "divider"
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "markdown",
+            "content": "## Mushroom — lampes"
+          },
+          {
+            "type": "grid",
+            "columns": 3,
+            "square": false,
+            "cards": [
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.salon_lumiere",
+                "name": "Salon",
+                "icon": "mdi:track-light",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              },
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.chevet_lumiere",
+                "name": "Chevet",
+                "icon": "mdi:floor-lamp",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              },
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.dressing_lumiere",
+                "name": "Dressing",
+                "icon": "mdi:light-flood-down",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              },
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.salle_de_bain_lumiere_3",
+                "name": "Salle de bain",
+                "icon": "mdi:ceiling-light",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              },
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.wc",
+                "name": "WC",
+                "icon": "mdi:toilet",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              },
+              {
+                "type": "custom:mushroom-light-card",
+                "entity": "light.patio_lumiere_2",
+                "name": "Patio",
+                "icon": "mdi:bulkhead-light",
+                "layout": "horizontal",
+                "use_light_color": true,
+                "show_brightness_control": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "divider"
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "markdown",
+            "content": "**——— Light Entity ———**"
+          },
+          {
+            "type": "divider"
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "markdown",
+            "content": "## Light Entity — 6 lampes\n*Cartes intégrées Home Assistant (le custom Light Entity provoquait des erreurs de configuration).*"
+          },
+          {
+            "type": "grid",
+            "columns": 2,
+            "square": false,
+            "cards": [
+              {
+                "type": "light",
+                "entity": "light.salon_lumiere",
+                "name": "Salon"
+              },
+              {
+                "type": "light",
+                "entity": "light.chevet_lumiere",
+                "name": "Chevet"
+              },
+              {
+                "type": "light",
+                "entity": "light.dressing_lumiere",
+                "name": "Dressing"
+              },
+              {
+                "type": "light",
+                "entity": "light.salle_de_bain_lumiere_3",
+                "name": "Salle de bain"
+              },
+              {
+                "type": "light",
+                "entity": "light.wc",
+                "name": "WC"
+              },
+              {
+                "type": "light",
+                "entity": "light.patio_lumiere_2",
+                "name": "Patio"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

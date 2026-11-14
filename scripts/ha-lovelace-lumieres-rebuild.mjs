@@ -29,7 +29,6 @@ const PATIO_COLORS = [
 /** Trait de séparation visible entre styles (sans card_mod). */
 const styleSeparator = (label) => ({
   type: 'grid',
-  column_span: 4,
   cards: [
     { type: 'divider' },
     { type: 'divider' },
@@ -52,14 +51,12 @@ const bubbleLight = (entity, name, icon) => ({
   show_icon: true,
 });
 
-/** Pas de `entity` sur scène : évite erreur Bubble (tap_action seul). */
-const bubbleScene = (sceneId, name) => ({
-  type: 'custom:bubble-card',
-  card_type: 'button',
-  button_type: 'name',
+/** Scènes patio : carte native (Bubble name + tap_action racine = erreur de config). */
+const patioSceneButton = (sceneId, name) => ({
+  type: 'button',
   name,
   icon: 'mdi:palette',
-  card_layout: 'normal',
+  show_name: true,
   show_icon: true,
   tap_action: {
     action: 'call-service',
@@ -94,7 +91,6 @@ const grid = (columns, cards) => ({
 
 const section = (...cards) => ({
   type: 'grid',
-  column_span: 4,
   cards,
 });
 
@@ -102,8 +98,7 @@ const LUMIERES_VIEW = {
   title: 'Lumières',
   path: 'lumieres',
   icon: 'mdi:lamp',
-  // ios-dark-mode n'existe pas sur cette instance → erreur de configuration sur toute la vue.
-  theme: 'noctis',
+  // Pas de theme vue : get_themes renvoie {} (noctis/ios-dark-mode absents côté frontend).
   type: 'sections',
   max_columns: 4,
   sections: [
@@ -120,11 +115,11 @@ const LUMIERES_VIEW = {
     section(
       {
         type: 'markdown',
-        content: '### Patio · thèmes couleurs (Bubble)',
+        content: '### Patio · thèmes couleurs',
       },
       grid(
         3,
-        PATIO_COLORS.map(([id, name]) => bubbleScene(id, name)),
+        PATIO_COLORS.map(([id, name]) => patioSceneButton(id, name)),
       ),
     ),
     styleSeparator('——— Mushroom ———'),
@@ -214,7 +209,13 @@ const leCustom = JSON.stringify(v).includes('custom:light-entity-card');
 ws.close();
 
 console.log('Vue lumieres reconstruite');
-console.log('theme:', v.theme, '| sections:', v.sections.length);
+console.log('theme:', v.theme ?? '(global)', '| sections:', v.sections.length);
+const patioButtons = JSON.stringify(v).includes('custom:bubble-card') &&
+  v.sections
+    .flatMap((s) => s.cards || [])
+    .flatMap((c) => (c.type === 'grid' ? c.cards : [c]))
+    .filter((c) => c?.type === 'custom:bubble-card' && c.button_type === 'name').length;
+console.log('bubble name sans entity (doit être 0):', patioButtons);
 console.log('cartes type light (bloc Light Entity):', haLights.length, haLights.map((c) => c.entity).join(', '));
 console.log('bubble scènes avec entity (doit être 0):', badBubble.length);
 console.log('custom:light-entity-card présent (doit être false):', leCustom);

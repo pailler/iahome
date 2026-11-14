@@ -2,13 +2,11 @@
   "title": "Lumières",
   "path": "lumieres",
   "icon": "mdi:lamp",
-  "theme": "noctis",
   "type": "sections",
   "max_columns": 4,
   "sections": [
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "markdown",
@@ -85,11 +83,10 @@
     },
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "markdown",
-          "content": "### Patio · thèmes couleurs (Bubble)"
+          "content": "### Patio · thèmes couleurs"
         },
         {
           "type": "grid",
@@ -97,12 +94,10 @@
           "square": false,
           "cards": [
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Rouge",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -113,12 +108,10 @@
               }
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Vert",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -129,12 +122,10 @@
               }
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Bleu",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -145,12 +136,10 @@
               }
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Jaune",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -161,12 +150,10 @@
               }
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Violet",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -177,12 +164,10 @@
               }
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "name",
+              "type": "button",
               "name": "Blanc",
               "icon": "mdi:palette",
-              "card_layout": "normal",
+              "show_name": true,
               "show_icon": true,
               "tap_action": {
                 "action": "call-service",
@@ -198,7 +183,6 @@
     },
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "divider"
@@ -217,7 +201,6 @@
     },
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "markdown",
@@ -288,7 +271,6 @@
     },
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "divider"
@@ -307,7 +289,6 @@
     },
     {
       "type": "grid",
-      "column_span": 4,
       "cards": [
         {
           "type": "markdown",
