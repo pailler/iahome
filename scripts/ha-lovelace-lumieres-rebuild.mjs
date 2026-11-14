@@ -26,6 +26,26 @@ const PATIO_COLORS = [
   ['scene.patio_couleur_blanche', 'Blanc'],
 ];
 
+/** Scène « mode défaut » par lampe (ordre : salon … patio). */
+const DEFAULT_SCENES = [
+  ['scene.mode_defaut_lampe_du_salon', 'Salon', 'mdi:track-light'],
+  ['scene.mode_defaut_lampe_de_chevet', 'Chevet', 'mdi:floor-lamp'],
+  ['scene.mode_defaut_lampe_du_dressing', 'Dressing', 'mdi:light-flood-down'],
+  ['scene.mode_defaut_lampe_de_salle_de_bain', 'Salle de bain', 'mdi:ceiling-light'],
+  ['scene.mode_defaut_lampe_des_toilettes', 'WC', 'mdi:toilet'],
+  ['scene.patio_mode_veilleuse', 'Patio', 'mdi:bulkhead-light'],
+];
+
+const DURATION_SENSORS = [
+  ['sensor.duree_allumage_chevet', 'Chevet'],
+  ['sensor.duree_allumage_salle_de_bain', 'Salle de bain'],
+  ['sensor.duree_allumage_dressing', 'Dressing'],
+  ['sensor.duree_allumage_toilettes', 'WC'],
+  ['sensor.duree_allumage_patio', 'Patio'],
+  ['sensor.duree_allumage_salon', 'Salon'],
+  ['sensor.lampe_du_salon_duree_allumage_2', 'Salon'],
+];
+
 const heading = (text, icon) => ({
   type: 'heading',
   heading: text,
@@ -87,46 +107,102 @@ const section = (...cards) => ({
   cards,
 });
 
-const LUMIERES_VIEW = {
-  title: 'Lumières',
-  path: 'lumieres',
-  icon: 'mdi:lamp',
-  // Pas de theme vue : get_themes renvoie {} (noctis/ios-dark-mode absents côté frontend).
-  type: 'sections',
-  max_columns: 4,
-  sections: [
-    section(
+/** Placement colonne (grille 12) dans une vue sections à 4 colonnes. */
+const gridCol = (card, columns) => ({
+  ...card,
+  grid_options: { columns },
+});
+
+const defaultSceneButton = (sceneId, name, icon) => ({
+  type: 'button',
+  name,
+  icon,
+  show_name: true,
+  show_icon: true,
+  show_state: false,
+  tap_action: {
+    action: 'call-service',
+    service: 'scene.turn_on',
+    target: { entity_id: sceneId },
+  },
+});
+
+function buildLumieresView({ durationEntityIds, defaultSceneIds }) {
+  const durationEntities = durationEntityIds.map((entity_id) => ({ entity_id }));
+  const defaultButtons = DEFAULT_SCENES.filter(([id]) => defaultSceneIds.has(id)).map(([id, name, icon]) =>
+    defaultSceneButton(id, name, icon),
+  );
+
+  const sidebarStack = {
+    type: 'vertical-stack',
+    cards: [
+      heading('Historique & statistiques', 'mdi:chart-line'),
+      {
+        type: 'history-graph',
+        hours_to_show: 168,
+        entities: LIGHTS.map(([entity]) => ({ entity })),
+      },
+      ...(durationEntities.length
+        ? [
+            {
+              type: 'entities',
+              title: 'Durée d’allumage (7 jours)',
+              state_color: true,
+              entities: durationEntities,
+            },
+          ]
+        : []),
+      heading('Valeurs par défaut', 'mdi:backup-restore'),
+      grid(2, defaultButtons.length ? defaultButtons : [{ type: 'divider' }]),
+    ],
+  };
+
+  const bubblePatioStack = {
+    type: 'vertical-stack',
+    cards: [
       heading('Bubble — lampes', 'mdi:chart-bubble'),
       grid(
         3,
         LIGHTS.map(([e, n, i]) => bubbleLight(e, n, i)),
       ),
-    ),
-    section(
       heading('Patio · couleurs', 'mdi:palette'),
       grid(
         3,
         PATIO_COLORS.map(([id, name]) => patioSceneButton(id, name)),
       ),
-    ),
-    section(
-      { type: 'divider' },
-      heading('Mushroom — lampes', 'mdi:mushroom'),
-      grid(
-        3,
-        LIGHTS.map(([e, n, i]) => mushroomLight(e, n, i)),
+    ],
+  };
+
+  return {
+    title: 'Lumières',
+    path: 'lumieres',
+    icon: 'mdi:lamp',
+    type: 'sections',
+    max_columns: 4,
+    sections: [
+      section(
+        gridCol(sidebarStack, 4),
+        gridCol(bubblePatioStack, 8),
       ),
-    ),
-    section(
-      { type: 'divider' },
-      heading('Lampes intégrées Home Assistant', 'mdi:lightbulb'),
-      grid(
-        2,
-        LIGHTS.map(([e, n]) => haLight(e, n)),
+      section(
+        { type: 'divider' },
+        heading('Mushroom — lampes', 'mdi:mushroom'),
+        grid(
+          3,
+          LIGHTS.map(([e, n, i]) => mushroomLight(e, n, i)),
+        ),
       ),
-    ),
-  ],
-};
+      section(
+        { type: 'divider' },
+        heading('Lampes intégrées Home Assistant', 'mdi:lightbulb'),
+        grid(
+          2,
+          LIGHTS.map(([e, n]) => haLight(e, n)),
+        ),
+      ),
+    ],
+  };
+}
 
 const ws = new WebSocket(HA_URL.replace(/^http/, 'ws') + '/api/websocket');
 const queue = new Map();
@@ -158,6 +234,24 @@ const cmd = (type, payload = {}) => {
     ws.send(JSON.stringify({ id, type, ...payload }));
   });
 };
+
+const states = await cmd('get_states');
+const known = new Set(states.map((s) => s.entity_id));
+const durationEntityIds = [];
+const seenPiece = new Set();
+for (const [id, label] of DURATION_SENSORS) {
+  if (!known.has(id) || seenPiece.has(label)) continue;
+  seenPiece.add(label);
+  durationEntityIds.push(id);
+}
+const defaultSceneIds = new Set(DEFAULT_SCENES.map(([id]) => id).filter((id) => known.has(id)));
+const LUMIERES_VIEW = buildLumieresView({ durationEntityIds, defaultSceneIds });
+console.log(
+  'durées:',
+  durationEntityIds.join(', ') || '(aucune)',
+  '| défauts:',
+  [...defaultSceneIds].join(', '),
+);
 
 const url_path = 'lovelace';
 let cfg = await cmd('lovelace/config', { url_path, force: true });

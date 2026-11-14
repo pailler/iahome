@@ -9,179 +9,345 @@
       "type": "grid",
       "cards": [
         {
-          "type": "heading",
-          "heading": "Bubble — lampes",
-          "heading_style": "title",
-          "icon": "mdi:chart-bubble"
-        },
-        {
-          "type": "grid",
-          "columns": 3,
-          "square": false,
+          "type": "vertical-stack",
           "cards": [
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.salon_lumiere",
-              "name": "Salon",
-              "icon": "mdi:track-light",
-              "card_layout": "normal",
-              "show_icon": true
+              "type": "heading",
+              "heading": "Historique & statistiques",
+              "heading_style": "title",
+              "icon": "mdi:chart-line"
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.chevet_lumiere",
-              "name": "Chevet",
-              "icon": "mdi:floor-lamp",
-              "card_layout": "normal",
-              "show_icon": true
+              "type": "history-graph",
+              "hours_to_show": 168,
+              "entities": [
+                {
+                  "entity": "light.salon_lumiere"
+                },
+                {
+                  "entity": "light.chevet_lumiere"
+                },
+                {
+                  "entity": "light.dressing_lumiere"
+                },
+                {
+                  "entity": "light.salle_de_bain_lumiere_3"
+                },
+                {
+                  "entity": "light.wc"
+                },
+                {
+                  "entity": "light.patio_lumiere_2"
+                }
+              ]
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.dressing_lumiere",
-              "name": "Dressing",
-              "icon": "mdi:light-flood-down",
-              "card_layout": "normal",
-              "show_icon": true
+              "type": "entities",
+              "title": "Durée d’allumage (7 jours)",
+              "state_color": true,
+              "entities": [
+                {
+                  "entity_id": "sensor.duree_allumage_chevet"
+                },
+                {
+                  "entity_id": "sensor.duree_allumage_salle_de_bain"
+                },
+                {
+                  "entity_id": "sensor.duree_allumage_dressing"
+                },
+                {
+                  "entity_id": "sensor.duree_allumage_toilettes"
+                },
+                {
+                  "entity_id": "sensor.duree_allumage_patio"
+                }
+              ]
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.salle_de_bain_lumiere_3",
-              "name": "Salle de bain",
-              "icon": "mdi:ceiling-light",
-              "card_layout": "normal",
-              "show_icon": true
+              "type": "heading",
+              "heading": "Valeurs par défaut",
+              "heading_style": "title",
+              "icon": "mdi:backup-restore"
             },
             {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.wc",
-              "name": "WC",
-              "icon": "mdi:toilet",
-              "card_layout": "normal",
-              "show_icon": true
-            },
-            {
-              "type": "custom:bubble-card",
-              "card_type": "button",
-              "button_type": "slider",
-              "entity": "light.patio_lumiere_2",
-              "name": "Patio",
-              "icon": "mdi:bulkhead-light",
-              "card_layout": "normal",
-              "show_icon": true
+              "type": "grid",
+              "columns": 2,
+              "square": false,
+              "cards": [
+                {
+                  "type": "button",
+                  "name": "Salon",
+                  "icon": "mdi:track-light",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.mode_defaut_lampe_du_salon"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Chevet",
+                  "icon": "mdi:floor-lamp",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.mode_defaut_lampe_de_chevet"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Dressing",
+                  "icon": "mdi:light-flood-down",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.mode_defaut_lampe_du_dressing"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Salle de bain",
+                  "icon": "mdi:ceiling-light",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.mode_defaut_lampe_de_salle_de_bain"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "WC",
+                  "icon": "mdi:toilet",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.mode_defaut_lampe_des_toilettes"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Patio",
+                  "icon": "mdi:bulkhead-light",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_mode_veilleuse"
+                    }
+                  }
+                }
+              ]
             }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "cards": [
-        {
-          "type": "heading",
-          "heading": "Patio · couleurs",
-          "heading_style": "title",
-          "icon": "mdi:palette"
+          ],
+          "grid_options": {
+            "columns": 4
+          }
         },
         {
-          "type": "grid",
-          "columns": 3,
-          "square": false,
+          "type": "vertical-stack",
           "cards": [
             {
-              "type": "button",
-              "name": "Rouge",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_rouge"
-                }
-              }
+              "type": "heading",
+              "heading": "Bubble — lampes",
+              "heading_style": "title",
+              "icon": "mdi:chart-bubble"
             },
             {
-              "type": "button",
-              "name": "Vert",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_verte_2"
+              "type": "grid",
+              "columns": 3,
+              "square": false,
+              "cards": [
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.salon_lumiere",
+                  "name": "Salon",
+                  "icon": "mdi:track-light",
+                  "card_layout": "normal",
+                  "show_icon": true
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.chevet_lumiere",
+                  "name": "Chevet",
+                  "icon": "mdi:floor-lamp",
+                  "card_layout": "normal",
+                  "show_icon": true
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.dressing_lumiere",
+                  "name": "Dressing",
+                  "icon": "mdi:light-flood-down",
+                  "card_layout": "normal",
+                  "show_icon": true
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.salle_de_bain_lumiere_3",
+                  "name": "Salle de bain",
+                  "icon": "mdi:ceiling-light",
+                  "card_layout": "normal",
+                  "show_icon": true
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.wc",
+                  "name": "WC",
+                  "icon": "mdi:toilet",
+                  "card_layout": "normal",
+                  "show_icon": true
+                },
+                {
+                  "type": "custom:bubble-card",
+                  "card_type": "button",
+                  "button_type": "slider",
+                  "entity": "light.patio_lumiere_2",
+                  "name": "Patio",
+                  "icon": "mdi:bulkhead-light",
+                  "card_layout": "normal",
+                  "show_icon": true
                 }
-              }
+              ]
             },
             {
-              "type": "button",
-              "name": "Bleu",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_bleue_2"
-                }
-              }
+              "type": "heading",
+              "heading": "Patio · couleurs",
+              "heading_style": "title",
+              "icon": "mdi:palette"
             },
             {
-              "type": "button",
-              "name": "Jaune",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_jaune"
+              "type": "grid",
+              "columns": 3,
+              "square": false,
+              "cards": [
+                {
+                  "type": "button",
+                  "name": "Rouge",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_rouge"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Vert",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_verte_2"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Bleu",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_bleue_2"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Jaune",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_jaune"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Violet",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_violette"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Blanc",
+                  "icon": "mdi:palette",
+                  "show_name": true,
+                  "show_icon": true,
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "scene.turn_on",
+                    "target": {
+                      "entity_id": "scene.patio_couleur_blanche"
+                    }
+                  }
                 }
-              }
-            },
-            {
-              "type": "button",
-              "name": "Violet",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_violette"
-                }
-              }
-            },
-            {
-              "type": "button",
-              "name": "Blanc",
-              "icon": "mdi:palette",
-              "show_name": true,
-              "show_icon": true,
-              "tap_action": {
-                "action": "call-service",
-                "service": "scene.turn_on",
-                "target": {
-                  "entity_id": "scene.patio_couleur_blanche"
-                }
-              }
+              ]
             }
-          ]
+          ],
+          "grid_options": {
+            "columns": 8
+          }
         }
       ]
     },

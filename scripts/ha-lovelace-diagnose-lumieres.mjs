@@ -11,6 +11,7 @@ const NATIVE = new Set([
   'grid',
   'horizontal-stack',
   'vertical-stack',
+  'entities',
   'picture-elements',
   'button',
   'entities',
