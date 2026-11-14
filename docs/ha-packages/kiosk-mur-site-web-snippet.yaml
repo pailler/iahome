@@ -1,0 +1,31 @@
+# Extrait à fusionner dans packages/kiosk_mur_lovelace.yaml (déjà appliqué sur HA 192.168.1.51).
+input_text:
+  mural_site_web_url:
+    name: Site web (écran mural)
+    icon: mdi:web
+    max: 255
+    initial: "https://"
+    mode: text
+
+script:
+  mural_afficher_site_web_lovelace:
+    alias: Mur — site web plein écran (Pi)
+    mode: single
+    icon: mdi:web
+    sequence:
+      - variables:
+          target_url: >-
+            {% set u = (url | default('') | trim) %}
+            {{ u if u else states('input_text.mural_site_web_url') | trim }}
+      - condition: template
+        value_template: >-
+          {{ target_url not in ['', 'unknown', 'unavailable']
+             and (target_url.startswith('http://') or target_url.startswith('https://')) }}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.mural_ecran_actif
+        data:
+          value: mur-site-web
+      - action: rest_command.rasp5_kiosk_navigate
+        data:
+          url: "{{ target_url }}"

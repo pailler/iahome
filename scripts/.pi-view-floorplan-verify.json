@@ -210,6 +210,35 @@
               }
             },
             {
+              "type": "entities",
+              "title": "Ouvrir un site web sur le mur",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_text.mural_site_web_url",
+                  "name": "Adresse du site (https://…)"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #e63946;\n  background: linear-gradient(145deg, #e6394628 0%, #c1121f12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #e6394622;\n}\n.card-header {\n  color: #e63946; font-weight: 600; }\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #e63946 !important;\n  box-shadow: 0 0 22px #e63946aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Afficher le site sur le mur",
+              "secondary": "Plein écran sur le Raspberry Pi",
+              "icon": "mdi:web",
+              "icon_color": "#e63946",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_afficher_site_web_lovelace"
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #e63946;\n  background: linear-gradient(145deg, #e6394628 0%, #c1121f12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #e6394622;\n}\n.card-header {\n  color: #e63946; font-weight: 600; }\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #e63946 !important;\n  box-shadow: 0 0 22px #e63946aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
               "type": "custom:mushroom-template-card",
               "primary": "Envoyer la vidéo sur le mur",
               "secondary": "Lance YouTube sur le Pi",

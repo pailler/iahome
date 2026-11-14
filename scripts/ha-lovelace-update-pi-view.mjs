@@ -471,6 +471,30 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
       style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-youtube', C.video[0]),
     },
   },
+  {
+    type: 'entities',
+    title: 'Ouvrir un site web sur le mur',
+    show_header_toggle: false,
+    entities: [{ entity: 'input_text.mural_site_web_url', name: 'Adresse du site (https://…)' }],
+    card_mod: {
+      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-site-web', C.video[0]),
+    },
+  },
+  {
+    type: 'custom:mushroom-template-card',
+    primary: 'Afficher le site sur le mur',
+    secondary: 'Plein écran sur le Raspberry Pi',
+    icon: 'mdi:web',
+    icon_color: 'red',
+    layout: 'horizontal',
+    tap_action: {
+      action: 'call-service',
+      service: 'script.mural_afficher_site_web_lovelace',
+    },
+    card_mod: {
+      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-site-web', C.video[0]),
+    },
+  },
   entityTable('Son HDMI (mur)', [
     { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
     {
