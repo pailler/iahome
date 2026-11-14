@@ -11,11 +11,6 @@ const FLOORPLAN_MURAL = {
   data: { path: '/lovelace/floorplan', ecran_id: 'floorplan' },
 };
 
-const FLOORPLAN_NAV = {
-  action: 'navigate',
-  navigation_path: '/lovelace/floorplan',
-};
-
 function isFloorplanNavCard(card) {
   if (!card || typeof card !== 'object') return false;
   const p = card.primary || card.name || '';
@@ -41,8 +36,8 @@ function patchCards(node) {
   }
   if (isFloorplanNavCard(node)) {
     node.tap_action = { ...FLOORPLAN_MURAL };
-    node.hold_action = { ...FLOORPLAN_NAV };
-    node.secondary = 'Mur : appui court · Ouvrir ici : appui long';
+    node.secondary = 'Afficher le plan 3D sur le mur (kiosque Pi)';
+    delete node.hold_action;
     count += 1;
   }
   if (Array.isArray(node.cards)) count += patchCards(node.cards);
@@ -120,13 +115,3 @@ ws.close();
 console.log('Cartes mises à jour:', patched);
 console.log('tap_action floorplan:', JSON.stringify(tap));
 if (tap?.service !== 'script.mural_naviguer_mur' || tap?.data?.path !== '/lovelace/floorplan') process.exit(2);
-
-const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-for (const svc of ['script/mural_retour_accueil_lovelace', 'script/mural_naviguer_mur']) {
-  const body =
-    svc === 'script/mural_naviguer_mur'
-      ? { path: '/lovelace/ecranmural', ecran_id: 'ecranmural' }
-      : {};
-  const r = await fetch(`${HA_URL}/api/services/${svc}`, { method: 'POST', headers, body: JSON.stringify(body) });
-  console.log('service', svc, r.status);
-}
