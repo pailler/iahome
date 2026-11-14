@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diaporama — photos NAS</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #eee; font-family: system-ui, sans-serif; }
+    .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .stage img { max-width: 100%; max-height: 100%; object-fit: contain; opacity: 1; }
+    .meta {
+      position: fixed; left: 0; right: 0; bottom: 0; padding: 1rem 1.25rem 1.35rem;
+      background: linear-gradient(transparent, rgba(0,0,0,.88)); font-size: .95rem;
+    }
+    .meta h2 { margin: 0; font-weight: 600; font-size: 1rem; }
+    .meta p { margin: .25rem 0 0; opacity: .7; font-size: .85rem; }
+    .badge {
+      position: fixed; top: 1rem; left: 1rem; padding: .35rem .8rem; border-radius: 999px;
+      background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.45); color: #86efac;
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .load {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #a3a3a3; font-size: 1rem;
+    }
+    .err { padding: 2rem; max-width: 36rem; margin: auto; line-height: 1.55; text-align: center; color: #fca5a5; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="badge">Photos NAS</div>
+  <div class="load" id="load">Chargement du diaporama…</div>
+  <div class="stage" id="stage" style="display:none"><img id="slide" alt=""></div>
+  <div class="meta" id="meta" style="display:none">
+    <h2 id="title"></h2>
+    <p id="counter"></p>
+  </div>
+  <div class="err" id="err" style="display:none"></div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var manifestCandidates = [
+        params.get('manifest'),
+        '/local/nas-diaporama/manifest.json',
+        '/local/nas-diaporama-manifest.json',
+      ].filter(Boolean);
+      var interval = parseInt(params.get('sec') || '10', 10) * 1000;
+      var images = [];
+      var order = [];
+      var pos = 0;
+      var slide = document.getElementById('slide');
+      var stage = document.getElementById('stage');
+      var meta = document.getElementById('meta');
+      var err = document.getElementById('err');
+      var load = document.getElementById('load');
+      var titleEl = document.getElementById('title');
+      var counterEl = document.getElementById('counter');
+
+      function absUrl(path) {
+        if (!path) return path;
+        if (/^https?:\/\//i.test(path)) return path;
+        if (path.charAt(0) === '/') return location.origin + path;
+        return location.origin + '/local/nas-diaporama/' + path.replace(/^\.\//, '');
+      }
+
+      function shuffleInPlace(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i];
+          arr[i] = arr[j];
+          arr[j] = t;
+        }
+        return arr;
+      }
+
+      function fail(msg) {
+        load.style.display = 'none';
+        err.textContent = msg;
+        err.style.display = 'block';
+        stage.style.display = 'none';
+        meta.style.display = 'none';
+      }
+
+      function normalizeList(data) {
+        var list = data.images || data.photos || [];
+        return list.map(function (item) {
+          if (typeof item === 'string') return absUrl(item);
+          return absUrl(item.src || item.url || item.name);
+        }).filter(Boolean);
+      }
+
+      function showAtPosition(p) {
+        if (!images.length) return;
+        pos = ((p % order.length) + order.length) % order.length;
+        var idx = order[pos];
+        var src = images[idx];
+        var name = src.split('/').pop().split('?')[0];
+        slide.onerror = function () {
+          fail('Image introuvable :\n' + src + '\n\nVérifiez le fichier dans config/www/nas-diaporama/');
+        };
+        slide.onload = function () {
+          load.style.display = 'none';
+          stage.style.display = 'flex';
+          meta.style.display = 'block';
+        };
+        slide.src = src;
+        slide.alt = name;
+        if (slide.complete && slide.naturalWidth > 0) {
+          load.style.display = 'none';
+          stage.style.display = 'flex';
+          meta.style.display = 'block';
+        }
+        titleEl.textContent = decodeURIComponent(name).replace(/\.[^.]+$/, '');
+        counterEl.textContent = (pos + 1) + ' / ' + images.length;
+      }
+
+      function tryManifest(url) {
+        var bust = url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+        return fetch(bust, { cache: 'no-store', credentials: 'same-origin' })
+          .then(function (r) {
+            if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
+            return r.json();
+          });
+      }
+
+      function loadManifest() {
+        var chain = Promise.reject();
+        manifestCandidates.forEach(function (url) {
+          chain = chain.catch(function () { return tryManifest(url); });
+        });
+        return chain;
+      }
+
+      loadManifest()
+        .then(function (data) {
+          images = normalizeList(data);
+          if (data.intervalMs) interval = data.intervalMs;
+          if (data.intervalSec) interval = data.intervalSec * 1000;
+          if (!images.length) {
+            fail(
+              'Manifeste vide.\n' +
+              'Copiez vos JPG dans config/www/nas-diaporama/\n' +
+              'puis exécutez : node scripts/generate-nas-diaporama-manifest.mjs'
+            );
+            return;
+          }
+          order = images.map(function (_, i) { return i; });
+          shuffleInPlace(order);
+          err.style.display = 'none';
+          showAtPosition(0);
+          setInterval(function () { showAtPosition(pos + 1); }, Math.max(3000, interval));
+        })
+        .catch(function (e) {
+          fail(
+            'Impossible de lire la liste des photos.\n' +
+            (e && e.message ? e.message : String(e)) + '\n\n' +
+            'Manifeste attendu : /local/nas-diaporama-manifest.json'
+          );
+        });
+    })();
+  </script>
+</body>
+</html>
