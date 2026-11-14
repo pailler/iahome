@@ -70,12 +70,26 @@ const lightEntityLight = (entity, name) => ({
   entity,
   header: name,
   shorten_cards: true,
-  consolidate_entities: true,
+  hide_header: false,
   brightness: true,
-  color_temp: true,
+  color_temp: false,
   color_wheel: false,
+  color_picker: false,
   full_width_sliders: true,
   show_slider_percent: true,
+});
+
+const lightEntityGrid = (cards) => ({
+  type: 'grid',
+  columns: 2,
+  square: false,
+  cards,
+  card_mod: {
+    style:
+      'ha-card { overflow: visible !important; margin-bottom: 8px !important; }\n' +
+      '#root { --mdc-layout-grid-gutter: 12px; align-items: start !important; }\n' +
+      '#root > * { overflow: visible !important; min-height: 0 !important; }\n',
+  },
 });
 
 const compactLight = (entity, name, icon) => ({
@@ -169,11 +183,18 @@ const LUMIERES_VIEW = {
       `Troisième style — ${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact Light' : THIRD_STYLE}`,
       `${thirdLabel} — pièces uniquement`,
     ),
-    lightsSection(
-      `Lumières (${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact' : THIRD_STYLE})`,
-      thirdLabel,
-      thirdLightCards,
-    ),
+    {
+      type: 'grid',
+      column_span: 4,
+      cards: [
+        {
+          type: 'custom:mushroom-title-card',
+          title: `Lumières (${THIRD_STYLE === 'light-entity' ? 'Light Entity' : THIRD_STYLE === 'compact' ? 'Compact' : THIRD_STYLE})`,
+          subtitle: `${thirdLabel} — 6 pièces, 2 colonnes`,
+        },
+        THIRD_STYLE === 'light-entity' ? lightEntityGrid(thirdLightCards) : lightGrid(thirdLightCards),
+      ],
+    },
   ],
 };
 
