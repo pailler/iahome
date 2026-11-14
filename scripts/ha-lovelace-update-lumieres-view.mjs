@@ -187,7 +187,6 @@ const scenesChips = {
       },
     },
     { type: 'entity', entity: 'light.toutes_les_lumieres' },
-    { type: 'entity', entity: 'input_text.les_lumieres_de_l_appartement', icon: 'mdi:tune' },
   ],
 };
 
@@ -283,8 +282,8 @@ const url_path = 'lovelace';
 let cfg = await cmd('lovelace/config', { url_path, force: true });
 const views = cfg.views || [];
 const idx = views.findIndex((v) => v.path === 'lumieres');
-views[idx >= 0 ? idx : views.length] = LUMIERES_VIEW;
 if (idx < 0) views.push(LUMIERES_VIEW);
+else views[idx] = LUMIERES_VIEW;
 cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
