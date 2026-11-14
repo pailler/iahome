@@ -259,14 +259,12 @@
               "square": false,
               "cards": [
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_rouge",
+                  "type": "custom:button-card",
                   "name": "Rouge",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#ffffff",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -274,19 +272,47 @@
                       "entity_id": "scene.patio_couleur_rouge"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #c62828 !important;\n  --primary-text-color: #ffffff;\n  color: #ffffff !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#e53935",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "none",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#ffffff",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#ffffff"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 },
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_verte_2",
+                  "type": "custom:button-card",
                   "name": "Vert",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#ffffff",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -294,19 +320,47 @@
                       "entity_id": "scene.patio_couleur_verte_2"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #2e7d32 !important;\n  --primary-text-color: #ffffff;\n  color: #ffffff !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#43a047",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "none",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#ffffff",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#ffffff"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 },
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_bleue_2",
+                  "type": "custom:button-card",
                   "name": "Bleu",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#ffffff",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -314,19 +368,47 @@
                       "entity_id": "scene.patio_couleur_bleue_2"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #1565c0 !important;\n  --primary-text-color: #ffffff;\n  color: #ffffff !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#1e88e5",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "none",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#ffffff",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#ffffff"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 },
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_jaune",
+                  "type": "custom:button-card",
                   "name": "Jaune",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#1a1a1a",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -334,19 +416,47 @@
                       "entity_id": "scene.patio_couleur_jaune"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #f9a825 !important;\n  --primary-text-color: #1a1a1a;\n  color: #1a1a1a !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#fdd835",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "none",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#212121",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#212121"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 },
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_violette",
+                  "type": "custom:button-card",
                   "name": "Violet",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#ffffff",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -354,19 +464,47 @@
                       "entity_id": "scene.patio_couleur_violette"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #6a1b9a !important;\n  --primary-text-color: #ffffff;\n  color: #ffffff !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#8e24aa",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "none",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#ffffff",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#ffffff"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 },
                 {
-                  "type": "button",
-                  "entity": "scene.patio_couleur_blanche",
+                  "type": "custom:button-card",
                   "name": "Blanc",
                   "icon": "mdi:lightbulb",
                   "show_name": true,
                   "show_icon": true,
                   "show_state": false,
-                  "color": "#212121",
                   "tap_action": {
                     "action": "call-service",
                     "service": "scene.turn_on",
@@ -374,8 +512,38 @@
                       "entity_id": "scene.patio_couleur_blanche"
                     }
                   },
-                  "card_mod": {
-                    "style": "ha-card {\n  background: #eceff1 !important;\n  --primary-text-color: #212121;\n  color: #212121 !important;\n}\nha-card .card-content { color: inherit !important; }"
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#ffffff",
+                        "box-shadow": "none",
+                        "-webkit-box-shadow": "none",
+                        "border": "1px solid rgba(0,0,0,0.12)",
+                        "height": "72px"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "color": "#212121",
+                        "font-weight": "bold"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "color": "#212121"
+                      }
+                    ],
+                    "img_cell": [
+                      {
+                        "background-color": "transparent"
+                      }
+                    ],
+                    "grid": [
+                      {
+                        "grid-template-areas": "\"i n\"",
+                        "grid-template-columns": "min-content auto"
+                      }
+                    ]
                   }
                 }
               ]

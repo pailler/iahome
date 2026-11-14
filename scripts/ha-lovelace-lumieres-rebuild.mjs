@@ -17,14 +17,14 @@ const LIGHTS = [
   ['light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light'],
 ];
 
-/** [sceneId, label, fond, texte] */
+/** [sceneId, label, fond plein, texte] — couleurs saturées pour lisibilité. */
 const PATIO_COLORS = [
-  ['scene.patio_couleur_rouge', 'Rouge', '#c62828', '#ffffff'],
-  ['scene.patio_couleur_verte_2', 'Vert', '#2e7d32', '#ffffff'],
-  ['scene.patio_couleur_bleue_2', 'Bleu', '#1565c0', '#ffffff'],
-  ['scene.patio_couleur_jaune', 'Jaune', '#f9a825', '#1a1a1a'],
-  ['scene.patio_couleur_violette', 'Violet', '#6a1b9a', '#ffffff'],
-  ['scene.patio_couleur_blanche', 'Blanc', '#eceff1', '#212121'],
+  ['scene.patio_couleur_rouge', 'Rouge', '#e53935', '#ffffff'],
+  ['scene.patio_couleur_verte_2', 'Vert', '#43a047', '#ffffff'],
+  ['scene.patio_couleur_bleue_2', 'Bleu', '#1e88e5', '#ffffff'],
+  ['scene.patio_couleur_jaune', 'Jaune', '#fdd835', '#212121'],
+  ['scene.patio_couleur_violette', 'Violet', '#8e24aa', '#ffffff'],
+  ['scene.patio_couleur_blanche', 'Blanc', '#ffffff', '#212121'],
 ];
 
 /** Scène « mode défaut » par lampe (ordre : salon … patio). */
@@ -65,30 +65,36 @@ const bubbleLight = (entity, name, icon) => ({
   show_icon: true,
 });
 
-/** Bouton scène patio : fond coloré via card-mod (resource déjà chargée). */
+/** Fond plein visible : custom:button-card (card-mod sur bouton HA ne peint pas la carte). */
 const patioSceneButton = (sceneId, name, background, textColor) => ({
-  type: 'button',
-  entity: sceneId,
+  type: 'custom:button-card',
   name,
   icon: 'mdi:lightbulb',
   show_name: true,
   show_icon: true,
   show_state: false,
-  color: textColor,
   tap_action: {
     action: 'call-service',
     service: 'scene.turn_on',
     target: { entity_id: sceneId },
   },
-  card_mod: {
-    style: [
-      'ha-card {',
-      `  background: ${background} !important;`,
-      `  --primary-text-color: ${textColor};`,
-      `  color: ${textColor} !important;`,
-      '}',
-      'ha-card .card-content { color: inherit !important; }',
-    ].join('\n'),
+  styles: {
+    card: [
+      {
+        'background-color': background,
+        'box-shadow': 'none',
+        '-webkit-box-shadow': 'none',
+        border:
+          name === 'Blanc'
+            ? '1px solid rgba(0,0,0,0.12)'
+            : 'none',
+        height: '72px',
+      },
+    ],
+    name: [{ color: textColor, 'font-weight': 'bold' }],
+    icon: [{ color: textColor }],
+    img_cell: [{ 'background-color': 'transparent' }],
+    grid: [{ 'grid-template-areas': '"i n"', 'grid-template-columns': 'min-content auto' }],
   },
 });
 
