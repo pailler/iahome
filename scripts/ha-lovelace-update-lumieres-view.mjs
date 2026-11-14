@@ -1,5 +1,5 @@
-// Vue Lovelace lumieres — modèle « Sections + Mushroom Chips + Light » (communauté HA).
-// Réf. : blog HA Sections (2024), Mushroom light vertical, chips scènes (pattern type Londero / HA docs).
+// Vue lumieres — 4 colonnes, une carte custom différente par lampe (vraies entités).
+// Cartes : compact-light-card, light-entity-card, luma-control-card, bubble-card (déjà ou via /local).
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -9,61 +9,78 @@ if (!token) {
   process.exit(1);
 }
 
-const MODEL =
-  'Sections Lovelace (HA 2024) + rangée Mushroom Chips (scènes) + une Mushroom Light Card verticale par lampe';
+/** Répartition demandée par Régis (référence modèle multi-cartes). */
+const LAMP_CARD_MAP = {
+  salon: 'compact-light-card',
+  chevet: 'light-entity-card',
+  dressing: 'luma-control-card',
+  salle_de_bain: 'bubble-card (slider iOS)',
+  wc: 'compact-light-card',
+  patio: 'light-entity-card',
+  couleurs_patio: 'bubble-card (boutons nom)',
+};
 
-const onBulbIcon = (id) =>
-  `{% if is_state('${id}', 'on') %}mdi:lightbulb{% else %}mdi:lightbulb-outline{% endif %}`;
-
-const onBulbColor = (id) =>
-  `{% if is_state('${id}', 'on') %}amber{% else %}disabled{% endif %}`;
-
-/** Titre de section (Mushroom title). */
 const sectionTitle = (title, subtitle) => ({
   type: 'custom:mushroom-title-card',
   title,
   subtitle,
 });
 
-/** Lampe principale : icône ampoule selon état, contrôles intégrés, pas de card_mod extrême. */
-const roomLight = (entity, name, { showColor = false } = {}) => ({
-  type: 'custom:mushroom-light-card',
+const compactLight = (entity, name, icon, height = 92) => ({
+  type: 'custom:compact-light-card',
   entity,
   name,
-  icon: onBulbIcon(entity),
-  use_light_color: true,
-  show_brightness_control: true,
-  show_color_control: showColor,
-  show_color_temp_control: showColor,
-  collapsible_controls: false,
-  layout: 'vertical',
-  fill_container: true,
-  tap_action: { action: 'toggle' },
-  card_mod: {
-    style:
-      `ha-card { min-height: 132px; }\n` +
-      `mushroom-shape-icon { --icon-size: 64px !important; --shape-size: 88px !important; }\n` +
-      `mushroom-light-brightness-control { margin-top: 8px; }\n`,
-  },
-});
-
-/** Durée 7 j (sous la lampe, compact). */
-const usageLine = (sensor, name) => ({
-  type: 'custom:mushroom-template-card',
-  entity: sensor,
-  primary: name,
-  secondary: '{% set h = states(entity) | float(0) %}{{ h | round(1) }} h sur 7 j',
-  icon: 'mdi:chart-timeline-variant',
-  layout: 'horizontal',
-  tap_action: { action: 'more-info' },
-});
-
-/** Chip scène en haut. */
-const sceneChip = (sceneId, label, lightId, icon) => ({
-  type: 'template',
   icon,
-  icon_color: onBulbColor(lightId),
-  content: label,
+  height,
+  font_size: 17,
+  glow: true,
+  icon_border: true,
+  show_color_temp_button: false,
+  show_rgb_button: false,
+});
+
+const lightEntity = (entity, header) => ({
+  type: 'custom:light-entity-card',
+  entity,
+  header,
+  brightness: true,
+  color_temp: true,
+  color_wheel: true,
+  consolidate_entities: true,
+  full_width_sliders: true,
+  show_slider_percent: true,
+  child_card: false,
+});
+
+const lumaSingle = (entity, name, icon, title) => ({
+  type: 'custom:luma-control-card',
+  title,
+  lights: [{ entity, name, icon }],
+  show_header: true,
+  theme: 'automatic',
+});
+
+const bubbleSlider = (entity, name, icon) => ({
+  type: 'custom:bubble-card',
+  card_type: 'button',
+  button_type: 'slider',
+  entity,
+  name,
+  icon,
+  card_layout: 'large',
+  show_icon: true,
+  force_icon: true,
+  light_slider_type: 'brightness',
+});
+
+const patioColorBubble = (sceneId, label) => ({
+  type: 'custom:bubble-card',
+  card_type: 'button',
+  button_type: 'name',
+  name: label,
+  icon: 'mdi:lightbulb',
+  card_layout: 'large',
+  show_icon: true,
   tap_action: {
     action: 'call-service',
     service: 'scene.turn_on',
@@ -71,111 +88,88 @@ const sceneChip = (sceneId, label, lightId, icon) => ({
   },
 });
 
+const usageLine = (sensor, label) => ({
+  type: 'custom:mushroom-template-card',
+  entity: sensor,
+  primary: label,
+  secondary: '{% set h = states(entity) | float(0) %}{{ h | round(1) }} h (7 j)',
+  icon: 'mdi:clock-outline',
+  layout: 'horizontal',
+  tap_action: { action: 'more-info' },
+});
+
 const scenesChips = {
   type: 'custom:mushroom-chips-card',
   alignment: 'center',
   chips: [
-    sceneChip('scene.mode_defaut_lampe_du_salon', 'Salon', 'light.salon_lumiere', 'mdi:sofa'),
-    sceneChip('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'light.chevet_lumiere', 'mdi:bed'),
-    sceneChip('scene.mode_defaut_lampe_du_dressing', 'Dressing', 'light.dressing_lumiere', 'mdi:hanger'),
-    sceneChip(
-      'scene.mode_defaut_lampe_de_salle_de_bain',
-      'S. de bain',
-      'light.salle_de_bain_lumiere_3',
-      'mdi:shower',
-    ),
-    sceneChip('scene.mode_defaut_lampe_des_toilettes', 'WC', 'light.wc', 'mdi:toilet'),
-    sceneChip('scene.patio_mode_veilleuse', 'Patio', 'light.patio_lumiere_2', 'mdi:outdoor-lamp'),
-    {
-      type: 'entity',
-      entity: 'light.toutes_les_lumieres',
-      icon: onBulbIcon('light.toutes_les_lumieres'),
-      tap_action: { action: 'toggle' },
-    },
-    {
-      type: 'entity',
-      entity: 'input_text.les_lumieres_de_l_appartement',
-      icon: 'mdi:tune',
-    },
-  ],
-};
-
-const patioColorChips = {
-  type: 'custom:mushroom-chips-card',
-  alignment: 'center',
-  chips: [
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'red',
-      content: 'Rouge',
+      icon: 'mdi:sofa',
+      content: 'Salon',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_rouge' },
+        target: { entity_id: 'scene.mode_defaut_lampe_du_salon' },
       },
     },
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'green',
-      content: 'Vert',
+      icon: 'mdi:bed',
+      content: 'Chevet',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_verte_2' },
+        target: { entity_id: 'scene.mode_defaut_lampe_de_chevet' },
       },
     },
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'blue',
-      content: 'Bleu',
+      icon: 'mdi:hanger',
+      content: 'Dressing',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_bleue_2' },
+        target: { entity_id: 'scene.mode_defaut_lampe_du_dressing' },
       },
     },
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'yellow',
-      content: 'Jaune',
+      icon: 'mdi:shower',
+      content: 'SDB',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_jaune' },
+        target: { entity_id: 'scene.mode_defaut_lampe_de_salle_de_bain' },
       },
     },
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'deep-purple',
-      content: 'Violet',
+      icon: 'mdi:toilet',
+      content: 'WC',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_violette' },
+        target: { entity_id: 'scene.mode_defaut_lampe_des_toilettes' },
       },
     },
     {
       type: 'template',
-      icon: 'mdi:lightbulb',
-      icon_color: 'grey',
-      content: 'Blanc',
+      icon: 'mdi:outdoor-lamp',
+      content: 'Patio',
       tap_action: {
         action: 'call-service',
         service: 'scene.turn_on',
-        target: { entity_id: 'scene.patio_couleur_blanche' },
+        target: { entity_id: 'scene.patio_mode_veilleuse' },
       },
     },
+    { type: 'entity', entity: 'light.toutes_les_lumieres' },
+    { type: 'entity', entity: 'input_text.les_lumieres_de_l_appartement', icon: 'mdi:tune' },
   ],
 };
 
 const statsBar = {
   type: 'custom:bar-card',
-  name: 'Temps d’allumage (7 jours)',
+  name: 'Durées d’allumage (7 j)',
   unit_of_measurement: 'h',
   max: 100,
   min: 0,
@@ -190,33 +184,47 @@ const statsBar = {
   ],
 };
 
-const salonSection = [
-  sectionTitle('Salon', 'Séjour'),
-  roomLight('light.salon_lumiere', 'Lampe salon'),
+const salonCol = [
+  sectionTitle('Salon', `Carte : ${LAMP_CARD_MAP.salon}`),
+  compactLight('light.salon_lumiere', 'Salon', 'mdi:track-light', 96),
 ];
 
-const chambreSection = [
-  sectionTitle('Chambre', 'Chevet et dressing'),
-  roomLight('light.chevet_lumiere', 'Chevet'),
+const chambreCol = [
+  sectionTitle('Chambre', 'Chevet & dressing — cartes différentes'),
+  lightEntity('light.chevet_lumiere', 'Chevet'),
   usageLine('sensor.duree_allumage_chevet', 'Chevet'),
-  roomLight('light.dressing_lumiere', 'Dressing'),
+  lumaSingle('light.dressing_lumiere', 'Dressing', 'mdi:hanger', 'Dressing (Luma)'),
   usageLine('sensor.duree_allumage_dressing', 'Dressing'),
 ];
 
-const sdbSection = [
-  sectionTitle('Salle de bain & WC', 'Humide'),
-  roomLight('light.salle_de_bain_lumiere_3', 'Salle de bain'),
+const sdbCol = [
+  sectionTitle('Salle de bain & WC', 'Bubble slider + Compact'),
+  bubbleSlider('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light'),
   usageLine('sensor.duree_allumage_salle_de_bain', 'S. de bain'),
-  roomLight('light.wc', 'Toilettes'),
+  compactLight('light.wc', 'Toilettes', 'mdi:toilet', 88),
   usageLine('sensor.duree_allumage_toilettes', 'WC'),
 ];
 
-const patioSection = [
-  sectionTitle('Patio', 'Extérieur'),
-  roomLight('light.patio_lumiere_2', 'Lampe patio', { showColor: true }),
+const patioColorsGrid = {
+  type: 'grid',
+  columns: 2,
+  square: false,
+  cards: [
+    patioColorBubble('scene.patio_couleur_rouge', 'Rouge'),
+    patioColorBubble('scene.patio_couleur_verte_2', 'Vert'),
+    patioColorBubble('scene.patio_couleur_bleue_2', 'Bleu'),
+    patioColorBubble('scene.patio_couleur_jaune', 'Jaune'),
+    patioColorBubble('scene.patio_couleur_violette', 'Violet'),
+    patioColorBubble('scene.patio_couleur_blanche', 'Blanc'),
+  ],
+};
+
+const patioCol = [
+  sectionTitle('Patio', `Lampe : ${LAMP_CARD_MAP.patio} — couleurs : ${LAMP_CARD_MAP.couleurs_patio}`),
+  lightEntity('light.patio_lumiere_2', 'Patio'),
   usageLine('sensor.duree_allumage_patio', 'Patio'),
-  sectionTitle('Couleurs patio', 'Une touche'),
-  patioColorChips,
+  sectionTitle('Couleurs patio', 'Bubble Card'),
+  patioColorsGrid,
 ];
 
 const LUMIERES_VIEW = {
@@ -228,13 +236,30 @@ const LUMIERES_VIEW = {
   max_columns: 4,
   sections: [
     { type: 'grid', column_span: 4, cards: [scenesChips] },
-    { type: 'grid', cards: salonSection },
-    { type: 'grid', cards: chambreSection },
-    { type: 'grid', cards: sdbSection },
-    { type: 'grid', cards: patioSection },
+    { type: 'grid', cards: salonCol },
+    { type: 'grid', cards: chambreCol },
+    { type: 'grid', cards: sdbCol },
+    { type: 'grid', cards: patioCol },
     { type: 'grid', column_span: 4, cards: [statsBar] },
   ],
 };
+
+async function ensureResources(cmd) {
+  const resources = await cmd('lovelace/resources');
+  const need = [
+    '/local/compact-light-card.js',
+    '/local/luma-control-card.js',
+  ];
+  for (const url of need) {
+    if (resources.some((r) => r.url?.startsWith(url))) continue;
+    try {
+      await cmd('lovelace/resources/create', { res_type: 'module', url });
+      console.log('Ressource ajoutée:', url);
+    } catch (e) {
+      console.warn('Ressource', url, e.message);
+    }
+  }
+}
 
 const ws = new WebSocket(HA_URL.replace(/^http/, 'ws') + '/api/websocket');
 const queue = new Map();
@@ -267,19 +292,20 @@ const cmd = (type, payload = {}) => {
   });
 };
 
+await ensureResources(cmd);
+
 const url_path = 'lovelace';
 let cfg = await cmd('lovelace/config', { url_path, force: true });
 const views = cfg.views || [];
 const idx = views.findIndex((v) => v.path === 'lumieres');
 if (idx < 0) {
   views.push(LUMIERES_VIEW);
-  console.log('Vue lumieres créée');
 } else {
   views[idx] = LUMIERES_VIEW;
-  console.log('Vue lumieres réécrite:', MODEL);
 }
 cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
-console.log(MODEL);
-console.log(`sections: ${LUMIERES_VIEW.sections.length} | colonnes: ${LUMIERES_VIEW.max_columns}`);
+
+console.log('Vue lumieres — cartes par lampe:');
+for (const [k, v] of Object.entries(LAMP_CARD_MAP)) console.log(`  ${k}: ${v}`);
