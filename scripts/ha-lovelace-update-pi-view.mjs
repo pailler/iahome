@@ -108,7 +108,15 @@ const buildMurDiapoCards = () => {
     { slug: 'artistique', sub: 'Séries photo', film: 'artistique', viewTitle: 'Artistique', buttonName: 'Diaporama Artistique', icon: 'mdi:palette' },
     { slug: 'animal', sub: 'Séries photo', film: 'animal', viewTitle: 'Animal', buttonName: 'Diaporama Animal', icon: 'mdi:paw' },
     { slug: 'paris', sub: 'Séries photo', film: 'paris', viewTitle: 'Paris', buttonName: 'Diaporama Paris', icon: 'mdi:city-variant' },
-    { slug: 'prive-galerie', sub: 'Espace privé', film: 'private', viewTitle: 'Galerie privée', buttonName: 'Diaporama galerie privée (Ambiances)', icon: 'mdi:lock-outline' },
+    {
+      slug: 'prive-galerie',
+      sub: 'Espace privé',
+      viewTitle: 'Galerie privée (NAS)',
+      buttonName: 'Diaporama galerie privée (NAS)',
+      icon: 'mdi:lock-outline',
+      iframeUrl: nasMurDiapoUrl(),
+      iframeLabel: 'Photos /local/nas-diaporama',
+    },
   ];
   return defs.map((d) => {
     const path = d.path || `mur-carte-ambiancesphotos-${d.slug}`;
@@ -121,7 +129,7 @@ const buildMurDiapoCards = () => {
       iframeLabel: d.viewTitle,
       buttonName: `${d.buttonName} (plein écran)`,
       icon: d.icon,
-      iframeUrl: ambiancesDiapoUrl(d.film),
+      iframeUrl: d.iframeUrl || ambiancesDiapoUrl(d.film),
     };
   });
 };
@@ -371,7 +379,6 @@ const navStackFromRows = (rows) =>
   ]);
 
 const MUR_VUES = [
-  { name: 'Accueil mur (ecranmural)', icon: 'mdi:view-dashboard', path: '/lovelace/ecranmural', trackId: 'ecranmural' },
   { name: 'Dashboard principal', icon: 'mdi:home', path: '/lovelace/dashboard-principal', trackId: 'dashboard-principal' },
   { name: 'Carte météo complète', icon: 'mdi:weather-partly-cloudy', path: '/lovelace/meteo', trackId: 'meteo' },
   { name: 'Plan 3D de l’appartement', icon: 'mdi:rotate-3d', path: '/lovelace/floorplan', trackId: 'floorplan' },
@@ -414,26 +421,15 @@ const PI_VIEW = {
       type: 'grid',
       column_span: 4,
       cards: [
-        sectionBanner(
-          'Piloter le mur (Raspberry Pi)',
-          'Ordinateur : 4 colonnes · Téléphone : empilé',
-          'mdi:cellphone-link',
-          'white',
+        murNavMushroom(
+          'Accueil mur (ecranmural)',
+          'Piloter le mur — Raspberry Pi 5',
+          'mdi:view-dashboard',
+          '/lovelace/ecranmural',
+          'ecranmural',
           C.header[0],
           C.header[1],
         ),
-        {
-          type: 'custom:mushroom-template-card',
-          entity: 'input_text.mural_ecran_actif',
-          primary: "Affiché sur le mur : {{ states('input_text.mural_ecran_actif') | replace('-', ' ') }}",
-          secondary: 'La carte active clignote dans sa colonne',
-          icon: 'mdi:monitor-screenshot',
-          icon_color: 'cyan',
-          layout: 'horizontal',
-          card_mod: {
-            style: 'ha-card { border-radius: 16px; border: 1px dashed rgba(34,211,238,0.45); }\n',
-          },
-        },
       ],
     },
   ],
@@ -443,15 +439,9 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
   sectionBanner('Vidéos & son', 'Colonne 1 · YouTube', 'mdi:youtube', 'white', C.video[0], C.video[1]),
   {
     type: 'entities',
-    title: 'Choisir et lancer la vidéo',
+    title: 'Lien YouTube',
     show_header_toggle: false,
-    entities: [
-      { entity: 'input_text.mural_youtube_url', name: 'Coller le lien YouTube ici' },
-      {
-        entity: 'input_boolean.mural_youtube_audio_bose',
-        name: 'Jouer le son sur la Bose (vidéo muette sur le mur)',
-      },
-    ],
+    entities: [{ entity: 'input_text.mural_youtube_url', name: 'Coller le lien YouTube ici' }],
     card_mod: {
       style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-youtube', C.video[0]),
     },
@@ -473,11 +463,25 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
   },
   {
     type: 'entities',
+    title: 'Son vidéo',
+    show_header_toggle: false,
+    entities: [
+      {
+        entity: 'input_boolean.mural_youtube_audio_bose',
+        name: 'Jouer le son sur la Bose (vidéo muette sur le mur)',
+      },
+    ],
+    card_mod: {
+      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-youtube', C.video[0]),
+    },
+  },
+  {
+    type: 'entities',
     title: 'Ouvrir un site web sur le mur',
     show_header_toggle: false,
     entities: [{ entity: 'input_text.mural_site_web_url', name: 'Adresse du site (https://…)' }],
     card_mod: {
-      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-site-web', C.video[0]),
+      style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
     },
   },
   {
@@ -485,14 +489,14 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
     primary: 'Afficher le site sur le mur',
     secondary: 'Plein écran sur le Raspberry Pi',
     icon: 'mdi:web',
-    icon_color: 'red',
+    icon_color: 'indigo',
     layout: 'horizontal',
     tap_action: {
       action: 'call-service',
       service: 'script.mural_afficher_site_web_lovelace',
     },
     card_mod: {
-      style: cardTint(C.video[0], C.video[1]).style + activeBlinkStyle('mur-site-web', C.video[0]),
+      style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
     },
   },
   entityTable('Son HDMI (mur)', [
@@ -564,15 +568,6 @@ PI_VIEW.sections.push(
     cards: [
       zoneColumn(C.web[0], C.web[1], [
         sectionBanner('Cartes plein écran', 'Colonne 3', 'mdi:earth', 'white', C.web[0], C.web[1]),
-        murNavMushroom(
-          'Revenir à l’accueil mur',
-          'ecranmural',
-          'mdi:arrow-left-circle',
-          '/lovelace/ecranmural',
-          'ecranmural',
-          C.web[0],
-          C.web[1],
-        ),
         { type: 'vertical-stack', cards: navStackFromRows(MUR_MAP_ROWS) },
         {
           type: 'markdown',
