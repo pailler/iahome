@@ -1,4 +1,4 @@
-// Corrige uniquement le bloc Light Entity de la vue lumieres (6 lampes, 2 colonnes).
+// Corrige uniquement le bloc Light Entity : 6 lampes, sans card_mod ni option invalide.
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -17,19 +17,14 @@ const LIGHTS = [
   ['light.patio_lumiere_2', 'Patio'],
 ];
 
-/** Config minimale light-entity-card (évite consolidate_entities / color_temp selon pièce). */
+/** Config strictement valide : entity + header + luminosité (voir light-entity-card setConfig). */
 const lightEntityCard = (entity, header) => ({
   type: 'custom:light-entity-card',
   entity,
   header,
-  shorten_cards: true,
-  hide_header: false,
   brightness: true,
-  color_temp: false,
-  color_wheel: false,
-  color_picker: false,
+  shorten_cards: true,
   full_width_sliders: true,
-  show_slider_percent: true,
 });
 
 const lightsSection = {
@@ -39,19 +34,11 @@ const lightsSection = {
     {
       type: 'custom:mushroom-title-card',
       title: 'Lumières (Light Entity)',
-      subtitle: 'Light Entity Card — 6 pièces, 2 colonnes',
+      subtitle: '6 pièces — Salon, Chevet, Dressing, Sdb, WC, Patio',
     },
     {
-      type: 'grid',
-      columns: 2,
-      square: false,
+      type: 'vertical-stack',
       cards: LIGHTS.map(([entity, header]) => lightEntityCard(entity, header)),
-      card_mod: {
-        style:
-          'ha-card { overflow: visible !important; margin-bottom: 8px !important; }\n' +
-          '#root { --mdc-layout-grid-gutter: 12px; align-items: start !important; }\n' +
-          '#root > * { overflow: visible !important; min-height: 0 !important; }\n',
-      },
     },
   ],
 };
@@ -117,5 +104,6 @@ cfg.views[viewIdx].sections = sections;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
 
-console.log('Light Entity : section', idx, '→', LIGHTS.length, 'lampes, grille 2×3');
-console.log('Bubble / Mushroom / couleurs patio : inchangés');
+console.log('Light Entity :', LIGHTS.length, 'lampes, vertical-stack, card_mod retiré');
+console.log('Options retirées : hide_header, color_temp, color_wheel, color_picker, card_mod');
+console.log('Bubble / Mushroom / couleurs : inchangés');
