@@ -168,15 +168,15 @@ const OCULUS_VIEW = {
   icon: 'mdi:virtual-reality',
   theme: THEME,
   type: 'sections',
-  max_columns: 2,
+  max_columns: 4,
   sections: [
     {
       type: 'grid',
-      column_span: 2,
+      column_span: 4,
       cards: [
         sectionBanner(
           'Oculus Quest 2',
-          'Jauges + Mushroom — lisible en VR',
+          '4 colonnes — jauges + Mushroom (VR)',
           'mdi:virtual-reality',
           '#6366f1',
           '#4f46e5',
@@ -187,7 +187,7 @@ const OCULUS_VIEW = {
     { type: 'grid', cards: [networkCol] },
     { type: 'grid', cards: [systemCol] },
     { type: 'grid', cards: [audioCol] },
-    { type: 'grid', cards: [diagCol] },
+    { type: 'grid', column_span: 4, cards: [diagCol] },
   ],
 };
 
