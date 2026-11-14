@@ -18,15 +18,23 @@ const R = {
   global: '#eab308',
 };
 
-const bulbIcon = (lightId) =>
-  `{% if is_state('${lightId}', 'on') %}mdi:lightbulb{% else %}mdi:lightbulb-outline{% endif %}`;
+/** Icône géante — même ordre de grandeur sur petites et grandes cartes. */
+const iconGiant = `--icon-size: 56px !important; --shape-size: 80px !important;`;
+const iconGiantHero = `--icon-size: 80px !important; --shape-size: 112px !important;`;
 
-const bulbIconColor = (lightId) =>
-  `{% if is_state('${lightId}', 'on') %}amber{% else %}disabled{% endif %}`;
+const onHue = (lightId, hue) =>
+  `{% if is_state('${lightId}', 'on') %}${hue}{% else %}disabled{% endif %}`;
 
-const bulbIconSmall = `--icon-size: 28px !important; --shape-size: 40px !important;`;
-const bulbIconHero =
-  `--icon-size: 68px !important; --shape-size: 100px !important;`;
+/** Style par lampe : icône pièce + teinte quand allumé. */
+const STYLE = {
+  salon: { icon: 'mdi:track-light', accent: R.salon, hue: 'amber' },
+  chevet: { icon: 'mdi:floor-lamp', accent: R.chambre, hue: 'purple' },
+  dressing: { icon: 'mdi:light-flood-down', accent: R.dressing, hue: 'blue' },
+  sdb: { icon: 'mdi:ceiling-light', accent: R.sdb, hue: 'cyan' },
+  wc: { icon: 'mdi:toilet', accent: R.wc, hue: 'grey' },
+  patio: { icon: 'mdi:bulkhead-light', accent: R.patio, hue: 'green' },
+  tout: { icon: 'mdi:home-lightning-bolt', accent: R.global, hue: 'amber' },
+};
 
 const cardFrame = (accent) => ({
   style:
@@ -63,15 +71,15 @@ const colTitle = (title, subtitle, icon, accent) => ({
   },
 });
 
-/** Carte principale : grande ampoule on/off, tap = toggle. */
-const lampHero = (entity, label, accent) => ({
+/** Carte principale : icône pièce géante, couleur si allumé. */
+const lampHero = (entity, label, { icon, accent, hue }) => ({
   type: 'custom:mushroom-template-card',
   entity,
   primary: label,
   secondary:
     "{% if is_state(entity, 'on') %}Allumé{% else %}Éteint{% endif %}",
-  icon: bulbIcon(entity),
-  icon_color: bulbIconColor(entity),
+  icon,
+  icon_color: onHue(entity, hue),
   layout: 'vertical',
   fill_container: true,
   tap_action: { action: 'toggle' },
@@ -80,11 +88,11 @@ const lampHero = (entity, label, accent) => ({
     style:
       cardFrame(accent).style +
       `ha-card {\n` +
-      `  min-height: 176px !important;\n` +
+      `  min-height: 200px !important;\n` +
       `  background: var(--card-background-color);\n` +
       `}\n` +
       `mushroom-shape-icon {\n` +
-      `  ${bulbIconHero}\n` +
+      `  ${iconGiantHero}\n` +
       `}\n` +
       `.primary { font-size: 1.22rem !important; font-weight: 700; }\n` +
       `.secondary { font-size: 1rem !important; }\n`,
@@ -96,7 +104,7 @@ const lampBrightness = (entity, accent) => ({
   type: 'custom:mushroom-light-card',
   entity,
   name: 'Luminosité',
-  icon: bulbIcon(entity),
+  icon: 'mdi:brightness-6',
   use_light_color: true,
   show_brightness_control: true,
   show_color_control: false,
@@ -135,20 +143,20 @@ const lampDuration = (entity, accent) => ({
   },
 });
 
-/** Bloc uniforme : ampoule + luminosité + durée (optionnel). */
-const lampStack = (entity, label, sensor, accent) => {
-  const cards = [lampHero(entity, label, accent), lampBrightness(entity, accent)];
-  if (sensor) cards.push(lampDuration(sensor, accent));
+/** Bloc uniforme : héros + luminosité + durée (optionnel). */
+const lampStack = (entity, label, sensor, style) => {
+  const cards = [lampHero(entity, label, style), lampBrightness(entity, style.accent)];
+  if (sensor) cards.push(lampDuration(sensor, style.accent));
   return { type: 'vertical-stack', cards };
 };
 
-/** Scène — ampoule liée à la lampe de la pièce (même icône que carte grande). */
-const sceneChip = (sceneEntity, label, lightEntity, accent) => ({
+/** Scène rapide — même icône/couleur que la lampe de la pièce, logo géant. */
+const sceneChip = (sceneEntity, label, lightEntity, style) => ({
   type: 'custom:mushroom-template-card',
   entity: lightEntity,
   primary: label,
-  icon: bulbIcon(lightEntity),
-  icon_color: bulbIconColor(lightEntity),
+  icon: style.icon,
+  icon_color: onHue(lightEntity, style.hue),
   layout: 'vertical',
   fill_container: true,
   tap_action: {
@@ -159,14 +167,13 @@ const sceneChip = (sceneEntity, label, lightEntity, accent) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 62px;\n` +
-      `  max-height: 62px;\n` +
+      `  min-height: 96px !important;\n` +
       `  border-radius: 12px;\n` +
-      `  border-top: 3px solid ${accent};\n` +
+      `  border-top: 4px solid ${style.accent};\n` +
       `  box-shadow: none;\n` +
       `}\n` +
-      `.primary { font-size: 0.78rem !important; font-weight: 600; text-align: center; }\n` +
-      `mushroom-shape-icon { ${bulbIconSmall} }\n`,
+      `.primary { font-size: 0.8rem !important; font-weight: 600; text-align: center; }\n` +
+      `mushroom-shape-icon { ${iconGiant} }\n`,
   },
 });
 
@@ -175,31 +182,31 @@ const scenesRow = {
   columns: 8,
   square: false,
   cards: [
-    sceneChip('scene.mode_defaut_lampe_du_salon', 'Salon', 'light.salon_lumiere', R.salon),
-    sceneChip('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'light.chevet_lumiere', R.chambre),
-    sceneChip('scene.mode_defaut_lampe_du_dressing', 'Dress.', 'light.dressing_lumiere', R.dressing),
+    sceneChip('scene.mode_defaut_lampe_du_salon', 'Salon', 'light.salon_lumiere', STYLE.salon),
+    sceneChip('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'light.chevet_lumiere', STYLE.chevet),
+    sceneChip('scene.mode_defaut_lampe_du_dressing', 'Dress.', 'light.dressing_lumiere', STYLE.dressing),
     sceneChip(
       'scene.mode_defaut_lampe_de_salle_de_bain',
       'SDB',
       'light.salle_de_bain_lumiere_3',
-      R.sdb,
+      STYLE.sdb,
     ),
-    sceneChip('scene.mode_defaut_lampe_des_toilettes', 'WC', 'light.wc', R.wc),
-    sceneChip('scene.patio_mode_veilleuse', 'Patio', 'light.patio_lumiere_2', R.patio),
+    sceneChip('scene.mode_defaut_lampe_des_toilettes', 'WC', 'light.wc', STYLE.wc),
+    sceneChip('scene.patio_mode_veilleuse', 'Patio', 'light.patio_lumiere_2', STYLE.patio),
     {
       type: 'custom:mushroom-template-card',
       entity: 'light.toutes_les_lumieres',
       primary: 'Tout',
-      icon: bulbIcon('light.toutes_les_lumieres'),
-      icon_color: bulbIconColor('light.toutes_les_lumieres'),
+      icon: STYLE.tout.icon,
+      icon_color: onHue('light.toutes_les_lumieres', STYLE.tout.hue),
       layout: 'vertical',
       fill_container: true,
       tap_action: { action: 'toggle' },
       card_mod: {
         style:
-          `ha-card { min-height: 62px; max-height: 62px; border-radius: 12px; border-top: 3px solid ${R.global}; box-shadow: none; }\n` +
-          `.primary { font-size: 0.78rem !important; font-weight: 600; text-align: center; }\n` +
-          `mushroom-shape-icon { ${bulbIconSmall} }\n`,
+          `ha-card { min-height: 96px !important; border-radius: 12px; border-top: 4px solid ${STYLE.tout.accent}; box-shadow: none; }\n` +
+          `.primary { font-size: 0.8rem !important; font-weight: 600; text-align: center; }\n` +
+          `mushroom-shape-icon { ${iconGiant} }\n`,
       },
     },
     {
@@ -217,13 +224,13 @@ const scenesRow = {
   ],
 };
 
-/** Couleur patio — bouton aligné largeur colonne (pas mosaïque). */
-const patioColorBtn = (sceneEntity, label, accent) => ({
+/** Couleur patio — ampoule colorée géante (pas l’icône pièce). */
+const patioColorBtn = (sceneEntity, label, accent, iconHue) => ({
   type: 'custom:mushroom-template-card',
   entity: 'light.patio_lumiere_2',
   primary: label,
-  icon: bulbIcon('light.patio_lumiere_2'),
-  icon_color: bulbIconColor('light.patio_lumiere_2'),
+  icon: 'mdi:lightbulb',
+  icon_color: iconHue,
   layout: 'horizontal',
   fill_container: true,
   tap_action: {
@@ -234,44 +241,43 @@ const patioColorBtn = (sceneEntity, label, accent) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 48px;\n` +
-      `  max-height: 48px;\n` +
-      `  border-radius: 10px;\n` +
-      `  border-left: 4px solid ${accent};\n` +
+      `  min-height: 72px !important;\n` +
+      `  border-radius: 12px;\n` +
+      `  border-left: 5px solid ${accent};\n` +
       `  box-shadow: none;\n` +
       `}\n` +
-      `.primary { font-size: 0.88rem !important; font-weight: 600; }\n` +
-      `mushroom-shape-icon { ${bulbIconSmall} }\n`,
+      `.primary { font-size: 0.95rem !important; font-weight: 600; }\n` +
+      `mushroom-shape-icon { ${iconGiant} }\n`,
   },
 });
 
 const salonCol = [
   colTitle('Salon', 'Séjour', 'mdi:sofa', R.salon),
-  lampStack('light.salon_lumiere', 'Lampe salon', null, R.salon),
+  lampStack('light.salon_lumiere', 'Lampe salon', null, STYLE.salon),
 ];
 
 const chambreCol = [
   colTitle('Chambre', 'Chevet & dressing', 'mdi:bed', R.chambre),
-  lampStack('light.chevet_lumiere', 'Chevet', 'sensor.duree_allumage_chevet', R.chambre),
-  lampStack('light.dressing_lumiere', 'Dressing', 'sensor.duree_allumage_dressing', R.dressing),
+  lampStack('light.chevet_lumiere', 'Chevet', 'sensor.duree_allumage_chevet', STYLE.chevet),
+  lampStack('light.dressing_lumiere', 'Dressing', 'sensor.duree_allumage_dressing', STYLE.dressing),
 ];
 
 const sdbCol = [
   colTitle('Salle de bain & WC', 'Humide', 'mdi:shower', R.sdb),
-  lampStack('light.salle_de_bain_lumiere_3', 'S. de bain', 'sensor.duree_allumage_salle_de_bain', R.sdb),
-  lampStack('light.wc', 'Toilettes', 'sensor.duree_allumage_toilettes', R.wc),
+  lampStack('light.salle_de_bain_lumiere_3', 'S. de bain', 'sensor.duree_allumage_salle_de_bain', STYLE.sdb),
+  lampStack('light.wc', 'Toilettes', 'sensor.duree_allumage_toilettes', STYLE.wc),
 ];
 
 const patioCol = [
   colTitle('Patio', 'Extérieur', 'mdi:outdoor-lamp', R.patio),
-  lampStack('light.patio_lumiere_2', 'Lampe patio', 'sensor.duree_allumage_patio', R.patio),
+  lampStack('light.patio_lumiere_2', 'Lampe patio', 'sensor.duree_allumage_patio', STYLE.patio),
   colTitle('Couleurs patio', 'Scènes', 'mdi:palette', R.patio),
-  patioColorBtn('scene.patio_couleur_rouge', 'Rouge', '#ef4444'),
-  patioColorBtn('scene.patio_couleur_verte_2', 'Vert', '#22c55e'),
-  patioColorBtn('scene.patio_couleur_bleue_2', 'Bleu', '#3b82f6'),
-  patioColorBtn('scene.patio_couleur_jaune', 'Jaune', '#eab308'),
-  patioColorBtn('scene.patio_couleur_violette', 'Violet', '#a855f7'),
-  patioColorBtn('scene.patio_couleur_blanche', 'Blanc', '#e2e8f0'),
+  patioColorBtn('scene.patio_couleur_rouge', 'Rouge', '#ef4444', 'red'),
+  patioColorBtn('scene.patio_couleur_verte_2', 'Vert', '#22c55e', 'green'),
+  patioColorBtn('scene.patio_couleur_bleue_2', 'Bleu', '#3b82f6', 'blue'),
+  patioColorBtn('scene.patio_couleur_jaune', 'Jaune', '#eab308', 'yellow'),
+  patioColorBtn('scene.patio_couleur_violette', 'Violet', '#a855f7', 'deep-purple'),
+  patioColorBtn('scene.patio_couleur_blanche', 'Blanc', '#e2e8f0', 'grey'),
 ];
 
 const statsCompact = {
