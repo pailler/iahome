@@ -4,7 +4,7 @@ set -uo pipefail
 OUT="${1:-/tmp/kiosk-verify.png}"
 export DISPLAY="${DISPLAY:-:0}"
 export XAUTHORITY="${XAUTHORITY:-${HOME}/.Xauthority}"
-sleep "${KIOSK_VERIFY_WAIT:-8}"
+sleep "${KIOSK_VERIFY_WAIT:-28}"
 url=""
 for pid in $(pgrep -x chromium 2>/dev/null); do
   cmd="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
@@ -21,8 +21,14 @@ PY
     [ -n "$url" ] && break
   fi
 done
-if command -v scrot >/dev/null 2>&1; then
-  scrot "$OUT" 2>/dev/null || import -window root "$OUT" 2>/dev/null || true
+. "$(dirname "$0")/kiosk-session-env.sh" 2>/dev/null || true
+[ -r "${HOME}/.config/ha-kiosk.env" ] && . "${HOME}/.config/ha-kiosk.env"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
+export DISPLAY="${DISPLAY:-:0}"
+if command -v grim >/dev/null 2>&1; then
+  grim "$OUT" 2>/dev/null || true
+elif command -v scrot >/dev/null 2>&1; then
+  scrot "$OUT" 2>/dev/null || true
 elif command -v import >/dev/null 2>&1; then
   import -window root "$OUT" 2>/dev/null || true
 fi
