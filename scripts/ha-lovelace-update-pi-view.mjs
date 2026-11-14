@@ -432,6 +432,85 @@ const PI_VIEW = {
         ),
       ],
     },
+    {
+      type: 'grid',
+      column_span: 4,
+      cards: [
+        {
+          type: 'horizontal-stack',
+          card_mod: {
+            style: 'ha-card { background: transparent; box-shadow: none; border: none; }\n',
+          },
+          cards: [
+            entityTable(
+              'Son HDMI (mur)',
+              [
+                { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
+                {
+                  entity: 'input_number.mural_pi_hdmi_volume',
+                  name: 'Régler',
+                  type: 'custom:slider-entity-row',
+                  full_row: true,
+                },
+                {
+                  type: 'button',
+                  name: 'Couper le son',
+                  icon: 'mdi:volume-off',
+                  icon_height: '28px',
+                  tap_action: {
+                    action: 'call-service',
+                    service: 'rest_command.rasp5_kiosk_set_pi_mute',
+                    data: { muted: true },
+                  },
+                },
+                {
+                  type: 'button',
+                  name: 'Rétablir le son',
+                  icon: 'mdi:volume-high',
+                  icon_height: '28px',
+                  tap_action: {
+                    action: 'call-service',
+                    service: 'rest_command.rasp5_kiosk_set_pi_mute',
+                    data: { muted: false },
+                  },
+                },
+              ],
+              C.hdmi[0],
+              C.hdmi[1],
+            ),
+            {
+              type: 'entities',
+              title: 'Bose Bluetooth (Pi)',
+              show_header_toggle: false,
+              entities: [
+                {
+                  entity: 'input_boolean.mural_pi_bluetooth_bose',
+                  name: 'Son mur → Bose (Bluetooth)',
+                },
+              ],
+              card_mod: {
+                style:
+                  'ha-card { border-radius: 18px; border-left: 5px solid #0ea5e9; height: 100%; }\n.card-header { color: #0ea5e9; }\n',
+              },
+            },
+            entityTable(
+              'Volume Bose',
+              [
+                { entity: 'sensor.mural_bose_volume', name: 'Niveau actuel' },
+                {
+                  entity: 'input_number.mural_bose_volume',
+                  name: 'Régler',
+                  type: 'custom:slider-entity-row',
+                  full_row: true,
+                },
+              ],
+              C.bose[0],
+              C.bose[1],
+            ),
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -485,69 +564,13 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
       style: cardTint(C.web[0], C.web[1]).style + activeBlinkStyle('mur-site-web', C.web[0]),
     },
   },
-  {
-    type: 'entities',
-    title: 'Bose Bluetooth (Pi)',
-    show_header_toggle: false,
-    entities: [
-      {
-        entity: 'input_boolean.mural_pi_bluetooth_bose',
-        name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
-      },
-    ],
-    card_mod: {
-      style:
-        cardTint(C.web[0], C.web[1]).style +
-        'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
-    },
-  },
-  entityTable('Son HDMI (mur)', [
-    { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
-    {
-      entity: 'input_number.mural_pi_hdmi_volume',
-      name: 'Régler',
-      type: 'custom:slider-entity-row',
-      full_row: true,
-    },
-    {
-      type: 'button',
-      name: 'Couper le son',
-      icon: 'mdi:volume-off',
-      icon_height: '28px',
-      tap_action: {
-        action: 'call-service',
-        service: 'rest_command.rasp5_kiosk_set_pi_mute',
-        data: { muted: true },
-      },
-    },
-    {
-      type: 'button',
-      name: 'Rétablir le son',
-      icon: 'mdi:volume-high',
-      icon_height: '28px',
-      tap_action: {
-        action: 'call-service',
-        service: 'rest_command.rasp5_kiosk_set_pi_mute',
-        data: { muted: false },
-      },
-    },
-  ], C.hdmi[0], C.hdmi[1]),
-  entityTable('Son Bose', [
-    { entity: 'sensor.mural_bose_volume', name: 'Volume Bose' },
-    {
-      entity: 'input_number.mural_bose_volume',
-      name: 'Régler',
-      type: 'custom:slider-entity-row',
-      full_row: true,
-    },
-    { entity: 'input_select.mural_bose_media_player', name: 'Enceinte' },
-  ], C.bose[0], C.bose[1]),
 ]);
 
 PI_VIEW.sections.push(
-  { type: 'grid', cards: [piColumnVideo] },
+  { type: 'grid', column_span: 4, cards: [piColumnVideo] },
   {
     type: 'grid',
+    column_span: 4,
     cards: [
       zoneColumn(C.nav[0], C.nav[1], [
         sectionBanner('Dashboards HA', 'Colonne 2', 'mdi:view-dashboard', 'white', C.nav[0], C.nav[1]),
@@ -567,6 +590,7 @@ PI_VIEW.sections.push(
   },
   {
     type: 'grid',
+    column_span: 4,
     cards: [
       zoneColumn(C.web[0], C.web[1], [
         sectionBanner('Cartes plein écran', 'Colonne 3', 'mdi:earth', 'white', C.web[0], C.web[1]),
@@ -582,6 +606,7 @@ PI_VIEW.sections.push(
   },
   {
     type: 'grid',
+    column_span: 4,
     cards: [
       zoneColumn(C.photo[0], C.photo[1], [
         sectionBanner('Diaporamas', 'NAS · mariages · séries Ambiances', 'mdi:image-multiple', 'white', C.photo[0], C.photo[1]),

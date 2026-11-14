@@ -32,6 +32,102 @@
     },
     {
       "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "horizontal-stack",
+          "card_mod": {
+            "style": "ha-card {\n  background: transparent;\n  box-shadow: none;\n  border: none;\n  margin: 0;\n}\n"
+          },
+          "cards": [
+            {
+              "type": "entities",
+              "title": "Son HDMI (mur)",
+              "show_header_toggle": false,
+              "state_color": true,
+              "entities": [
+                {
+                  "entity": "sensor.mural_pi_hdmi_volume",
+                  "name": "Volume actuel"
+                },
+                {
+                  "entity": "input_number.mural_pi_hdmi_volume",
+                  "name": "Régler",
+                  "type": "custom:slider-entity-row",
+                  "full_row": true
+                },
+                {
+                  "type": "button",
+                  "name": "Couper le son",
+                  "icon": "mdi:volume-off",
+                  "icon_height": "28px",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                    "data": {
+                      "muted": true
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Rétablir le son",
+                  "icon": "mdi:volume-high",
+                  "icon_height": "28px",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                    "data": {
+                      "muted": false
+                    }
+                  }
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n  height: 100%;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Bose Bluetooth (Pi)",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.mural_pi_bluetooth_bose",
+                  "name": "Son mur → Bose (Bluetooth)"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #0ea5e9;\n  background: linear-gradient(145deg, #0ea5e928 0%, #0284c712 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #0ea5e922;\n  height: 100%;\n}\n.card-header {\n  color: #0ea5e9;\n  font-weight: 600;\n}\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Volume Bose",
+              "show_header_toggle": false,
+              "state_color": true,
+              "entities": [
+                {
+                  "entity": "sensor.mural_bose_volume",
+                  "name": "Niveau actuel"
+                },
+                {
+                  "entity": "input_number.mural_bose_volume",
+                  "name": "Régler",
+                  "type": "custom:slider-entity-row",
+                  "full_row": true
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #7b5cff;\n  background: linear-gradient(145deg, #7b5cff28 0%, #5a3fd412 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #7b5cff22;\n  height: 100%;\n}\n.card-header {\n  color: #7b5cff;\n  font-weight: 600;\n}\n"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
       "cards": [
         {
           "type": "vertical-stack",
@@ -107,71 +203,11 @@
               "card_mod": {
                 "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1; font-weight: 600; }\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #6366f1 !important;\n  box-shadow: 0 0 22px #6366f1aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
               }
-            },
-            {
-              "type": "entities",
-              "title": "Bose Bluetooth (Pi)",
-              "show_header_toggle": false,
-              "entities": [
-                {
-                  "entity": "input_boolean.mural_pi_bluetooth_bose",
-                  "name": "Envoyer le son du mur sur la Bose (Bluetooth)"
-                }
-              ],
-              "card_mod": {
-                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1; font-weight: 600; }\nha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n"
-              }
-            },
-            {
-              "type": "entities",
-              "title": "Son HDMI (mur)",
-              "show_header_toggle": false,
-              "state_color": true,
-              "entities": [
-                {
-                  "entity": "sensor.mural_pi_hdmi_volume",
-                  "name": "Volume actuel"
-                },
-                {
-                  "entity": "input_number.mural_pi_hdmi_volume",
-                  "name": "Régler",
-                  "type": "custom:slider-entity-row",
-                  "full_row": true
-                },
-                {
-                  "type": "button",
-                  "name": "Couper le son",
-                  "icon": "mdi:volume-off",
-                  "icon_height": "28px",
-                  "tap_action": {
-                    "action": "call-service",
-                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
-                    "data": {
-                      "muted": true
-                    }
-                  }
-                },
-                {
-                  "type": "button",
-                  "name": "Rétablir le son",
-                  "icon": "mdi:volume-high",
-                  "icon_height": "28px",
-                  "tap_action": {
-                    "action": "call-service",
-                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
-                    "data": {
-                      "muted": false
-                    }
-                  }
-                }
-              ],
-              "card_mod": {
-                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n"
-              }
             }
           ]
         }
-      ]
+      ],
+      "column_span": 4
     },
     {
       "type": "grid",
@@ -385,7 +421,8 @@
             }
           ]
         }
-      ]
+      ],
+      "column_span": 4
     },
     {
       "type": "grid",
@@ -601,7 +638,8 @@
             }
           ]
         }
-      ]
+      ],
+      "column_span": 4
     },
     {
       "type": "grid",
@@ -879,7 +917,8 @@
             }
           ]
         }
-      ]
+      ],
+      "column_span": 4
     }
   ]
 }
