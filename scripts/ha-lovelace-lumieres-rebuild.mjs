@@ -17,13 +17,14 @@ const LIGHTS = [
   ['light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light'],
 ];
 
+/** [sceneId, label, fond, texte] */
 const PATIO_COLORS = [
-  ['scene.patio_couleur_rouge', 'Rouge'],
-  ['scene.patio_couleur_verte_2', 'Vert'],
-  ['scene.patio_couleur_bleue_2', 'Bleu'],
-  ['scene.patio_couleur_jaune', 'Jaune'],
-  ['scene.patio_couleur_violette', 'Violet'],
-  ['scene.patio_couleur_blanche', 'Blanc'],
+  ['scene.patio_couleur_rouge', 'Rouge', '#c62828', '#ffffff'],
+  ['scene.patio_couleur_verte_2', 'Vert', '#2e7d32', '#ffffff'],
+  ['scene.patio_couleur_bleue_2', 'Bleu', '#1565c0', '#ffffff'],
+  ['scene.patio_couleur_jaune', 'Jaune', '#f9a825', '#1a1a1a'],
+  ['scene.patio_couleur_violette', 'Violet', '#6a1b9a', '#ffffff'],
+  ['scene.patio_couleur_blanche', 'Blanc', '#eceff1', '#212121'],
 ];
 
 /** Scène « mode défaut » par lampe (ordre : salon … patio). */
@@ -64,17 +65,30 @@ const bubbleLight = (entity, name, icon) => ({
   show_icon: true,
 });
 
-/** Scènes patio : carte native (Bubble name + tap_action racine = erreur de config). */
-const patioSceneButton = (sceneId, name) => ({
+/** Bouton scène patio : fond coloré via card-mod (resource déjà chargée). */
+const patioSceneButton = (sceneId, name, background, textColor) => ({
   type: 'button',
+  entity: sceneId,
   name,
-  icon: 'mdi:palette',
+  icon: 'mdi:lightbulb',
   show_name: true,
   show_icon: true,
+  show_state: false,
+  color: textColor,
   tap_action: {
     action: 'call-service',
     service: 'scene.turn_on',
     target: { entity_id: sceneId },
+  },
+  card_mod: {
+    style: [
+      'ha-card {',
+      `  background: ${background} !important;`,
+      `  --primary-text-color: ${textColor};`,
+      `  color: ${textColor} !important;`,
+      '}',
+      'ha-card .card-content { color: inherit !important; }',
+    ].join('\n'),
   },
 });
 
@@ -168,7 +182,7 @@ function buildLumieresView({ durationEntityIds, defaultSceneIds }) {
       heading('Patio · couleurs', 'mdi:palette'),
       grid(
         3,
-        PATIO_COLORS.map(([id, name]) => patioSceneButton(id, name)),
+        PATIO_COLORS.map(([id, name, bg, fg]) => patioSceneButton(id, name, bg, fg)),
       ),
     ],
   };
