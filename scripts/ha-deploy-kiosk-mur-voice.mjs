@@ -41,3 +41,9 @@ if (!r.ok) {
 } else {
   console.log('homeassistant/reload_all', r.status);
 }
+const rConv = await fetch(`${HA}/api/services/conversation/reload`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  body: '{}',
+});
+console.log('conversation/reload', rConv.status);

@@ -11,9 +11,9 @@ intent_script:
         data:
           ecran: "{{ ecran }}"
   MurAfficherSiteSurMur:
-    description: Affiche une URL sur le mur
+    description: Affiche une URL ou un domaine sur le mur
     speech:
-      text: "J'affiche le site sur le mur."
+      text: "J'affiche {{ site_url }} sur le mur."
     action:
       - action: script.mural_ecran_vocal
         data:
@@ -118,11 +118,18 @@ script:
               - condition: template
                 value_template: "{{ e == 'site_web' }}"
             sequence:
+              - variables:
+                  site_target: >-
+                    {% set u = (url | default('', true) | trim) %}
+                    {% set u = u if u else states('input_text.mural_site_web_url') | trim %}
+                    {% if u and not (u.startswith('http://') or u.startswith('https://')) %}
+                    https://{{ u }}
+                    {% else %}
+                    {{ u }}
+                    {% endif %}
               - action: script.mural_afficher_site_web_lovelace
                 data:
-                  url: >-
-                    {% set u = (url | default('', true) | trim) %}
-                    {{ u if u else states('input_text.mural_site_web_url') | trim }}
+                  url: "{{ site_target }}"
         default:
           - action: persistent_notification.create
             data:
