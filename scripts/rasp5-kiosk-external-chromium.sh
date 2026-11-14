@@ -35,10 +35,10 @@ command -v chromium >/dev/null 2>&1 || command -v chromium-browser >/dev/null 2>
 CHR=chromium
 command -v chromium >/dev/null 2>&1 || CHR=chromium-browser
 
-# Mêmes options que ha-chromium (ANGLE → page blanche / GPU inutilisable sur Pi 5).
-read -r -a CHR_EXTRA <<<"${KIOSK_CHROMIUM_SITE_FLAGS:---ozone-platform=x11 --disable-gpu --disable-gpu-compositing}"
+# Mêmes options que ha-chromium / YouTube (--disable-gpu provoque FATAL GPU sur Pi 5).
+read -r -a CHR_EXTRA <<<"${KIOSK_CHROMIUM_SITE_FLAGS:---ozone-platform=x11 --use-angle=gles --enable-webgl --ignore-gpu-blocklist}"
 
-pkill -x chromium 2>/dev/null || true
+pkill -f "chromium.*${CHR_PROFILE}" 2>/dev/null || true
 pkill -f 'firefox-esr.*kiosk-profile' 2>/dev/null || pkill -x firefox-esr 2>/dev/null || true
 sleep 1
 if [ "${KIOSK_MUTE_LOCAL:-0}" = "1" ]; then

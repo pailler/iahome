@@ -191,6 +191,74 @@ const tail = found.stack.filter((c) => {
 });
 
 const banner = byKey.get('banner') || found.stack[0];
+const hdmiTable =
+  tail.find((c) => cardKey(c) === 'hdmi') ||
+  byKey.get('hdmi') || {
+    type: 'entities',
+    title: 'Son HDMI (mur)',
+    show_header_toggle: false,
+    state_color: true,
+    entities: [
+      { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
+      {
+        entity: 'input_number.mural_pi_hdmi_volume',
+        name: 'Régler',
+        type: 'custom:slider-entity-row',
+        full_row: true,
+      },
+      {
+        type: 'button',
+        name: 'Couper le son',
+        icon: 'mdi:volume-off',
+        icon_height: '28px',
+        tap_action: {
+          action: 'call-service',
+          service: 'rest_command.rasp5_kiosk_set_pi_mute',
+          data: { muted: true },
+        },
+      },
+      {
+        type: 'button',
+        name: 'Rétablir le son',
+        icon: 'mdi:volume-high',
+        icon_height: '28px',
+        tap_action: {
+          action: 'call-service',
+          service: 'rest_command.rasp5_kiosk_set_pi_mute',
+          data: { muted: false },
+        },
+      },
+    ],
+    card_mod: {
+      style:
+        'ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n',
+    },
+  };
+
+const boseTable =
+  tail.find((c) => cardKey(c) === 'bose-table') ||
+  byKey.get('bose-table') || {
+    type: 'entities',
+    title: 'Son Bose',
+    show_header_toggle: false,
+    state_color: true,
+    entities: [
+      { entity: 'sensor.mural_bose_volume', name: 'Volume Bose' },
+      {
+        entity: 'input_number.mural_bose_volume',
+        name: 'Régler',
+        type: 'custom:slider-entity-row',
+        full_row: true,
+      },
+      { entity: 'input_select.mural_bose_media_player', name: 'Enceinte' },
+    ],
+    card_mod: {
+      style:
+        'ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #7b5cff;\n  background: linear-gradient(145deg, #7b5cff28 0%, #5a3fd412 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #7b5cff22;\n}\n.card-header {\n  color: #7b5cff;\n  font-weight: 600;\n}\n',
+    },
+  };
+
+// Même ordre que YouTube : URL → action → son dédié → réglages volume (colonne).
 const ordered = [
   banner,
   youtubeUrlCard,
@@ -199,10 +267,14 @@ const ordered = [
   siteUrlCard,
   siteSend,
   siteBoseCard,
-  ...tail,
+  hdmiTable,
+  boseTable,
 ];
 
 found.column.cards = ordered;
+if (views[idx].type === 'sections' && views[idx].cards) {
+  delete views[idx].cards;
+}
 await cmd('lovelace/config/save', { url_path, config: cfg });
 writeFileSync('scripts/.pi-view-floorplan-verify.json', JSON.stringify(views[idx], null, 2));
 ws.close();

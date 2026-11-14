@@ -66,13 +66,6 @@ script:
               media_content_id: "{{ target_url }}"
               media_content_type: music
             continue_on_error: true
-      - delay:
-          seconds: 2
-      - action: rest_command.rasp5_kiosk_set_pi_mute
-        data:
-          muted: true
-        continue_on_error: true
-
   mural_afficher_site_web_lovelace:
     alias: Mur — site web plein écran (Pi)
     mode: single
