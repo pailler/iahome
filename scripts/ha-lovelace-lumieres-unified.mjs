@@ -19,12 +19,12 @@ const LIGHTS = [
 ];
 
 const PATIO_COLORS = [
-  ['scene.patio_couleur_rouge', 'Patio · Rouge', 'mdi:palette'],
-  ['scene.patio_couleur_verte_2', 'Patio · Vert', 'mdi:palette'],
-  ['scene.patio_couleur_bleue_2', 'Patio · Bleu', 'mdi:palette'],
-  ['scene.patio_couleur_jaune', 'Patio · Jaune', 'mdi:palette'],
-  ['scene.patio_couleur_violette', 'Patio · Violet', 'mdi:palette'],
-  ['scene.patio_couleur_blanche', 'Patio · Blanc', 'mdi:palette'],
+  ['scene.patio_couleur_rouge', 'Rouge', 'mdi:palette'],
+  ['scene.patio_couleur_verte_2', 'Vert', 'mdi:palette'],
+  ['scene.patio_couleur_bleue_2', 'Bleu', 'mdi:palette'],
+  ['scene.patio_couleur_jaune', 'Jaune', 'mdi:palette'],
+  ['scene.patio_couleur_violette', 'Violet', 'mdi:palette'],
+  ['scene.patio_couleur_blanche', 'Blanc', 'mdi:palette'],
 ];
 
 const bubbleLight = (entity, name, icon) => ({
@@ -86,13 +86,25 @@ function cardFor(entity, name, icon, kind) {
   return kind === 'scene' ? bubbleScene(entity, name, icon) : bubbleLight(entity, name, icon);
 }
 
-const gridCards = [
-  ...LIGHTS.map(([entity, name, icon]) => cardFor(entity, name, icon, 'light')),
-  ...PATIO_COLORS.map(([entity, name, icon]) => cardFor(entity, name, icon, 'scene')),
-];
+const lightCards = LIGHTS.map(([entity, name, icon]) => cardFor(entity, name, icon, 'light'));
+const colorCards = PATIO_COLORS.map(([entity, name, icon]) => cardFor(entity, name, icon, 'scene'));
 
 const styleLabel =
-  STYLE === 'mushroom' ? 'Mushroom Light (scènes : Mushroom Template)' : 'Bubble Card (slider / bouton scène)';
+  STYLE === 'mushroom' ? 'Mushroom Light (scènes : Mushroom Template)' : 'Bubble Card';
+
+const lightsGrid = {
+  type: 'grid',
+  columns: 3,
+  square: false,
+  cards: lightCards,
+};
+
+const colorsGrid = {
+  type: 'grid',
+  columns: 3,
+  square: false,
+  cards: colorCards,
+};
 
 const LUMIERES_VIEW = {
   title: 'Lumières',
@@ -109,14 +121,22 @@ const LUMIERES_VIEW = {
         {
           type: 'custom:mushroom-title-card',
           title: 'Lumières',
-          subtitle: styleLabel,
+          subtitle: `${styleLabel} — pièces`,
         },
+        lightsGrid,
+      ],
+    },
+    {
+      type: 'grid',
+      column_span: 4,
+      cards: [
+        { type: 'divider' },
         {
-          type: 'grid',
-          columns: 3,
-          square: false,
-          cards: gridCards,
+          type: 'custom:mushroom-title-card',
+          title: 'Patio · thèmes couleurs',
+          subtitle: `${styleLabel} — scènes`,
         },
+        colorsGrid,
       ],
     },
   ],
@@ -163,6 +183,6 @@ cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
 
-console.log('lumieres :', gridCards.length, 'cartes, style =', STYLE);
-console.log('sections:', LUMIERES_VIEW.sections.length, '(grille 3 colonnes)');
+console.log('lumieres :', lightCards.length, 'lampes +', colorCards.length, 'couleurs, style =', STYLE);
+console.log('sections:', LUMIERES_VIEW.sections.length, '(lampes puis couleurs patio)');
 console.log('Pour Mushroom : $env:LUMIERES_CARD_STYLE="mushroom"; node scripts/ha-lovelace-lumieres-unified.mjs');
