@@ -1,0 +1,131 @@
+# Voix Assist / Google — choix d'écran sur le kiosque mur (rasp5).
+# Phrases : config/custom_sentences/fr/mur_ecran.yaml (déployé par ha-deploy-kiosk-mur-voice.mjs)
+
+intent_script:
+  MurAfficherEcran:
+    description: Affiche un écran connu sur le mur Raspberry Pi
+    speech:
+      text: "J'affiche {{ ecran }} sur le mur."
+    action:
+      - action: script.mural_ecran_vocal
+        data:
+          ecran: "{{ ecran }}"
+  MurAfficherSiteSurMur:
+    description: Affiche une URL sur le mur
+    speech:
+      text: "J'affiche le site sur le mur."
+    action:
+      - action: script.mural_ecran_vocal
+        data:
+          ecran: site_web
+          url: "{{ site_url }}"
+
+script:
+  mural_ecran_vocal:
+    alias: Mur — écran vocal (kiosque)
+    description: Route un nom d'écran vers mural_naviguer_mur / YouTube / site web
+    mode: queued
+    icon: mdi:microphone-message
+    fields:
+      ecran:
+        name: Écran
+        required: true
+        description: >-
+          tableau_mural, plan_3d, music_assistant, integrations, automatisations, youtube, site_web
+        selector:
+          select:
+            options:
+              - tableau_mural
+              - plan_3d
+              - music_assistant
+              - integrations
+              - automatisations
+              - youtube
+              - site_web
+      url:
+        name: URL (YouTube ou site web)
+        required: false
+        selector:
+          text:
+    sequence:
+      - variables:
+          e: >-
+            {% set raw = (ecran | default('') | trim | lower) %}
+            {% set raw = raw | replace('é','e') | replace('è','e') | replace('ê','e') %}
+            {% if raw in ['tableau_mural','accueil','ecranmural','tableau','accueil mur','mur'] %}
+              tableau_mural
+            {% elif 'plan' in raw and ('3' in raw or 'trois' in raw) %}
+              plan_3d
+            {% elif 'music' in raw or raw == 'musique' %}
+              music_assistant
+            {% elif 'integration' in raw %}
+              integrations
+            {% elif 'automat' in raw %}
+              automatisations
+            {% elif 'youtube' in raw or raw in ['video','la video','la vidéo'] %}
+              youtube
+            {% elif 'site' in raw or raw == 'web' %}
+              site_web
+            {% else %}
+              {{ raw | replace(' ', '_') }}
+            {% endif %}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'tableau_mural' }}"
+            sequence:
+              - action: script.mural_retour_accueil_lovelace
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'plan_3d' }}"
+            sequence:
+              - action: script.mural_naviguer_mur
+                data:
+                  path: /lovelace/floorplan
+                  ecran_id: floorplan
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'music_assistant' }}"
+            sequence:
+              - action: script.mural_naviguer_mur
+                data:
+                  path: /d5369777_music_assistant
+                  ecran_id: music-assistant
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'integrations' }}"
+            sequence:
+              - action: script.mural_naviguer_mur
+                data:
+                  path: /config/integrations
+                  ecran_id: config-integrations
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'automatisations' }}"
+            sequence:
+              - action: script.mural_naviguer_mur
+                data:
+                  path: /config/automation/dashboard
+                  ecran_id: config-automation
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'youtube' }}"
+            sequence:
+              - action: script.mural_afficher_youtube_lovelace
+                data:
+                  url: "{{ url | default('', true) | trim }}"
+          - conditions:
+              - condition: template
+                value_template: "{{ e == 'site_web' }}"
+            sequence:
+              - action: script.mural_afficher_site_web_lovelace
+                data:
+                  url: >-
+                    {% set u = (url | default('', true) | trim) %}
+                    {{ u if u else states('input_text.mural_site_web_url') | trim }}
+        default:
+          - action: persistent_notification.create
+            data:
+              title: Mur vocal
+              message: >-
+                Écran « {{ ecran }} » non reconnu. Dites par exemple « sur le mur, affiche music assistant ».

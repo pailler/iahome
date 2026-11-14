@@ -1,0 +1,64 @@
+language: "fr"
+intents:
+  MurAfficherEcran:
+    data:
+      - sentences:
+          - "sur le mur [affiche] {ecran}"
+          - "affiche {ecran} sur le mur"
+          - "mets {ecran} sur l'écran mural"
+          - "mets l'écran mural sur {ecran}"
+          - "sur l'écran mural [affiche] {ecran}"
+        slots:
+          ecran:
+            values:
+              - in: "le tableau mural"
+                out: tableau_mural
+              - in: "tableau mural"
+                out: tableau_mural
+              - in: "l'accueil mur"
+                out: tableau_mural
+              - in: "l accueil mur"
+                out: tableau_mural
+              - in: "l'accueil"
+                out: tableau_mural
+              - in: "le plan trois d"
+                out: plan_3d
+              - in: "le plan 3 d"
+                out: plan_3d
+              - in: "plan 3 d"
+                out: plan_3d
+              - in: "plan trois d"
+                out: plan_3d
+              - in: "le plan 3D"
+                out: plan_3d
+              - in: "music assistant"
+                out: music_assistant
+              - in: "musique"
+                out: music_assistant
+              - in: "les intégrations"
+                out: integrations
+              - in: "intégrations"
+                out: integrations
+              - in: "les automatisations"
+                out: automatisations
+              - in: "automatisations"
+                out: automatisations
+              - in: "youtube"
+                out: youtube
+              - in: "la vidéo"
+                out: youtube
+              - in: "la video"
+                out: youtube
+              - in: "le site web"
+                out: site_web
+              - in: "site web"
+                out: site_web
+  MurAfficherSiteSurMur:
+    data:
+      - sentences:
+          - "affiche le site {site_url} sur le mur"
+          - "sur le mur le site {site_url}"
+          - "mets {site_url} sur le mur"
+        slots:
+          site_url:
+            wildcard: true
