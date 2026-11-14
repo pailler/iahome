@@ -1,4 +1,4 @@
-// Vue Lovelace oculus-quest2 : thème VR, colonnes par fonction (API storage).
+// Vue Lovelace oculus-quest2 : jauges + Mushroom, thème VR (API storage).
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -15,6 +15,7 @@ const C = {
   network: ['#0ea5e9', '#0369a1'],
   system: ['#8b5cf6', '#6d28d9'],
   audio: ['#f59e0b', '#d97706'],
+  diag: ['#64748b', '#334155'],
 };
 
 const cardTint = (accent, accent2) => ({
@@ -25,32 +26,64 @@ const cardTint = (accent, accent2) => ({
     `  background: linear-gradient(145deg, ${accent}22 0%, ${accent2 || accent}10 40%, var(--card-background-color) 100%);\n` +
     `  box-shadow: 0 4px 20px ${accent}22;\n` +
     `  font-size: 1.05rem;\n` +
-    `}\n` +
-    `.primary {\n  font-size: 1.15rem !important;\n  font-weight: 600;\n}\n` +
-    `.secondary {\n  font-size: 1rem !important;\n}\n`,
+    `}\n`,
 });
 
-const banner = (title, sub, icon, accent, accent2) => ({
-  type: 'markdown',
-  content: `### ${icon ? `:${icon}:` : ''} **${title}**\n${sub}`,
+const sectionBanner = (primary, secondary, icon, accent, accent2) => ({
+  type: 'custom:mushroom-template-card',
+  primary,
+  secondary,
+  icon,
+  icon_color: 'white',
+  layout: 'horizontal',
   card_mod: {
     style:
       `ha-card {\n` +
       `  border-radius: 20px;\n` +
       `  background: linear-gradient(135deg, ${accent} 0%, ${accent2} 100%);\n` +
       `  color: white;\n` +
-      `  padding: 12px 16px;\n` +
-      `  font-size: 1.1rem;\n` +
+      `}\n` +
+      `mushroom-state-info {\n` +
+      `  --icon-color: white !important;\n` +
+      `  --primary-text-color: white;\n` +
+      `  --secondary-text-color: rgba(255,255,255,0.88);\n` +
       `}\n`,
   },
 });
 
-const entitiesCard = (title, entities, accent, accent2) => ({
-  type: 'entities',
-  title,
-  show_header_toggle: false,
-  state_color: true,
-  entities,
+const mushEntity = (entity, name, icon, iconColor, accent, accent2) => ({
+  type: 'custom:mushroom-entity-card',
+  entity,
+  name,
+  icon,
+  icon_color: iconColor,
+  layout: 'horizontal',
+  fill_container: true,
+  tap_action: { action: 'more-info' },
+  card_mod: cardTint(accent, accent2),
+});
+
+const mushTemplate = ({ entity, primary, secondary, icon, iconColor, accent, accent2 }) => ({
+  type: 'custom:mushroom-template-card',
+  entity,
+  primary,
+  secondary,
+  icon,
+  icon_color: iconColor,
+  layout: 'horizontal',
+  fill_container: true,
+  tap_action: entity ? { action: 'more-info' } : undefined,
+  card_mod: cardTint(accent, accent2),
+});
+
+const gaugeCard = (entity, name, max, accent, accent2) => ({
+  type: 'gauge',
+  entity,
+  name,
+  min: 0,
+  max: max ?? 100,
+  needle: true,
+  severity: { green: (max ?? 100) * 0.55, yellow: (max ?? 100) * 0.25, red: 0 },
   card_mod: cardTint(accent, accent2),
 });
 
@@ -61,103 +94,73 @@ const zoneStack = (accent, accent2, cards) => ({
 });
 
 const batteryCol = zoneStack(C.battery[0], C.battery[1], [
-  {
-    type: 'gauge',
-    entity: 'sensor.quest_battery_level',
-    name: 'Niveau batterie',
-    min: 0,
-    max: 100,
-    needle: true,
-    severity: { green: 60, yellow: 25, red: 0 },
-  },
-  entitiesCard('Batterie & alimentation', [
-    'binary_sensor.quest_is_charging',
-    'sensor.quest_battery_state',
-    'sensor.quest_battery_health',
-    'sensor.quest_battery_power',
-    'sensor.quest_charger_type',
-    'binary_sensor.quest_power_save',
-    'binary_sensor.quest_doze_mode',
-  ], C.battery[0], C.battery[1]),
+  sectionBanner('Batterie', 'Charge & économie d’énergie', 'mdi:battery-high', C.battery[0], C.battery[1]),
+  gaugeCard('sensor.quest_battery_level', 'Niveau batterie %', 100, C.battery[0], C.battery[1]),
+  mushEntity('binary_sensor.quest_is_charging', 'En charge', 'mdi:power-plug', 'green', C.battery[0], C.battery[1]),
+  mushTemplate({
+    entity: 'sensor.quest_battery_state',
+    primary: 'État batterie',
+    secondary: '{{ states(entity) }}',
+    icon: 'mdi:battery-sync',
+    iconColor: 'light-green',
+    accent: C.battery[0],
+    accent2: C.battery[1],
+  }),
+  mushEntity('sensor.quest_battery_health', 'Santé batterie', 'mdi:heart-pulse', 'green', C.battery[0], C.battery[1]),
+  mushEntity('binary_sensor.quest_power_save', 'Économie d’énergie', 'mdi:leaf', 'green', C.battery[0], C.battery[1]),
+  mushEntity('binary_sensor.quest_doze_mode', 'Mode veille', 'mdi:sleep', 'grey', C.battery[0], C.battery[1]),
 ]);
 
-const networkCol = entitiesCard(
-  'Réseau & connectivité',
-  [
-    'sensor.quest_wifi_connection',
-    'sensor.quest_wifi_signal_strength',
-    'sensor.quest_wifi_ip_address',
-    'binary_sensor.quest_wifi_state',
-    'sensor.quest_network_type',
-    'sensor.quest_public_ip_address',
-    'sensor.quest_bluetooth_connection',
-    'binary_sensor.quest_bluetooth_state',
-    'sensor.quest_ble_transmitter',
-    'device_tracker.quest',
-  ],
-  C.network[0],
-  C.network[1],
-);
+const networkCol = zoneStack(C.network[0], C.network[1], [
+  sectionBanner('Réseau', 'Wi‑Fi, IP, Bluetooth', 'mdi:wifi', C.network[0], C.network[1]),
+  mushTemplate({
+    entity: 'sensor.quest_wifi_signal_strength',
+    primary: 'Signal Wi‑Fi',
+    secondary: '{{ states(entity) }}',
+    icon: 'mdi:wifi-strength-4',
+    iconColor: 'cyan',
+    accent: C.network[0],
+    accent2: C.network[1],
+  }),
+  mushEntity('sensor.quest_wifi_connection', 'Wi‑Fi', 'mdi:wifi', 'cyan', C.network[0], C.network[1]),
+  mushEntity('sensor.quest_wifi_ip_address', 'Adresse IP', 'mdi:ip-network', 'blue', C.network[0], C.network[1]),
+  mushEntity('binary_sensor.quest_wifi_state', 'Wi‑Fi actif', 'mdi:wifi-check', 'green', C.network[0], C.network[1]),
+  mushEntity('sensor.quest_network_type', 'Type réseau', 'mdi:transmission-tower', 'blue', C.network[0], C.network[1]),
+  mushEntity('device_tracker.quest', 'Position Quest', 'mdi:crosshairs-gps', 'blue', C.network[0], C.network[1]),
+  mushEntity('binary_sensor.quest_bluetooth_state', 'Bluetooth', 'mdi:bluetooth', 'blue', C.network[0], C.network[1]),
+]);
 
-const systemCol = entitiesCard(
-  'Système & casque',
-  [
-    'sensor.quest_os_version',
-    'sensor.quest_current_version',
-    'sensor.quest_security_patch',
-    'sensor.quest_last_reboot',
-    'sensor.quest_internal_storage',
-    'sensor.quest_external_storage',
-    'sensor.quest_screen_brightness',
-    'sensor.quest_screen_off_timeout',
-    'binary_sensor.quest_device_locked',
-    'binary_sensor.quest_device_secure',
-    'binary_sensor.quest_in_use',
-    'binary_sensor.quest_interactive',
-    'sensor.quest_current_time_zone',
-    'sensor.quest_next_alarm',
-    'binary_sensor.quest_work_profile',
-  ],
-  C.system[0],
-  C.system[1],
-);
+const systemCol = zoneStack(C.system[0], C.system[1], [
+  sectionBanner('Système', 'OS, stockage, écran', 'mdi:virtual-reality', C.system[0], C.system[1]),
+  gaugeCard('sensor.quest_screen_brightness', 'Luminosité écran', 255, C.system[0], C.system[1]),
+  mushEntity('sensor.quest_os_version', 'Version OS', 'mdi:android', 'purple', C.system[0], C.system[1]),
+  mushEntity('sensor.quest_current_version', 'Build HA Companion', 'mdi:cellphone', 'purple', C.system[0], C.system[1]),
+  mushEntity('sensor.quest_internal_storage', 'Stockage interne', 'mdi:harddisk', 'purple', C.system[0], C.system[1]),
+  mushEntity('binary_sensor.quest_in_use', 'Casque utilisé', 'mdi:account-check', 'green', C.system[0], C.system[1]),
+  mushEntity('binary_sensor.quest_device_locked', 'Appareil verrouillé', 'mdi:lock', 'orange', C.system[0], C.system[1]),
+  mushEntity('binary_sensor.quest_device_secure', 'Sécurisé', 'mdi:shield-check', 'green', C.system[0], C.system[1]),
+  mushEntity('sensor.quest_security_patch', 'Patch sécurité', 'mdi:security', 'purple', C.system[0], C.system[1]),
+]);
 
-const audioCol = entitiesCard(
-  'Audio & volumes',
-  [
-    'sensor.quest_audio_mode',
-    'binary_sensor.quest_headphones',
-    'binary_sensor.quest_mic_muted',
-    'binary_sensor.quest_speakerphone',
-    'binary_sensor.quest_music_active',
-    'sensor.quest_ringer_mode',
-    'sensor.quest_volume_level_music',
-    'sensor.quest_volume_level_notification',
-    'sensor.quest_volume_level_ringer',
-    'sensor.quest_volume_level_system',
-    'sensor.quest_volume_level_alarm',
-    'sensor.quest_volume_level_call',
-  ],
-  C.audio[0],
-  C.audio[1],
-);
+const audioCol = zoneStack(C.audio[0], C.audio[1], [
+  sectionBanner('Audio', 'Casque, micro, volumes', 'mdi:headphones', C.audio[0], C.audio[1]),
+  gaugeCard('sensor.quest_volume_level_music', 'Volume musique', 100, C.audio[0], C.audio[1]),
+  mushEntity('binary_sensor.quest_headphones', 'Casque audio', 'mdi:headphones', 'amber', C.audio[0], C.audio[1]),
+  mushEntity('binary_sensor.quest_mic_muted', 'Micro coupé', 'mdi:microphone-off', 'red', C.audio[0], C.audio[1]),
+  mushEntity('binary_sensor.quest_music_active', 'Musique en cours', 'mdi:music', 'amber', C.audio[0], C.audio[1]),
+  mushEntity('sensor.quest_audio_mode', 'Mode audio', 'mdi:volume-high', 'amber', C.audio[0], C.audio[1]),
+  mushEntity('sensor.quest_volume_level_notification', 'Vol. notifications', 'mdi:bell-ring', 'amber', C.audio[0], C.audio[1]),
+  mushEntity('sensor.quest_volume_level_ringer', 'Vol. sonnerie', 'mdi:phone-ring', 'amber', C.audio[0], C.audio[1]),
+]);
 
-const diagCol = entitiesCard(
-  'App & diagnostics',
-  [
-    'sensor.quest_app_memory',
-    'sensor.quest_app_rx_gb',
-    'sensor.quest_app_tx_gb',
-    'sensor.quest_total_rx_gb',
-    'sensor.quest_total_tx_gb',
-    'binary_sensor.quest_app_inactive',
-    'sensor.quest_app_importance',
-    'sensor.quest_app_standby_bucket',
-    'sensor.quest_last_update_trigger',
-  ],
-  '#64748b',
-  '#334155',
-);
+const diagCol = zoneStack(C.diag[0], C.diag[1], [
+  sectionBanner('Diagnostics', 'App & réseau détaillé', 'mdi:chart-line', C.diag[0], C.diag[1]),
+  mushEntity('sensor.quest_app_memory', 'Mémoire app', 'mdi:memory', 'grey', C.diag[0], C.diag[1]),
+  mushEntity('sensor.quest_app_rx_gb', 'Données reçues', 'mdi:download', 'grey', C.diag[0], C.diag[1]),
+  mushEntity('sensor.quest_app_tx_gb', 'Données envoyées', 'mdi:upload', 'grey', C.diag[0], C.diag[1]),
+  mushEntity('binary_sensor.quest_app_inactive', 'App inactive', 'mdi:sleep', 'grey', C.diag[0], C.diag[1]),
+  mushEntity('sensor.quest_last_update_trigger', 'Dernière synchro', 'mdi:update', 'grey', C.diag[0], C.diag[1]),
+]);
 
 const OCULUS_VIEW = {
   title: 'Oculus Quest 2',
@@ -171,7 +174,13 @@ const OCULUS_VIEW = {
       type: 'grid',
       column_span: 2,
       cards: [
-        banner('Oculus Quest 2', 'HA dans le casque — gros contrastes, 2 colonnes', '', '#6366f1', '#4f46e5'),
+        sectionBanner(
+          'Oculus Quest 2',
+          'Jauges + Mushroom — lisible en VR',
+          'mdi:virtual-reality',
+          '#6366f1',
+          '#4f46e5',
+        ),
       ],
     },
     { type: 'grid', cards: [batteryCol] },
@@ -222,9 +231,9 @@ if (idx < 0) {
   console.log('Vue oculus-quest2 créée');
 } else {
   views[idx] = OCULUS_VIEW;
-  console.log('Vue oculus-quest2 mise à jour');
+  console.log('Vue oculus-quest2 mise à jour (Mushroom + jauges)');
 }
 cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
-console.log(`Thème vue: ${THEME}, sections: ${OCULUS_VIEW.sections.length}, max_columns: ${OCULUS_VIEW.max_columns}`);
+console.log(`Thème: ${THEME} | sections: ${OCULUS_VIEW.sections.length} | colonnes: ${OCULUS_VIEW.max_columns}`);
