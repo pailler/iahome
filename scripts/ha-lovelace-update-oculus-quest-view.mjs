@@ -44,14 +44,32 @@ const heroBanner = () => ({
       `ha-card {\n` +
       `  border-radius: 24px;\n` +
       `  border: 1px solid rgba(255,255,255,0.14);\n` +
-      `  min-height: 104px;\n` +
+      `  min-height: 112px;\n` +
+      `  position: relative;\n` +
+      `  overflow: hidden;\n` +
       `  background:\n` +
-      `    linear-gradient(110deg, rgba(99,102,241,0.94) 0%, rgba(79,70,229,0.9) 40%, rgba(15,23,42,0.85) 100%),\n` +
-      `    url('${QUEST_WATERMARK}');\n` +
-      `  background-size: cover, auto 78%;\n` +
-      `  background-position: left center, right 6% center;\n` +
-      `  background-repeat: no-repeat, no-repeat;\n` +
+      `    linear-gradient(105deg, rgba(30,27,75,0.92) 0%, rgba(79,70,229,0.55) 38%, rgba(15,23,42,0.35) 62%, rgba(15,23,42,0.12) 100%),\n` +
+      `    linear-gradient(135deg, #6366f1 0%, #4338ca 55%, #1e1b4b 100%);\n` +
       `  box-shadow: 0 10px 40px rgba(99,102,241,0.38);\n` +
+      `}\n` +
+      `ha-card::before {\n` +
+      `  content: '';\n` +
+      `  position: absolute;\n` +
+      `  right: 2%;\n` +
+      `  top: 50%;\n` +
+      `  transform: translateY(-50%);\n` +
+      `  width: min(42%, 220px);\n` +
+      `  height: 92%;\n` +
+      `  background: url('${QUEST_WATERMARK}') center / contain no-repeat;\n` +
+      `  opacity: 0.92;\n` +
+      `  filter: contrast(1.35) saturate(1.25) drop-shadow(0 4px 18px rgba(0,0,0,0.45));\n` +
+      `  pointer-events: none;\n` +
+      `  z-index: 0;\n` +
+      `}\n` +
+      `ha-card > * {\n` +
+      `  position: relative;\n` +
+      `  z-index: 1;\n` +
+      `  max-width: 58%;\n` +
       `}\n` +
       `mushroom-state-info {\n` +
       `  --icon-color: white !important;\n` +
