@@ -1,4 +1,4 @@
-// Reconstruction lumieres : API live, séparateurs, thème sombre, Light Entity = cartes HA light.
+// Reconstruction lumieres : API live, séparateurs, thème noctis (sombre), Light Entity = cartes HA light.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -102,7 +102,8 @@ const LUMIERES_VIEW = {
   title: 'Lumières',
   path: 'lumieres',
   icon: 'mdi:lamp',
-  theme: 'ios-dark-mode',
+  // ios-dark-mode n'existe pas sur cette instance → erreur de configuration sur toute la vue.
+  theme: 'noctis',
   type: 'sections',
   max_columns: 4,
   sections: [

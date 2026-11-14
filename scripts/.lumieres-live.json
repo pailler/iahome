@@ -2,7 +2,7 @@
   "title": "Lumières",
   "path": "lumieres",
   "icon": "mdi:lamp",
-  "theme": "ios-dark-mode",
+  "theme": "noctis",
   "type": "sections",
   "max_columns": 4,
   "sections": [
