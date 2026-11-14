@@ -1,3 +1,4 @@
+// @deprecated — la vue entière est gérée par ha-lovelace-lumieres-rebuild.mjs
 // Bloc Light Entity : 6 sections, 1 carte par lampe (entity+header seulement). Bubble/Mushroom inchangés.
 import { readFileSync } from 'node:fs';
 

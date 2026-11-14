@@ -1,0 +1,356 @@
+{
+  "title": "Lumières",
+  "path": "lumieres",
+  "icon": "mdi:lamp",
+  "theme": "ios-dark-mode",
+  "type": "sections",
+  "max_columns": 4,
+  "sections": [
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "## Bubble — lampes"
+        },
+        {
+          "type": "grid",
+          "columns": 3,
+          "square": false,
+          "cards": [
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.salon_lumiere",
+              "name": "Salon",
+              "icon": "mdi:track-light",
+              "card_layout": "normal",
+              "show_icon": true
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.chevet_lumiere",
+              "name": "Chevet",
+              "icon": "mdi:floor-lamp",
+              "card_layout": "normal",
+              "show_icon": true
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.dressing_lumiere",
+              "name": "Dressing",
+              "icon": "mdi:light-flood-down",
+              "card_layout": "normal",
+              "show_icon": true
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.salle_de_bain_lumiere_3",
+              "name": "Salle de bain",
+              "icon": "mdi:ceiling-light",
+              "card_layout": "normal",
+              "show_icon": true
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.wc",
+              "name": "WC",
+              "icon": "mdi:toilet",
+              "card_layout": "normal",
+              "show_icon": true
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "slider",
+              "entity": "light.patio_lumiere_2",
+              "name": "Patio",
+              "icon": "mdi:bulkhead-light",
+              "card_layout": "normal",
+              "show_icon": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "### Patio · thèmes couleurs (Bubble)"
+        },
+        {
+          "type": "grid",
+          "columns": 3,
+          "square": false,
+          "cards": [
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Rouge",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_rouge"
+                }
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Vert",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_verte_2"
+                }
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Bleu",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_bleue_2"
+                }
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Jaune",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_jaune"
+                }
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Violet",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_violette"
+                }
+              }
+            },
+            {
+              "type": "custom:bubble-card",
+              "card_type": "button",
+              "button_type": "name",
+              "name": "Blanc",
+              "icon": "mdi:palette",
+              "card_layout": "normal",
+              "show_icon": true,
+              "tap_action": {
+                "action": "call-service",
+                "service": "scene.turn_on",
+                "target": {
+                  "entity_id": "scene.patio_couleur_blanche"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "divider"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "markdown",
+          "content": "**——— Mushroom ———**"
+        },
+        {
+          "type": "divider"
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "## Mushroom — lampes"
+        },
+        {
+          "type": "grid",
+          "columns": 3,
+          "square": false,
+          "cards": [
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.salon_lumiere",
+              "name": "Salon",
+              "icon": "mdi:track-light",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.chevet_lumiere",
+              "name": "Chevet",
+              "icon": "mdi:floor-lamp",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.dressing_lumiere",
+              "name": "Dressing",
+              "icon": "mdi:light-flood-down",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.salle_de_bain_lumiere_3",
+              "name": "Salle de bain",
+              "icon": "mdi:ceiling-light",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.wc",
+              "name": "WC",
+              "icon": "mdi:toilet",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            },
+            {
+              "type": "custom:mushroom-light-card",
+              "entity": "light.patio_lumiere_2",
+              "name": "Patio",
+              "icon": "mdi:bulkhead-light",
+              "layout": "horizontal",
+              "use_light_color": true,
+              "show_brightness_control": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "divider"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "markdown",
+          "content": "**——— Light Entity ———**"
+        },
+        {
+          "type": "divider"
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "## Light Entity — 6 lampes\n*Cartes intégrées Home Assistant (le custom Light Entity provoquait des erreurs de configuration).*"
+        },
+        {
+          "type": "grid",
+          "columns": 2,
+          "square": false,
+          "cards": [
+            {
+              "type": "light",
+              "entity": "light.salon_lumiere",
+              "name": "Salon"
+            },
+            {
+              "type": "light",
+              "entity": "light.chevet_lumiere",
+              "name": "Chevet"
+            },
+            {
+              "type": "light",
+              "entity": "light.dressing_lumiere",
+              "name": "Dressing"
+            },
+            {
+              "type": "light",
+              "entity": "light.salle_de_bain_lumiere_3",
+              "name": "Salle de bain"
+            },
+            {
+              "type": "light",
+              "entity": "light.wc",
+              "name": "WC"
+            },
+            {
+              "type": "light",
+              "entity": "light.patio_lumiere_2",
+              "name": "Patio"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
