@@ -490,6 +490,44 @@
               "card_mod": {
                 "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'music-assistant' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
               }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Intégrations",
+              "secondary": "Panneau Home Assistant",
+              "icon": "mdi:puzzle",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/config/integrations",
+                  "ecran_id": "config-integrations"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'config-integrations' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Automatisations",
+              "secondary": "Panneau Home Assistant",
+              "icon": "mdi:robot",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/config/automation/dashboard",
+                  "ecran_id": "config-automation"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'config-automation' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
             }
           ]
         }

@@ -386,6 +386,20 @@ const MUR_VUES = [
     trackId: 'music-assistant',
     secondary: 'Panneau Home Assistant',
   },
+  {
+    name: 'Intégrations',
+    icon: 'mdi:puzzle',
+    path: '/config/integrations',
+    trackId: 'config-integrations',
+    secondary: 'Panneau Home Assistant',
+  },
+  {
+    name: 'Automatisations',
+    icon: 'mdi:robot',
+    path: '/config/automation/dashboard',
+    trackId: 'config-automation',
+    secondary: 'Panneau Home Assistant',
+  },
 ];
 
 const PI_VIEW = {
