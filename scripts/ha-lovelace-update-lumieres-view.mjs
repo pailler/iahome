@@ -52,7 +52,7 @@ const roomBanner = (primary, secondary, icon, accent, accent2) => ({
   },
 });
 
-/** Carte lumière grande : état + luminosité lisibles. */
+/** Carte lumière grand format : état, luminosité et couleur toujours visibles. */
 const mushLightLarge = (entity, name, icon, accent, accent2) => ({
   type: 'custom:mushroom-light-card',
   entity,
@@ -61,18 +61,23 @@ const mushLightLarge = (entity, name, icon, accent, accent2) => ({
   use_light_color: true,
   show_brightness_control: true,
   show_color_control: true,
+  show_color_temp_control: true,
   collapsible_controls: false,
   layout: 'vertical',
   fill_container: true,
   card_mod: {
     style:
       cardTint(accent, accent2).style +
-      `ha-card { min-height: 132px; }\n` +
-      `mushroom-light-brightness-control { height: 36px !important; }\n` +
-      `.primary { font-size: 1.2rem !important; font-weight: 600; }\n`,
+      `ha-card { min-height: 172px; padding: 12px 14px !important; }\n` +
+      `mushroom-shape-icon { --icon-size: 42px !important; --shape-size: 56px !important; }\n` +
+      `mushroom-light-brightness-control { height: 44px !important; margin-top: 8px; }\n` +
+      `mushroom-light-color-control { min-height: 36px !important; }\n` +
+      `.primary { font-size: 1.28rem !important; font-weight: 700; }\n` +
+      `.secondary { font-size: 1rem !important; }\n`,
   },
 });
 
+/** Scène rapide (ligne du haut) — format moyen. */
 const mushScene = (entity, label, icon, accent, accent2) => ({
   type: 'custom:mushroom-template-card',
   primary: label,
@@ -82,7 +87,26 @@ const mushScene = (entity, label, icon, accent, accent2) => ({
   fill_container: true,
   tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
   card_mod: {
-    style: cardTint(accent, accent2).style + `ha-card { min-height: 64px; }\n.primary { font-size: 0.92rem !important; }\n`,
+    style: cardTint(accent, accent2).style + `ha-card { min-height: 72px; }\n.primary { font-size: 0.95rem !important; }\n`,
+  },
+});
+
+/** Scène patio couleur — bouton grand format (pas d’entité light). */
+const mushSceneLarge = (entity, label, icon, accent, accent2) => ({
+  type: 'custom:mushroom-template-card',
+  primary: label,
+  secondary: 'Couleur patio',
+  icon,
+  icon_color: accent,
+  layout: 'vertical',
+  fill_container: true,
+  tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
+  card_mod: {
+    style:
+      cardTint(accent, accent2).style +
+      `ha-card { min-height: 96px; }\n` +
+      `mushroom-shape-icon { --icon-size: 36px !important; --shape-size: 48px !important; }\n` +
+      `.primary { font-size: 1.1rem !important; font-weight: 700; }\n`,
   },
 });
 
@@ -159,12 +183,12 @@ const patioSectionCards = [
     columns: 2,
     square: false,
     cards: [
-      mushScene('scene.patio_couleur_rouge', 'Rouge', 'mdi:palette', '#ef4444', '#b91c1c'),
-      mushScene('scene.patio_couleur_verte_2', 'Vert', 'mdi:palette', '#22c55e', '#15803d'),
-      mushScene('scene.patio_couleur_bleue_2', 'Bleu', 'mdi:palette', '#3b82f6', '#1d4ed8'),
-      mushScene('scene.patio_couleur_jaune', 'Jaune', 'mdi:palette', '#eab308', '#ca8a04'),
-      mushScene('scene.patio_couleur_violette', 'Violet', 'mdi:palette', '#a855f7', '#7e22ce'),
-      mushScene('scene.patio_couleur_blanche', 'Blanc', 'mdi:palette', '#e2e8f0', '#94a3b8'),
+      mushSceneLarge('scene.patio_couleur_rouge', 'Rouge', 'mdi:lightbulb', '#ef4444', '#b91c1c'),
+      mushSceneLarge('scene.patio_couleur_verte_2', 'Vert', 'mdi:lightbulb', '#22c55e', '#15803d'),
+      mushSceneLarge('scene.patio_couleur_bleue_2', 'Bleu', 'mdi:lightbulb', '#3b82f6', '#1d4ed8'),
+      mushSceneLarge('scene.patio_couleur_jaune', 'Jaune', 'mdi:lightbulb', '#eab308', '#ca8a04'),
+      mushSceneLarge('scene.patio_couleur_violette', 'Violet', 'mdi:lightbulb', '#a855f7', '#7e22ce'),
+      mushSceneLarge('scene.patio_couleur_blanche', 'Blanc', 'mdi:lightbulb', '#f8fafc', '#cbd5e1'),
     ],
     card_mod: { style: 'ha-card { background: transparent; box-shadow: none; }\n' },
   },
