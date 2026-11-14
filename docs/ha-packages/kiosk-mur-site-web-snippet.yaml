@@ -49,23 +49,33 @@ script:
               seconds: 2
       - if:
           - condition: template
-            value_template: "{{ 'musique_bose_4' in bose_player }}"
+            value_template: "{{ 'musique_bose_2' in bose_player }}"
         then:
-          - action: music_assistant.play_media
+          - action: rest_command.rasp5_kiosk_site_bose_play
             data:
+              target_url: "{{ target_url }}"
               entity_id: "{{ bose_player }}"
-              media_id: "{{ target_url }}"
-              media_type: url
-              enqueue: replace
+              volume_percent: "{{ states('input_number.mural_bose_volume') | int(55) }}"
+            continue_on_error: true
+          - wait_for_trigger:
+              - platform: state
+                entity_id: media_player.musique_bose_2
+                to: playing
+            timeout: 120
             continue_on_error: true
         else:
-          - action: media_player.play_media
-            target:
-              entity_id: "{{ bose_player }}"
+          - action: rest_command.rasp5_kiosk_site_bose_play
             data:
-              media_content_id: "{{ target_url }}"
-              media_content_type: music
+              target_url: "{{ target_url }}"
+              entity_id: "{{ bose_player }}"
+              volume_percent: "{{ states('input_number.mural_bose_volume') | int(55) }}"
             continue_on_error: true
+          - delay:
+              seconds: 4
+
+# rest_command_kiosk_pi.yaml :
+# rasp5_kiosk_site_bose_play → POST http://192.168.1.56:8765/site-bose
+# Pi : ~/bin/kiosk-site-bose-play.py (extrait flux MP3/MP4/m3u8 ou YouTube, play_media Bose)
   mural_afficher_site_web_lovelace:
     alias: Mur — site web plein écran (Pi)
     mode: single
