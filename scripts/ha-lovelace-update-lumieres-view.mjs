@@ -18,9 +18,42 @@ const R = {
   global: '#eab308',
 };
 
-/** Icône géante — même ordre de grandeur sur petites et grandes cartes. */
-const iconGiant = `--icon-size: 56px !important; --shape-size: 80px !important;`;
-const iconGiantHero = `--icon-size: 80px !important; --shape-size: 112px !important;`;
+/** Boost icône Mushroom (vars + scale + ha-icon) — ~×10 visuel vs défaut HA. */
+const iconBoostHero = `
+mushroom-shape-icon {
+  --icon-size: 120px !important;
+  --shape-size: 168px !important;
+  transform: scale(2.2);
+  transform-origin: center center;
+  margin: 12px auto 16px !important;
+}
+mushroom-shape-icon ha-icon,
+.icon,
+ha-icon {
+  --mdc-icon-size: 120px !important;
+  width: 120px !important;
+  height: 120px !important;
+  font-size: 120px !important;
+}
+`;
+
+const iconBoostChip = `
+mushroom-shape-icon {
+  --icon-size: 72px !important;
+  --shape-size: 100px !important;
+  transform: scale(2);
+  transform-origin: center center;
+  margin: 8px auto 6px !important;
+}
+mushroom-shape-icon ha-icon,
+.icon,
+ha-icon {
+  --mdc-icon-size: 72px !important;
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 72px !important;
+}
+`;
 
 const onHue = (lightId, hue) =>
   `{% if is_state('${lightId}', 'on') %}${hue}{% else %}disabled{% endif %}`;
@@ -43,7 +76,7 @@ const cardFrame = (accent) => ({
     `  border-left: 4px solid ${accent};\n` +
     `  box-shadow: none;\n` +
     `  margin: 0;\n` +
-    `  overflow: hidden;\n` +
+    `  overflow: visible !important;\n` +
     `}\n`,
 });
 
@@ -88,14 +121,14 @@ const lampHero = (entity, label, { icon, accent, hue }) => ({
     style:
       cardFrame(accent).style +
       `ha-card {\n` +
-      `  min-height: 200px !important;\n` +
+      `  min-height: 300px !important;\n` +
+      `  overflow: visible !important;\n` +
+      `  padding: 8px 12px 16px !important;\n` +
       `  background: var(--card-background-color);\n` +
       `}\n` +
-      `mushroom-shape-icon {\n` +
-      `  ${iconGiantHero}\n` +
-      `}\n` +
-      `.primary { font-size: 1.22rem !important; font-weight: 700; }\n` +
-      `.secondary { font-size: 1rem !important; }\n`,
+      `${iconBoostHero}\n` +
+      `.primary { font-size: 1.15rem !important; font-weight: 700; margin-top: 4px; }\n` +
+      `.secondary { font-size: 0.95rem !important; }\n`,
   },
 });
 
@@ -116,11 +149,12 @@ const lampBrightness = (entity, accent) => ({
     style:
       cardFrame(accent).style +
       `ha-card {\n` +
-      `  min-height: 56px;\n` +
-      `  max-height: 56px;\n` +
+      `  min-height: 88px !important;\n` +
+      `  overflow: visible !important;\n` +
+      `  padding: 10px 12px !important;\n` +
       `}\n` +
       `.primary, .card-header { display: none !important; }\n` +
-      `mushroom-light-brightness-control { height: 28px !important; width: 100%; }\n`,
+      `mushroom-light-brightness-control { height: 40px !important; min-height: 40px !important; width: 100%; }\n`,
   },
 });
 
@@ -137,9 +171,14 @@ const lampDuration = (entity, accent) => ({
   card_mod: {
     style:
       cardFrame(accent).style +
-      `ha-card { min-height: 42px; max-height: 42px; opacity: 0.92; }\n` +
-      `.primary { font-size: 0.8rem !important; }\n` +
-      `.secondary { font-size: 0.85rem !important; }\n`,
+      `ha-card {\n` +
+      `  min-height: 52px !important;\n` +
+      `  overflow: visible !important;\n` +
+      `  padding: 8px 12px !important;\n` +
+      `  opacity: 0.95;\n` +
+      `}\n` +
+      `.primary { font-size: 0.85rem !important; white-space: nowrap; }\n` +
+      `.secondary { font-size: 0.9rem !important; white-space: nowrap; }\n`,
   },
 });
 
@@ -147,7 +186,11 @@ const lampDuration = (entity, accent) => ({
 const lampStack = (entity, label, sensor, style) => {
   const cards = [lampHero(entity, label, style), lampBrightness(entity, style.accent)];
   if (sensor) cards.push(lampDuration(sensor, style.accent));
-  return { type: 'vertical-stack', cards };
+  return {
+    type: 'vertical-stack',
+    card_mod: { style: 'ha-card { overflow: visible !important; background: transparent; box-shadow: none; }\n' },
+    cards,
+  };
 };
 
 /** Scène rapide — même icône/couleur que la lampe de la pièce, logo géant. */
@@ -167,13 +210,15 @@ const sceneChip = (sceneEntity, label, lightEntity, style) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 96px !important;\n` +
+      `  min-height: 168px !important;\n` +
+      `  overflow: visible !important;\n` +
       `  border-radius: 12px;\n` +
       `  border-top: 4px solid ${style.accent};\n` +
       `  box-shadow: none;\n` +
+      `  padding: 6px 4px 10px !important;\n` +
       `}\n` +
-      `.primary { font-size: 0.8rem !important; font-weight: 600; text-align: center; }\n` +
-      `mushroom-shape-icon { ${iconGiant} }\n`,
+      `.primary { font-size: 0.82rem !important; font-weight: 600; text-align: center; }\n` +
+      `${iconBoostChip}\n`,
   },
 });
 
@@ -204,9 +249,9 @@ const scenesRow = {
       tap_action: { action: 'toggle' },
       card_mod: {
         style:
-          `ha-card { min-height: 96px !important; border-radius: 12px; border-top: 4px solid ${STYLE.tout.accent}; box-shadow: none; }\n` +
-          `.primary { font-size: 0.8rem !important; font-weight: 600; text-align: center; }\n` +
-          `mushroom-shape-icon { ${iconGiant} }\n`,
+          `ha-card { min-height: 168px !important; overflow: visible !important; border-radius: 12px; border-top: 4px solid ${STYLE.tout.accent}; box-shadow: none; padding: 6px 4px 10px !important; }\n` +
+          `.primary { font-size: 0.82rem !important; font-weight: 600; text-align: center; }\n` +
+          `${iconBoostChip}\n`,
       },
     },
     {
@@ -231,7 +276,7 @@ const patioColorBtn = (sceneEntity, label, accent, iconHue) => ({
   primary: label,
   icon: 'mdi:lightbulb',
   icon_color: iconHue,
-  layout: 'horizontal',
+  layout: 'vertical',
   fill_container: true,
   tap_action: {
     action: 'call-service',
@@ -241,13 +286,15 @@ const patioColorBtn = (sceneEntity, label, accent, iconHue) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 72px !important;\n` +
+      `  min-height: 132px !important;\n` +
+      `  overflow: visible !important;\n` +
       `  border-radius: 12px;\n` +
       `  border-left: 5px solid ${accent};\n` +
       `  box-shadow: none;\n` +
+      `  padding: 8px 10px 12px !important;\n` +
       `}\n` +
-      `.primary { font-size: 0.95rem !important; font-weight: 600; }\n` +
-      `mushroom-shape-icon { ${iconGiant} }\n`,
+      `.primary { font-size: 1rem !important; font-weight: 700; text-align: center; }\n` +
+      `${iconBoostChip}\n`,
   },
 });
 
