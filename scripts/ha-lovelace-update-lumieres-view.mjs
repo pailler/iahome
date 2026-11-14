@@ -1,4 +1,4 @@
-// Vue Lovelace lumieres : sections 4 col., Mushroom par pièce, stats jauges (API storage).
+// Vue Lovelace lumieres : 4 colonnes fixes (Salon | Chambre | SDB+WC | Patio), API storage.
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -10,7 +10,7 @@ if (!token) {
 
 const R = {
   salon: ['#f59e0b', '#d97706'],
-  chevet: ['#a855f7', '#7e22ce'],
+  chambre: ['#a855f7', '#7e22ce'],
   dressing: ['#3b82f6', '#1d4ed8'],
   sdb: ['#06b6d4', '#0891b2'],
   wc: ['#64748b', '#475569'],
@@ -39,21 +39,21 @@ const roomBanner = (primary, secondary, icon, accent, accent2) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  border-radius: 18px;\n` +
+      `  border-radius: 16px;\n` +
       `  background: linear-gradient(135deg, ${accent} 0%, ${accent2} 100%);\n` +
-      `  color: white;\n` +
-      `  min-height: 64px;\n` +
+      `  min-height: 56px;\n` +
       `}\n` +
       `mushroom-state-info {\n` +
       `  --icon-color: white !important;\n` +
       `  --primary-text-color: white;\n` +
       `  --secondary-text-color: rgba(255,255,255,0.9);\n` +
       `}\n` +
-      `.primary { font-weight: 700; }\n`,
+      `.primary { font-weight: 700; font-size: 1.05rem !important; }\n`,
   },
 });
 
-const mushLight = (entity, name, icon, accent, accent2) => ({
+/** Carte lumière grande : état + luminosité lisibles. */
+const mushLightLarge = (entity, name, icon, accent, accent2) => ({
   type: 'custom:mushroom-light-card',
   entity,
   name,
@@ -61,10 +61,29 @@ const mushLight = (entity, name, icon, accent, accent2) => ({
   use_light_color: true,
   show_brightness_control: true,
   show_color_control: true,
-  collapsible_controls: true,
-  layout: 'horizontal',
+  collapsible_controls: false,
+  layout: 'vertical',
   fill_container: true,
-  card_mod: cardTint(accent, accent2),
+  card_mod: {
+    style:
+      cardTint(accent, accent2).style +
+      `ha-card { min-height: 132px; }\n` +
+      `mushroom-light-brightness-control { height: 36px !important; }\n` +
+      `.primary { font-size: 1.2rem !important; font-weight: 600; }\n`,
+  },
+});
+
+const mushScene = (entity, label, icon, accent, accent2) => ({
+  type: 'custom:mushroom-template-card',
+  primary: label,
+  icon,
+  icon_color: accent,
+  layout: 'vertical',
+  fill_container: true,
+  tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
+  card_mod: {
+    style: cardTint(accent, accent2).style + `ha-card { min-height: 64px; }\n.primary { font-size: 0.92rem !important; }\n`,
+  },
 });
 
 const mushEntity = (entity, name, icon, iconColor, accent, accent2) => ({
@@ -79,103 +98,77 @@ const mushEntity = (entity, name, icon, iconColor, accent, accent2) => ({
   card_mod: cardTint(accent, accent2),
 });
 
-const mushScene = (entity, label, icon, accent, accent2) => ({
+const durationLine = (entity, label, accent, accent2) => ({
   type: 'custom:mushroom-template-card',
-  primary: label,
-  icon,
-  icon_color: accent,
-  layout: 'vertical',
-  fill_container: true,
-  tap_action: { action: 'call-service', service: 'scene.turn_on', target: { entity_id: entity } },
-  card_mod: cardTint(accent, accent2),
-});
-
-const durationGauge = (entity, name, max, accent, accent2) => ({
-  type: 'gauge',
   entity,
-  name,
-  min: 0,
-  max,
-  severity: {
-    green: 0,
-    yellow: max * 0.5,
-    red: max * 0.85,
+  primary: label,
+  secondary: '{% set h = states(entity) | float(0) %}{{ h | round(1) }} h · 7 j',
+  icon: 'mdi:clock-outline',
+  icon_color: accent,
+  layout: 'horizontal',
+  tap_action: { action: 'more-info' },
+  card_mod: {
+    style: cardTint(accent, accent2).style + `ha-card { min-height: 44px; opacity: 0.95; }\n.secondary { font-size: 0.85rem !important; }\n`,
   },
-  needle: true,
-  card_mod: cardTint(accent, accent2),
 });
 
-const roomStack = (accent, accent2, cards) => ({
-  type: 'vertical-stack',
-  cards,
-});
-
-const hero = () =>
-  roomBanner('Lumières', 'Pièces & scènes', 'mdi:lightbulb-group', R.global[0], R.global[1]);
-
-const quickScenes = () => ({
+/** Scènes rapides — 2 lignes × 4, sans nested column_span. */
+const scenesRow = () => ({
   type: 'grid',
   columns: 4,
   square: false,
   cards: [
-    mushScene('scene.mode_defaut_lampe_du_salon', 'Salon défaut', 'mdi:sofa', R.salon[0], R.salon[1]),
-    mushScene('scene.mode_defaut_lampe_de_chevet', 'Chevet défaut', 'mdi:bed', R.chevet[0], R.chevet[1]),
-    mushScene('scene.mode_defaut_lampe_du_dressing', 'Dressing défaut', 'mdi:hanger', R.dressing[0], R.dressing[1]),
-    mushScene('scene.mode_defaut_lampe_de_salle_de_bain', 'SDB défaut', 'mdi:shower', R.sdb[0], R.sdb[1]),
-    mushScene('scene.mode_defaut_lampe_des_toilettes', 'WC défaut', 'mdi:toilet', R.wc[0], R.wc[1]),
-    mushScene('scene.patio_mode_veilleuse', 'Patio veilleuse', 'mdi:lightbulb-night', R.patio[0], R.patio[1]),
-    mushEntity('light.toutes_les_lumieres', 'Tout l’appartement', 'mdi:home-lightning-bolt', 'amber', R.global[0], R.global[1]),
-    mushEntity('input_text.les_lumieres_de_l_appartement', 'Mode gestion', 'mdi:tune', 'grey', R.stats[0], R.stats[1]),
+    mushScene('scene.mode_defaut_lampe_du_salon', 'Salon', 'mdi:sofa', R.salon[0], R.salon[1]),
+    mushScene('scene.mode_defaut_lampe_de_chevet', 'Chevet', 'mdi:bed', R.chambre[0], R.chambre[1]),
+    mushScene('scene.mode_defaut_lampe_du_dressing', 'Dressing', 'mdi:hanger', R.dressing[0], R.dressing[1]),
+    mushScene('scene.mode_defaut_lampe_de_salle_de_bain', 'S. de bain', 'mdi:shower', R.sdb[0], R.sdb[1]),
+    mushScene('scene.mode_defaut_lampe_des_toilettes', 'WC', 'mdi:toilet', R.wc[0], R.wc[1]),
+    mushScene('scene.patio_mode_veilleuse', 'Patio', 'mdi:lightbulb-night', R.patio[0], R.patio[1]),
+    mushEntity('light.toutes_les_lumieres', 'Tout', 'mdi:home-lightning-bolt', 'amber', R.global[0], R.global[1]),
+    mushEntity('input_text.les_lumieres_de_l_appartement', 'Gestion', 'mdi:tune', 'grey', R.stats[0], R.stats[1]),
   ],
 });
 
-const salonCol = roomStack(R.salon[0], R.salon[1], [
-  roomBanner('Salon', 'Lampe principale', 'mdi:sofa', R.salon[0], R.salon[1]),
-  mushLight('light.salon_lumiere', 'Salon', 'mdi:track-light', R.salon[0], R.salon[1]),
-]);
+const salonSectionCards = [
+  roomBanner('Salon', 'Séjour', 'mdi:sofa', R.salon[0], R.salon[1]),
+  mushLightLarge('light.salon_lumiere', 'Lampe salon', 'mdi:track-light', R.salon[0], R.salon[1]),
+];
 
-const chevetDressingCol = roomStack(R.chevet[0], R.chevet[1], [
-  roomBanner('Chevet & Dressing', 'Chambre', 'mdi:bed', R.chevet[0], R.chevet[1]),
-  mushLight('light.chevet_lumiere', 'Chevet', 'mdi:floor-lamp', R.chevet[0], R.chevet[1]),
-  durationGauge('sensor.duree_allumage_chevet', 'Chevet 7 j (h)', 10, R.chevet[0], R.chevet[1]),
-  roomBanner('Dressing', 'Rangement', 'mdi:hanger', R.dressing[0], R.dressing[1]),
-  mushLight('light.dressing_lumiere', 'Dressing', 'mdi:light-flood-down', R.dressing[0], R.dressing[1]),
-  durationGauge('sensor.duree_allumage_dressing', 'Dressing 7 j (h)', 10, R.dressing[0], R.dressing[1]),
-]);
+const chambreSectionCards = [
+  roomBanner('Chambre', 'Chevet & dressing', 'mdi:bed', R.chambre[0], R.chambre[1]),
+  mushLightLarge('light.chevet_lumiere', 'Chevet', 'mdi:floor-lamp', R.chambre[0], R.chambre[1]),
+  mushLightLarge('light.dressing_lumiere', 'Dressing', 'mdi:light-flood-down', R.dressing[0], R.dressing[1]),
+  durationLine('sensor.duree_allumage_chevet', 'Chevet', R.chambre[0], R.chambre[1]),
+  durationLine('sensor.duree_allumage_dressing', 'Dressing', R.dressing[0], R.dressing[1]),
+];
 
-const sdbWcCol = roomStack(R.sdb[0], R.sdb[1], [
-  roomBanner('Salle de bain', 'Humide', 'mdi:shower', R.sdb[0], R.sdb[1]),
-  mushLight('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light', R.sdb[0], R.sdb[1]),
-  durationGauge('sensor.duree_allumage_salle_de_bain', 'SDB 7 j (h)', 8, R.sdb[0], R.sdb[1]),
-  roomBanner('Toilettes', 'WC', 'mdi:toilet', R.wc[0], R.wc[1]),
-  mushLight('light.wc', 'WC', 'mdi:light-recessed', R.wc[0], R.wc[1]),
-  mushLight('light.lumiere_des_toilettes_lumiere', 'Toilettes (2)', 'mdi:light-recessed', R.wc[0], R.wc[1]),
-  durationGauge('sensor.duree_allumage_toilettes', 'WC 7 j (h)', 6, R.wc[0], R.wc[1]),
-]);
+const sdbWcSectionCards = [
+  roomBanner('Salle de bain & WC', 'Humide', 'mdi:shower', R.sdb[0], R.sdb[1]),
+  mushLightLarge('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light', R.sdb[0], R.sdb[1]),
+  mushLightLarge('light.wc', 'Toilettes', 'mdi:toilet', R.wc[0], R.wc[1]),
+  durationLine('sensor.duree_allumage_salle_de_bain', 'S. de bain', R.sdb[0], R.sdb[1]),
+  durationLine('sensor.duree_allumage_toilettes', 'WC', R.wc[0], R.wc[1]),
+];
 
-const patioCol = roomStack(R.patio[0], R.patio[1], [
-  roomBanner('Patio', 'Extérieur & couleurs', 'mdi:outdoor-lamp', R.patio[0], R.patio[1]),
-  mushLight('light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light', R.patio[0], R.patio[1]),
-  durationGauge('sensor.duree_allumage_patio', 'Patio 7 j (h)', 12, R.patio[0], R.patio[1]),
-  {
-    type: 'markdown',
-    content: '**Scènes patio**',
-    card_mod: cardTint(R.patio[0], R.patio[1]),
-  },
+const patioSectionCards = [
+  roomBanner('Patio', 'Extérieur', 'mdi:outdoor-lamp', R.patio[0], R.patio[1]),
+  mushLightLarge('light.patio_lumiere_2', 'Lampe patio', 'mdi:bulkhead-light', R.patio[0], R.patio[1]),
+  durationLine('sensor.duree_allumage_patio', 'Patio', R.patio[0], R.patio[1]),
   {
     type: 'grid',
     columns: 2,
     square: false,
     cards: [
       mushScene('scene.patio_couleur_rouge', 'Rouge', 'mdi:palette', '#ef4444', '#b91c1c'),
-      mushScene('scene.patio_couleur_verte_2', 'Verte', 'mdi:palette', '#22c55e', '#15803d'),
-      mushScene('scene.patio_couleur_bleue_2', 'Bleue', 'mdi:palette', '#3b82f6', '#1d4ed8'),
+      mushScene('scene.patio_couleur_verte_2', 'Vert', 'mdi:palette', '#22c55e', '#15803d'),
+      mushScene('scene.patio_couleur_bleue_2', 'Bleu', 'mdi:palette', '#3b82f6', '#1d4ed8'),
       mushScene('scene.patio_couleur_jaune', 'Jaune', 'mdi:palette', '#eab308', '#ca8a04'),
-      mushScene('scene.patio_couleur_violette', 'Violette', 'mdi:palette', '#a855f7', '#7e22ce'),
-      mushScene('scene.patio_couleur_blanche', 'Blanche', 'mdi:palette', '#f8fafc', '#94a3b8'),
+      mushScene('scene.patio_couleur_violette', 'Violet', 'mdi:palette', '#a855f7', '#7e22ce'),
+      mushScene('scene.patio_couleur_blanche', 'Blanc', 'mdi:palette', '#e2e8f0', '#94a3b8'),
     ],
+    card_mod: { style: 'ha-card { background: transparent; box-shadow: none; }\n' },
   },
-]);
+];
 
 const statsRow = {
   type: 'grid',
@@ -200,10 +193,10 @@ const statsRow = {
       type: 'custom:bar-card',
       name: 'Heures d’allumage (7 j)',
       unit_of_measurement: 'h',
-      max: 10,
+      max: 100,
       min: 0,
-      height: 32,
-      decimal: 2,
+      height: 24,
+      decimal: 1,
       positions: { icon: 'off', name: 'inside', value: 'outside', indicator: 'off' },
       entities: [
         { entity: 'sensor.duree_allumage_chevet', name: 'Chevet' },
@@ -217,20 +210,9 @@ const statsRow = {
   ],
 };
 
-const automationsCard = {
-  type: 'custom:mushroom-template-card',
-  primary: 'Automatisations lumières',
-  secondary: 'Mouvements, patio, pénombre',
-  icon: 'mdi:robot',
-  icon_color: 'indigo',
-  layout: 'horizontal',
-  tap_action: { action: 'none' },
-  card_mod: cardTint(R.stats[0], R.stats[1]),
-};
-
 const automationsList = {
   type: 'entities',
-  title: 'Automatisations',
+  title: 'Automatisations lumières',
   show_header_toggle: false,
   entities: [
     'automation.passer_la_lampe_du_patio_en_mode_police_quand_la_camera_detecte_un_mouvement',
@@ -252,14 +234,13 @@ const LUMIERES_VIEW = {
   type: 'sections',
   max_columns: 4,
   sections: [
-    { type: 'grid', column_span: 4, cards: [hero()] },
-    { type: 'grid', column_span: 4, cards: [quickScenes()] },
-    { type: 'grid', cards: [salonCol] },
-    { type: 'grid', cards: [chevetDressingCol] },
-    { type: 'grid', cards: [sdbWcCol] },
-    { type: 'grid', cards: [patioCol] },
+    { type: 'grid', column_span: 4, cards: [scenesRow()] },
+    { type: 'grid', cards: salonSectionCards },
+    { type: 'grid', cards: chambreSectionCards },
+    { type: 'grid', cards: sdbWcSectionCards },
+    { type: 'grid', cards: patioSectionCards },
     { type: 'grid', column_span: 4, cards: [statsRow] },
-    { type: 'grid', column_span: 4, cards: [automationsCard, automationsList] },
+    { type: 'grid', column_span: 4, cards: [automationsList] },
   ],
 };
 
@@ -303,7 +284,7 @@ if (idx < 0) {
   console.log('Vue lumieres créée');
 } else {
   views[idx] = LUMIERES_VIEW;
-  console.log('Vue lumieres réorganisée');
+  console.log('Vue lumieres réorganisée (4 colonnes pièces)');
 }
 cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
