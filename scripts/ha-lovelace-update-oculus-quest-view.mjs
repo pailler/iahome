@@ -23,7 +23,8 @@ const cardTint = (accent, accent2) => ({
     `ha-card {\n` +
     `  border-radius: 18px;\n` +
     `  border-left: 6px solid ${accent};\n` +
-    `  background: linear-gradient(145deg, ${accent}22 0%, ${accent2 || accent}10 40%, var(--card-background-color) 100%);\n` +
+    `  background: linear-gradient(145deg, ${accent}28 0%, ${accent2 || accent}14 38%, rgba(15,23,42,0.88) 100%);\n` +
+    `  backdrop-filter: blur(6px);\n` +
     `  box-shadow: 0 4px 20px ${accent}22;\n` +
     `  font-size: 1.05rem;\n` +
     `}\n`,
@@ -31,59 +32,15 @@ const cardTint = (accent, accent2) => ({
 
 const QUEST_WATERMARK = '/local/quest3-watermark.jpg';
 
-/** Bandeau titre VR : dégradé + filigrane Quest 3 à droite. */
-const heroBanner = () => ({
-  type: 'custom:mushroom-template-card',
-  primary: 'Quest 2',
-  secondary: 'Domotique',
-  icon: 'mdi:virtual-reality',
-  icon_color: 'white',
-  layout: 'horizontal',
-  card_mod: {
-    style:
-      `ha-card {\n` +
-      `  border-radius: 24px;\n` +
-      `  border: 1px solid rgba(255,255,255,0.14);\n` +
-      `  min-height: 112px;\n` +
-      `  position: relative;\n` +
-      `  overflow: hidden;\n` +
-      `  background:\n` +
-      `    linear-gradient(105deg, rgba(30,27,75,0.92) 0%, rgba(79,70,229,0.55) 38%, rgba(15,23,42,0.35) 62%, rgba(15,23,42,0.12) 100%),\n` +
-      `    linear-gradient(135deg, #6366f1 0%, #4338ca 55%, #1e1b4b 100%);\n` +
-      `  box-shadow: 0 10px 40px rgba(99,102,241,0.38);\n` +
-      `}\n` +
-      `ha-card::before {\n` +
-      `  content: '';\n` +
-      `  position: absolute;\n` +
-      `  right: 2%;\n` +
-      `  top: 50%;\n` +
-      `  transform: translateY(-50%);\n` +
-      `  width: min(42%, 220px);\n` +
-      `  height: 92%;\n` +
-      `  background: url('${QUEST_WATERMARK}') center / contain no-repeat;\n` +
-      `  opacity: 0.92;\n` +
-      `  filter: contrast(1.35) saturate(1.25) drop-shadow(0 4px 18px rgba(0,0,0,0.45));\n` +
-      `  pointer-events: none;\n` +
-      `  z-index: 0;\n` +
-      `}\n` +
-      `ha-card > * {\n` +
-      `  position: relative;\n` +
-      `  z-index: 1;\n` +
-      `  max-width: 58%;\n` +
-      `}\n` +
-      `mushroom-state-info {\n` +
-      `  --icon-color: white !important;\n` +
-      `  --primary-text-color: #ffffff;\n` +
-      `  --secondary-text-color: rgba(255,255,255,0.92);\n` +
-      `}\n` +
-      `mushroom-shape-icon {\n` +
-      `  --shape-color: rgba(255,255,255,0.22) !important;\n` +
-      `  --icon-size: 50px !important;\n` +
-      `}\n` +
-      `.primary { font-size: 1.55rem !important; font-weight: 700; letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0,0,0,0.4); }\n` +
-      `.secondary { font-size: 1.12rem !important; text-shadow: 0 1px 10px rgba(0,0,0,0.35); }\n`,
-  },
-});
+/** Filigrane Quest 3 sur toute la vue (opacité HA, cartes au-dessus). */
+const viewWatermarkBackground = {
+  image: QUEST_WATERMARK,
+  opacity: 32,
+  alignment: 'center',
+  size: 'contain',
+  repeat: 'no-repeat',
+  attachment: 'fixed',
+};
 
 const sectionBanner = (primary, secondary, icon, accent, accent2) => ({
   type: 'custom:mushroom-template-card',
@@ -225,12 +182,8 @@ const OCULUS_VIEW = {
   theme: THEME,
   type: 'sections',
   max_columns: 4,
+  background: viewWatermarkBackground,
   sections: [
-    {
-      type: 'grid',
-      column_span: 4,
-      cards: [heroBanner()],
-    },
     { type: 'grid', cards: [batteryCol] },
     { type: 'grid', cards: [networkCol] },
     { type: 'grid', cards: [systemCol] },
