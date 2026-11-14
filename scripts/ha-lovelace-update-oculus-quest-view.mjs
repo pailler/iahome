@@ -175,8 +175,8 @@ const OCULUS_VIEW = {
       column_span: 4,
       cards: [
         sectionBanner(
-          'Oculus Quest 2',
-          '4 colonnes — jauges + Mushroom (VR)',
+          'Quest 2',
+          'Domotique',
           'mdi:virtual-reality',
           '#6366f1',
           '#4f46e5',
