@@ -1,5 +1,4 @@
-// Vue lumieres — 4 colonnes, une carte custom différente par lampe (vraies entités).
-// Cartes : compact-light-card, light-entity-card, luma-control-card, bubble-card (déjà ou via /local).
+// Lumieres : chaque lampe / couleur patio × 4 cartes (Compact, Light Entity, Luma, Bubble). Sans stats.
 import { readFileSync } from 'node:fs';
 
 const HA_URL = process.env.HA_URL || 'http://192.168.1.51:8123';
@@ -9,15 +8,8 @@ if (!token) {
   process.exit(1);
 }
 
-/** Répartition demandée par Régis (référence modèle multi-cartes). */
-const LAMP_CARD_MAP = {
-  salon: 'compact-light-card',
-  chevet: 'light-entity-card',
-  dressing: 'luma-control-card',
-  salle_de_bain: 'bubble-card (slider iOS)',
-  wc: 'compact-light-card',
-  patio: 'light-entity-card',
-  couleurs_patio: 'bubble-card (boutons nom)',
+const noClip = {
+  style: 'ha-card { overflow: visible !important; }\n',
 };
 
 const sectionTitle = (title, subtitle) => ({
@@ -26,17 +18,16 @@ const sectionTitle = (title, subtitle) => ({
   subtitle,
 });
 
-const compactLight = (entity, name, icon, height = 92) => ({
+const compactLight = (entity, name, icon, height = 80) => ({
   type: 'custom:compact-light-card',
   entity,
   name,
   icon,
   height,
-  font_size: 17,
+  font_size: 16,
   glow: true,
   icon_border: true,
-  show_color_temp_button: false,
-  show_rgb_button: false,
+  card_mod: noClip,
 });
 
 const lightEntity = (entity, header) => ({
@@ -50,6 +41,7 @@ const lightEntity = (entity, header) => ({
   full_width_sliders: true,
   show_slider_percent: true,
   child_card: false,
+  card_mod: noClip,
 });
 
 const lumaSingle = (entity, name, icon, title) => ({
@@ -58,6 +50,7 @@ const lumaSingle = (entity, name, icon, title) => ({
   lights: [{ entity, name, icon }],
   show_header: true,
   theme: 'automatic',
+  card_mod: noClip,
 });
 
 const bubbleSlider = (entity, name, icon) => ({
@@ -70,15 +63,15 @@ const bubbleSlider = (entity, name, icon) => ({
   card_layout: 'large',
   show_icon: true,
   force_icon: true,
-  light_slider_type: 'brightness',
+  card_mod: noClip,
 });
 
-const patioColorBubble = (sceneId, label) => ({
+const bubbleScene = (sceneId, name, icon = 'mdi:lightbulb') => ({
   type: 'custom:bubble-card',
   card_type: 'button',
   button_type: 'name',
-  name: label,
-  icon: 'mdi:lightbulb',
+  name,
+  icon,
   card_layout: 'large',
   show_icon: true,
   tap_action: {
@@ -86,16 +79,47 @@ const patioColorBubble = (sceneId, label) => ({
     service: 'scene.turn_on',
     target: { entity_id: sceneId },
   },
+  card_mod: noClip,
 });
 
-const usageLine = (sensor, label) => ({
-  type: 'custom:mushroom-template-card',
-  entity: sensor,
-  primary: label,
-  secondary: '{% set h = states(entity) | float(0) %}{{ h | round(1) }} h (7 j)',
-  icon: 'mdi:clock-outline',
-  layout: 'horizontal',
-  tap_action: { action: 'more-info' },
+/** 4 styles pour une entité light.* */
+const fourLightStyles = (entity, label, icon) => ({
+  type: 'vertical-stack',
+  card_mod: noClip,
+  cards: [
+    sectionTitle(label, 'Compact · Light Entity · Luma · Bubble'),
+    {
+      type: 'grid',
+      columns: 2,
+      square: false,
+      cards: [
+        compactLight(entity, `Compact — ${label}`, icon),
+        lightEntity(entity, `Light Entity — ${label}`),
+        lumaSingle(entity, label, icon, `Luma — ${label}`),
+        bubbleSlider(entity, `Bubble — ${label}`, icon),
+      ],
+    },
+  ],
+});
+
+/** 4 styles pour une scène couleur patio (3× patio + 1× bubble scène). */
+const fourPatioColorStyles = (sceneId, label) => ({
+  type: 'vertical-stack',
+  card_mod: noClip,
+  cards: [
+    sectionTitle(`Couleur ${label}`, 'Compact · Entity · Luma sur patio · Bubble scène'),
+    {
+      type: 'grid',
+      columns: 2,
+      square: false,
+      cards: [
+        compactLight('light.patio_lumiere_2', `Compact — ${label}`, 'mdi:lightbulb', 76),
+        lightEntity('light.patio_lumiere_2', `Light Entity — ${label}`),
+        lumaSingle('light.patio_lumiere_2', label, 'mdi:lightbulb', `Luma — ${label}`),
+        bubbleScene(sceneId, `Bubble — ${label}`),
+      ],
+    },
+  ],
 });
 
 const scenesChips = {
@@ -167,64 +191,30 @@ const scenesChips = {
   ],
 };
 
-const statsBar = {
-  type: 'custom:bar-card',
-  name: 'Durées d’allumage (7 j)',
-  unit_of_measurement: 'h',
-  max: 100,
-  min: 0,
-  height: 24,
-  decimal: 1,
-  entities: [
-    { entity: 'sensor.duree_allumage_chevet', name: 'Chevet' },
-    { entity: 'sensor.duree_allumage_salle_de_bain', name: 'SDB' },
-    { entity: 'sensor.duree_allumage_dressing', name: 'Dressing' },
-    { entity: 'sensor.duree_allumage_toilettes', name: 'WC' },
-    { entity: 'sensor.duree_allumage_patio', name: 'Patio' },
-  ],
-};
-
-const salonCol = [
-  sectionTitle('Salon', `Carte : ${LAMP_CARD_MAP.salon}`),
-  compactLight('light.salon_lumiere', 'Salon', 'mdi:track-light', 96),
+const PATIO_COLORS = [
+  ['scene.patio_couleur_rouge', 'Rouge'],
+  ['scene.patio_couleur_verte_2', 'Vert'],
+  ['scene.patio_couleur_bleue_2', 'Bleu'],
+  ['scene.patio_couleur_jaune', 'Jaune'],
+  ['scene.patio_couleur_violette', 'Violet'],
+  ['scene.patio_couleur_blanche', 'Blanc'],
 ];
 
+const salonCol = [fourLightStyles('light.salon_lumiere', 'Salon', 'mdi:track-light')];
+
 const chambreCol = [
-  sectionTitle('Chambre', 'Chevet & dressing — cartes différentes'),
-  lightEntity('light.chevet_lumiere', 'Chevet'),
-  usageLine('sensor.duree_allumage_chevet', 'Chevet'),
-  lumaSingle('light.dressing_lumiere', 'Dressing', 'mdi:hanger', 'Dressing (Luma)'),
-  usageLine('sensor.duree_allumage_dressing', 'Dressing'),
+  fourLightStyles('light.chevet_lumiere', 'Chevet', 'mdi:floor-lamp'),
+  fourLightStyles('light.dressing_lumiere', 'Dressing', 'mdi:light-flood-down'),
 ];
 
 const sdbCol = [
-  sectionTitle('Salle de bain & WC', 'Bubble slider + Compact'),
-  bubbleSlider('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light'),
-  usageLine('sensor.duree_allumage_salle_de_bain', 'S. de bain'),
-  compactLight('light.wc', 'Toilettes', 'mdi:toilet', 88),
-  usageLine('sensor.duree_allumage_toilettes', 'WC'),
+  fourLightStyles('light.salle_de_bain_lumiere_3', 'Salle de bain', 'mdi:ceiling-light'),
+  fourLightStyles('light.wc', 'WC', 'mdi:toilet'),
 ];
 
-const patioColorsGrid = {
-  type: 'grid',
-  columns: 2,
-  square: false,
-  cards: [
-    patioColorBubble('scene.patio_couleur_rouge', 'Rouge'),
-    patioColorBubble('scene.patio_couleur_verte_2', 'Vert'),
-    patioColorBubble('scene.patio_couleur_bleue_2', 'Bleu'),
-    patioColorBubble('scene.patio_couleur_jaune', 'Jaune'),
-    patioColorBubble('scene.patio_couleur_violette', 'Violet'),
-    patioColorBubble('scene.patio_couleur_blanche', 'Blanc'),
-  ],
-};
-
 const patioCol = [
-  sectionTitle('Patio', `Lampe : ${LAMP_CARD_MAP.patio} — couleurs : ${LAMP_CARD_MAP.couleurs_patio}`),
-  lightEntity('light.patio_lumiere_2', 'Patio'),
-  usageLine('sensor.duree_allumage_patio', 'Patio'),
-  sectionTitle('Couleurs patio', 'Bubble Card'),
-  patioColorsGrid,
+  fourLightStyles('light.patio_lumiere_2', 'Patio', 'mdi:bulkhead-light'),
+  ...PATIO_COLORS.map(([scene, label]) => fourPatioColorStyles(scene, label)),
 ];
 
 const LUMIERES_VIEW = {
@@ -240,23 +230,18 @@ const LUMIERES_VIEW = {
     { type: 'grid', cards: chambreCol },
     { type: 'grid', cards: sdbCol },
     { type: 'grid', cards: patioCol },
-    { type: 'grid', column_span: 4, cards: [statsBar] },
   ],
 };
 
 async function ensureResources(cmd) {
   const resources = await cmd('lovelace/resources');
-  const need = [
-    '/local/compact-light-card.js',
-    '/local/luma-control-card.js',
-  ];
-  for (const url of need) {
+  for (const url of ['/local/compact-light-card.js', '/local/luma-control-card.js']) {
     if (resources.some((r) => r.url?.startsWith(url))) continue;
     try {
       await cmd('lovelace/resources/create', { res_type: 'module', url });
       console.log('Ressource ajoutée:', url);
     } catch (e) {
-      console.warn('Ressource', url, e.message);
+      console.warn(url, e.message);
     }
   }
 }
@@ -298,14 +283,11 @@ const url_path = 'lovelace';
 let cfg = await cmd('lovelace/config', { url_path, force: true });
 const views = cfg.views || [];
 const idx = views.findIndex((v) => v.path === 'lumieres');
-if (idx < 0) {
-  views.push(LUMIERES_VIEW);
-} else {
-  views[idx] = LUMIERES_VIEW;
-}
+views[idx >= 0 ? idx : views.length] = LUMIERES_VIEW;
+if (idx < 0) views.push(LUMIERES_VIEW);
 cfg.views = views;
 await cmd('lovelace/config/save', { url_path, config: cfg });
 ws.close();
 
-console.log('Vue lumieres — cartes par lampe:');
-for (const [k, v] of Object.entries(LAMP_CARD_MAP)) console.log(`  ${k}: ${v}`);
+console.log('lumieres : 4 styles × chaque lampe + couleurs patio, sans statistiques');
+console.log('sections:', LUMIERES_VIEW.sections.length);
