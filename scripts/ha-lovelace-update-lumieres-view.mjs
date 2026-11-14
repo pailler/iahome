@@ -18,40 +18,107 @@ const R = {
   global: '#eab308',
 };
 
-/** Boost icône Mushroom (vars + scale + ha-icon) — ~×10 visuel vs défaut HA. */
+const HERO_ICON_PX = 420;
+const HERO_CARD_MIN = 520;
+const PATIO_ICON_PX = 180;
+const PATIO_CARD_MIN = 248;
+const SCENE_ICON_PX = 80;
+
+/** Icône ~400 px : remplit la carte principale, texte en bas (sans transform scale). */
 const iconBoostHero = `
+mushroom-card {
+  height: 100% !important;
+  min-height: ${HERO_CARD_MIN - 40}px !important;
+}
+mushroom-state-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: ${HERO_CARD_MIN - 56}px !important;
+}
 mushroom-shape-icon {
-  --icon-size: 120px !important;
-  --shape-size: 168px !important;
-  transform: scale(2.2);
-  transform-origin: center center;
-  margin: 12px auto 16px !important;
+  --icon-size: ${HERO_ICON_PX}px !important;
+  --shape-size: ${HERO_ICON_PX + 48}px !important;
+  width: min(100%, ${HERO_ICON_PX + 48}px) !important;
+  height: min(78vw, ${HERO_ICON_PX + 48}px) !important;
+  max-height: 440px !important;
+  margin: 0 auto !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 mushroom-shape-icon ha-icon,
 .icon,
 ha-icon {
-  --mdc-icon-size: 120px !important;
-  width: 120px !important;
-  height: 120px !important;
-  font-size: 120px !important;
+  --mdc-icon-size: ${HERO_ICON_PX}px !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: ${HERO_ICON_PX}px !important;
+  max-height: ${HERO_ICON_PX}px !important;
+  font-size: ${HERO_ICON_PX}px !important;
+}
+.state-info-container,
+.state-info {
+  flex: 0 0 auto !important;
+  margin-top: 4px !important;
+  width: 100% !important;
+  text-align: center !important;
+  padding-bottom: 4px !important;
 }
 `;
 
-const iconBoostChip = `
+const iconBoostScene = `
 mushroom-shape-icon {
-  --icon-size: 72px !important;
-  --shape-size: 100px !important;
-  transform: scale(2);
-  transform-origin: center center;
-  margin: 8px auto 6px !important;
+  --icon-size: ${SCENE_ICON_PX}px !important;
+  --shape-size: ${SCENE_ICON_PX + 16}px !important;
+  margin: 4px auto !important;
 }
 mushroom-shape-icon ha-icon,
-.icon,
 ha-icon {
-  --mdc-icon-size: 72px !important;
-  width: 72px !important;
-  height: 72px !important;
-  font-size: 72px !important;
+  --mdc-icon-size: ${SCENE_ICON_PX}px !important;
+  font-size: ${SCENE_ICON_PX}px !important;
+}
+`;
+
+/** Patio couleurs : icône ~180 px + libellé lisible en bas. */
+const iconBoostPatio = `
+mushroom-card {
+  height: 100% !important;
+}
+mushroom-state-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: ${PATIO_CARD_MIN - 24}px !important;
+  width: 100% !important;
+}
+mushroom-shape-icon {
+  --icon-size: ${PATIO_ICON_PX}px !important;
+  --shape-size: ${PATIO_ICON_PX + 28}px !important;
+  margin: 8px auto 4px !important;
+  flex: 1 1 auto !important;
+}
+mushroom-shape-icon ha-icon,
+ha-icon {
+  --mdc-icon-size: ${PATIO_ICON_PX}px !important;
+  width: ${PATIO_ICON_PX}px !important;
+  height: ${PATIO_ICON_PX}px !important;
+  font-size: ${PATIO_ICON_PX}px !important;
+}
+.state-info-container {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  text-align: center !important;
+  padding: 0 6px 10px !important;
+}
+.primary {
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
 }
 `;
 
@@ -121,7 +188,7 @@ const lampHero = (entity, label, { icon, accent, hue }) => ({
     style:
       cardFrame(accent).style +
       `ha-card {\n` +
-      `  min-height: 300px !important;\n` +
+      `  min-height: ${HERO_CARD_MIN}px !important;\n` +
       `  overflow: visible !important;\n` +
       `  padding: 8px 12px 16px !important;\n` +
       `  background: var(--card-background-color);\n` +
@@ -218,7 +285,7 @@ const sceneChip = (sceneEntity, label, lightEntity, style) => ({
       `  padding: 6px 4px 10px !important;\n` +
       `}\n` +
       `.primary { font-size: 0.82rem !important; font-weight: 600; text-align: center; }\n` +
-      `${iconBoostChip}\n`,
+      `${iconBoostScene}\n`,
   },
 });
 
@@ -251,7 +318,7 @@ const scenesRow = {
         style:
           `ha-card { min-height: 168px !important; overflow: visible !important; border-radius: 12px; border-top: 4px solid ${STYLE.tout.accent}; box-shadow: none; padding: 6px 4px 10px !important; }\n` +
           `.primary { font-size: 0.82rem !important; font-weight: 600; text-align: center; }\n` +
-          `${iconBoostChip}\n`,
+          `${iconBoostScene}\n`,
       },
     },
     {
@@ -286,15 +353,15 @@ const patioColorBtn = (sceneEntity, label, accent, iconHue) => ({
   card_mod: {
     style:
       `ha-card {\n` +
-      `  min-height: 132px !important;\n` +
+      `  min-height: ${PATIO_CARD_MIN}px !important;\n` +
       `  overflow: visible !important;\n` +
       `  border-radius: 12px;\n` +
       `  border-left: 5px solid ${accent};\n` +
       `  box-shadow: none;\n` +
-      `  padding: 8px 10px 12px !important;\n` +
+      `  padding: 4px 8px 0 !important;\n` +
       `}\n` +
-      `.primary { font-size: 1rem !important; font-weight: 700; text-align: center; }\n` +
-      `${iconBoostChip}\n`,
+      `.primary { font-size: 1.05rem !important; font-weight: 700; text-align: center; }\n` +
+      `${iconBoostPatio}\n`,
   },
 });
 
