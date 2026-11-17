@@ -11,6 +11,27 @@ except ImportError:
 
 INJECT = """
 (() => {
+  const pollBase = 'http://127.0.0.1:8765';
+  if (!window.__kioskTripleTapRadar) {
+    window.__kioskTripleTapRadar = 1;
+    let tapTimes = [];
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 1) tapTimes = [];
+    }, { passive: true, capture: true });
+    const onTap = (e) => {
+      if (e.touches && e.touches.length > 0) return;
+      if (e.changedTouches && e.changedTouches.length !== 1) return;
+      const now = Date.now();
+      tapTimes = tapTimes.filter((t) => now - t < 750);
+      tapTimes.push(now);
+      if (tapTimes.length >= 3) {
+        tapTimes = [];
+        fetch(pollBase + '/triple-tap-ecranmural', { method: 'POST', credentials: 'omit' }).catch(() => {});
+      }
+    };
+    document.addEventListener('touchend', onTap, { passive: true, capture: true });
+    document.addEventListener('click', onTap, { capture: true });
+  }
   if (window.__kioskHaRadarTouch) return;
   window.__kioskHaRadarTouch = 1;
   window.__kioskMaxTouchPoints = 0;
