@@ -6,11 +6,13 @@ const token = (readFileSync('.env.home-assistant', 'utf8').match(/^API_ACCESS_TO
 if (!token) process.exit(1);
 
 const MUR_PATH = 'mur-carte-couverture-nuageuse';
-const POINTER_STYLE = `hui-view, hui-panel-view, hui-card, ha-card {
+const POINTER_STYLE = `home-assistant {
   pointer-events: none !important;
 }
-.leaflet-container, #map, .map-container, canvas {
+hui-view, hui-panel-view, hui-card {
   pointer-events: auto !important;
+}
+.leaflet-container, #map, .map-container, canvas {
   touch-action: none !important;
 }
 `;
@@ -63,9 +65,7 @@ walk(mur.cards, (c) => {
   if (c.type !== 'custom:weather-radar-card') return;
   c.card_mod = c.card_mod || {};
   const prev = c.card_mod.style || '';
-  if (!prev.includes('pointer-events: none')) {
-    c.card_mod.style = prev + '\n' + POINTER_STYLE;
-  }
+  c.card_mod.style = POINTER_STYLE;
   ok = true;
 });
 
