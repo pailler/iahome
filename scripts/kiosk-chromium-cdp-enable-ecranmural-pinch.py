@@ -60,7 +60,8 @@ INJECT = r"""
       if (e.touches.length !== 2 || baseDist <= 0) return;
       e.preventDefault();
       const ratio = dist(e.touches) / baseDist;
-      applyScale(baseScale * ratio);
+      // Écartement = zoom arrière ; rapprochement = zoom avant (contourne --disable-pinch).
+      applyScale(baseScale / ratio);
     },
     { passive: false, capture: true },
   );
@@ -106,7 +107,7 @@ def find_ha_page(pages: list):
     return next((p for p in pages if p.get("type") == "page" and "8123" in p.get("url", "")), None)
 
 
-SYNTH_PINCH = r"""
+SYNTH_PINCH_OUT = r"""
 (() => {
   const mk = (id, x, y) =>
     new Touch({
@@ -122,8 +123,9 @@ SYNTH_PINCH = r"""
       force: 1,
     });
   const y = 540;
-  const t0 = mk(1, 920, y);
-  const t1 = mk(2, 1000, y);
+  const spread = 180;
+  const t0 = mk(1, 960 - spread / 2, y);
+  const t1 = mk(2, 960 + spread / 2, y);
   document.dispatchEvent(
     new TouchEvent('touchstart', {
       bubbles: true,
@@ -133,8 +135,9 @@ SYNTH_PINCH = r"""
       changedTouches: [t0, t1],
     }),
   );
-  const t0b = mk(1, 760, y);
-  const t1b = mk(2, 1160, y);
+  const widen = 220;
+  const t0b = mk(1, 960 - widen, y);
+  const t1b = mk(2, 960 + widen, y);
   document.dispatchEvent(
     new TouchEvent('touchmove', {
       bubbles: true,
@@ -145,14 +148,12 @@ SYNTH_PINCH = r"""
     }),
   );
   document.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [t0b, t1b] }));
-  return true;
+  return { startDist: spread, endDist: widen * 2 };
 })();
 """
 
 
 def main() -> int:
-    subprocess.run([sys.executable, str(BIN / "kiosk-chromium-cdp-set-page-scale.py"), "1"], check=False)
-
     pages = json.loads(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5).read())
     page = find_ha_page(pages)
     if not page:
@@ -169,15 +170,17 @@ def main() -> int:
     cdp_eval(ws, 2, "delete window.__kioskMuralPinchBoot;")
     cdp_eval(ws, 3, INJECT)
 
+    subprocess.run([sys.executable, str(BIN / "kiosk-chromium-cdp-set-page-scale.py"), "2.5"], check=False)
+    time.sleep(0.3)
     before = cdp_eval(ws, 4, "window.visualViewport&&window.visualViewport.scale")
-    cdp_eval(ws, 5, SYNTH_PINCH)
-    pinch_scale = cdp_eval(
+    cdp_eval(ws, 5, SYNTH_PINCH_OUT)
+    widen_scale = cdp_eval(
         ws,
         6,
         r"""(() => {
       const base = (window.visualViewport && window.visualViewport.scale) || 1;
-      const ratio = 320 / 80;
-      const next = Math.min(4, Math.max(0.5, base * ratio));
+      const ratio = (220 * 2) / 180;
+      const next = Math.min(4, Math.max(0.5, base / ratio));
       return fetch('http://127.0.0.1:8765/mural-scale?scale=' + encodeURIComponent(String(next)), {
         method: 'POST',
         credentials: 'omit',
@@ -186,19 +189,19 @@ def main() -> int:
     })()""",
         await_promise=True,
     )
-    time.sleep(0.4)
+    time.sleep(0.5)
     after = cdp_eval(ws, 7, "window.visualViewport&&window.visualViewport.scale")
     ws.close()
 
     out = {
         "visual_viewport_scale_before": before,
         "visual_viewport_scale_after": after,
-        "pinch_target_scale": pinch_scale,
+        "pinch_out_target_scale": widen_scale,
         "url": page.get("url", ""),
         "method": "two-finger-pinch-via-fetch-cdp-pageScaleFactor",
     }
     print(json.dumps(out))
-    ok = float(after or 1) > float(before or 1) * 1.12
+    ok = float(after or 1) < float(before or 1) * 0.92
     return 0 if ok else 1
 
 
