@@ -36,7 +36,11 @@ def main() -> int:
                 "id": 2,
                 "method": "Runtime.evaluate",
                 "params": {
-                    "expression": "({vv:window.visualViewport&&window.visualViewport.scale,path:location.pathname})",
+                    "expression": (
+                        f"window.__kioskMuralScale={scale};"
+                        "({vv:window.visualViewport&&window.visualViewport.scale,"
+                        "tracked:window.__kioskMuralScale,path:location.pathname})"
+                    ),
                     "returnByValue": True,
                 },
             }
