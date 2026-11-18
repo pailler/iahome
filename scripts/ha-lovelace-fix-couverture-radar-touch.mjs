@@ -6,13 +6,7 @@ const token = (readFileSync('.env.home-assistant', 'utf8').match(/^API_ACCESS_TO
 if (!token) process.exit(1);
 
 const MUR_PATH = 'mur-carte-couverture-nuageuse';
-const POINTER_STYLE = `home-assistant {
-  pointer-events: none !important;
-}
-hui-view, hui-panel-view, hui-card {
-  pointer-events: auto !important;
-}
-.leaflet-container, #map, .map-container, canvas {
+const POINTER_STYLE = `.leaflet-container, #map, .map-container, canvas {
   touch-action: none !important;
 }
 `;

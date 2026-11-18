@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cartes weather-radar HA : pinch Leaflet (pointer-events) + preuve 2 doigts."""
+"""Cartes weather-radar HA : pinch Leaflet — vues /lovelace/mur-carte-* uniquement."""
 import json
 import sys
 import urllib.request
@@ -9,9 +9,11 @@ try:
 except ImportError:
     sys.exit(2)
 
-INJECT = """
+INJECT = r"""
 (() => {
   const pollBase = 'http://127.0.0.1:8765';
+  const isRadarMur = () => /\/lovelace\/mur-carte-/.test(location.pathname);
+
   if (!window.__kioskTripleTapRadar) {
     window.__kioskTripleTapRadar = 1;
     let tapTimes = [];
@@ -32,51 +34,88 @@ INJECT = """
     document.addEventListener('touchend', onTap, { passive: true, capture: true });
     document.addEventListener('click', onTap, { capture: true });
   }
-  if (window.__kioskHaRadarTouch) return;
-  window.__kioskHaRadarTouch = 1;
-  window.__kioskMaxTouchPoints = 0;
-  const mark = (e) => {
-    const n = e.touches ? e.touches.length : 0;
-    if (n > window.__kioskMaxTouchPoints) window.__kioskMaxTouchPoints = n;
-  };
-  for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
-    document.addEventListener(ev, mark, { passive: true, capture: true });
-  }
-  const deepMaps = () => {
-    const maps = [];
+
+  const teardown = () => {
+    if (window.__kioskRadarObserver) {
+      window.__kioskRadarObserver.disconnect();
+      window.__kioskRadarObserver = null;
+    }
+    document.getElementById('kiosk-radar-touch-style')?.remove();
+    const ha = document.querySelector('home-assistant');
+    if (ha) ha.style.removeProperty('pointer-events');
     const walk = (root) => {
-      root.querySelectorAll?.('.leaflet-container').forEach((m) => maps.push(m));
+      root.querySelectorAll?.('.leaflet-container').forEach((m) => {
+        m.style.removeProperty('pointer-events');
+        m.style.removeProperty('touch-action');
+      });
       root.querySelectorAll?.('*').forEach((n) => {
         if (n.shadowRoot) walk(n.shadowRoot);
       });
     };
     walk(document);
-    return maps;
+    window.__kioskHaRadarTouch = 0;
   };
-  const pierce = () => {
-    document.getElementById('kiosk-radar-touch-style')?.remove();
-    const ha = document.querySelector('home-assistant');
-    if (ha) ha.style.setProperty('pointer-events', 'none', 'important');
-    for (const map of deepMaps()) {
-      map.style.setProperty('pointer-events', 'auto', 'important');
-      map.style.setProperty('touch-action', 'none', 'important');
-      map.addEventListener(
-        'touchstart',
-        mark,
-        { passive: true, capture: true },
-      );
-      let host = map;
-      while (host) {
-        if (host.style) host.style.setProperty('pointer-events', 'auto', 'important');
-        const root = host.getRootNode();
-        if (host.parentElement) host = host.parentElement;
-        else if (root instanceof ShadowRoot) host = root.host;
-        else break;
-      }
+
+  const setupRadar = () => {
+    if (window.__kioskHaRadarTouch) return;
+    window.__kioskHaRadarTouch = 1;
+    window.__kioskMaxTouchPoints = 0;
+    const mark = (e) => {
+      const n = e.touches ? e.touches.length : 0;
+      if (n > window.__kioskMaxTouchPoints) window.__kioskMaxTouchPoints = n;
+    };
+    for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      document.addEventListener(ev, mark, { passive: true, capture: true });
     }
+    const deepMaps = () => {
+      const maps = [];
+      const walk = (root) => {
+        root.querySelectorAll?.('.leaflet-container').forEach((m) => maps.push(m));
+        root.querySelectorAll?.('*').forEach((n) => {
+          if (n.shadowRoot) walk(n.shadowRoot);
+        });
+      };
+      walk(document);
+      return maps;
+    };
+    const pierce = () => {
+      document.getElementById('kiosk-radar-touch-style')?.remove();
+      const ha = document.querySelector('home-assistant');
+      if (ha) ha.style.setProperty('pointer-events', 'none', 'important');
+      for (const map of deepMaps()) {
+        map.style.setProperty('pointer-events', 'auto', 'important');
+        map.style.setProperty('touch-action', 'none', 'important');
+        let host = map;
+        while (host) {
+          if (host.style) host.style.setProperty('pointer-events', 'auto', 'important');
+          const root = host.getRootNode();
+          if (host.parentElement) host = host.parentElement;
+          else if (root instanceof ShadowRoot) host = root.host;
+          else break;
+        }
+      }
+    };
+    pierce();
+    if (window.__kioskRadarObserver) window.__kioskRadarObserver.disconnect();
+    window.__kioskRadarObserver = new MutationObserver(pierce);
+    window.__kioskRadarObserver.observe(document.documentElement, { subtree: true, childList: true });
   };
-  pierce();
-  new MutationObserver(pierce).observe(document.documentElement, { subtree: true, childList: true });
+
+  const routeGuard = () => {
+    if (isRadarMur()) setupRadar();
+    else teardown();
+  };
+
+  routeGuard();
+  if (!window.__kioskRouteWatch) {
+    window.__kioskRouteWatch = 1;
+    let last = location.pathname;
+    setInterval(() => {
+      if (location.pathname === last) return;
+      last = location.pathname;
+      routeGuard();
+    }, 400);
+  }
 })();
 """
 
@@ -101,19 +140,23 @@ def main() -> int:
     page = find_ha_page(pages)
     if not page:
         return 3
+    if "mur-carte-" not in page.get("url", ""):
+        print(json.dumps({"skipped": True, "reason": "not_mur_carte", "url": page.get("url", "")[:100]}))
+        return 0
 
     ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=15)
-    for mid, method, params in (
-        (1, "Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 10}),
-        (2, "Page.addScriptToEvaluateOnNewDocument", {"source": INJECT}),
-    ):
-        ws.send(json.dumps({"id": mid, "method": method, "params": params}))
-        while True:
-            r = json.loads(ws.recv())
-            if r.get("id") == mid:
-                break
-
+    ws.send(
+        json.dumps(
+            {"id": 1, "method": "Page.addScriptToEvaluateOnNewDocument", "params": {"source": INJECT}},
+        )
+    )
+    while json.loads(ws.recv()).get("id") != 1:
+        pass
+    ws.send(json.dumps({"id": 2, "method": "Emulation.setTouchEmulationEnabled", "params": {"enabled": True, "maxTouchPoints": 10}}))
+    while json.loads(ws.recv()).get("id") != 2:
+        pass
     cdp_eval(ws, 3, INJECT)
+
     map_hit = cdp_eval(
         ws,
         4,
@@ -177,15 +220,11 @@ def main() -> int:
             }
         )
     )
-    while True:
-        r = json.loads(ws.recv())
-        if r.get("id") == 5:
-            break
+    while json.loads(ws.recv()).get("id") != 5:
+        pass
     ws.send(json.dumps({"id": 6, "method": "Input.dispatchTouchEvent", "params": {"type": "touchEnd", "touchPoints": []}}))
-    while True:
-        r = json.loads(ws.recv())
-        if r.get("id") == 6:
-            break
+    while json.loads(ws.recv()).get("id") != 6:
+        pass
 
     max_pts = cdp_eval(ws, 7, "window.__kioskMaxTouchPoints||0")
     max_pts = cdp_eval(
