@@ -11,28 +11,39 @@ except ImportError:
 
 INJECT = r"""
 (() => {
-  if (window.__kioskAccueilBtn) return;
   window.__kioskAccueilBtn = 1;
   const pollBase = 'http://127.0.0.1:8765';
+  const houseSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="#22c55e" d="M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-7h6v7h5a1 1 0 0 0 1-1v-9.5L12 3z"/></svg>';
   const goHome = () => {
     fetch(pollBase + '/triple-tap-ecranmural', { method: 'POST', credentials: 'omit', mode: 'cors' }).catch(() => {});
   };
   const mk = () => {
     let btn = document.getElementById('kiosk-accueil-btn');
-    if (btn) return btn;
+    if (btn) {
+      btn.textContent = '';
+      btn.innerHTML = houseSvg;
+      return btn;
+    }
     btn = document.createElement('button');
     btn.id = 'kiosk-accueil-btn';
     btn.type = 'button';
-    btn.textContent = 'Accueil';
+    btn.textContent = '';
     btn.setAttribute('aria-label', 'Retour tableau mural');
+    btn.innerHTML = houseSvg;
     btn.style.cssText = [
       'position:fixed',
       'top:10px',
       'right:10px',
       'z-index:2147483647',
-      'padding:10px 14px',
-      'font:600 15px/1.1 system-ui,sans-serif',
-      'color:#fff',
+      'width:44px',
+      'height:44px',
+      'padding:0',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'line-height:0',
       'background:rgba(20,24,36,.82)',
       'border:1px solid rgba(255,255,255,.25)',
       'border-radius:10px',
