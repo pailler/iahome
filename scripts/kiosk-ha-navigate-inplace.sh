@@ -1,0 +1,129 @@
+#!/bin/bash
+# Change d'écran HA sans tuer Chromium / Firefox / HDMI.
+set -uo pipefail
+. "$(dirname "$0")/kiosk-session-env.sh"
+CONF="${HOME}/.config/ha-kiosk.env"
+[ -r "$CONF" ] && . "$CONF"
+LOG="${HOME}/kiosk.log"
+PATH_VIEW="${1:-}"
+[ -n "$PATH_VIEW" ] || exit 1
+
+kiosk_after_nav_touch_hooks() {
+  local view="$1"
+  local mur_direct="${2:-}"
+  python3 "${HOME}/bin/kiosk-chromium-cdp-inject-accueil-button.py" >>"$LOG" 2>&1 || true
+  python3 "${HOME}/bin/kiosk-chromium-cdp-disable-ha-radar-touch.py" >>"$LOG" 2>&1 || true
+  if [ -n "$mur_direct" ]; then
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-external-touch.py" earth.nullschool.net >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/ecranmural ]]; then
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ecranmural-pinch.py" >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/mur-carte-windy ]]; then
+    sleep 2
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ha-embedded-iframe-touch.py" embed.windy.com >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/mur-carte-orages ]]; then
+    sleep 2
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ha-embedded-iframe-touch.py" map.blitzortung.org >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/mur-carte-vigicrues ]]; then
+    sleep 2
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ha-embedded-iframe-touch.py" vigicrues >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/mur-carte-vigilance-* ]]; then
+    sleep 2
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ha-embedded-iframe-touch.py" meteofrance >>"$LOG" 2>&1 || true
+  elif [[ "$view" == /lovelace/mur-carte-* ]]; then
+    sleep 3
+    python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ha-radar-touch.py" >>"$LOG" 2>&1 || true
+  fi
+}
+case "$PATH_VIEW" in
+  /*) ;;
+  *) PATH_VIEW="/${PATH_VIEW}" ;;
+esac
+
+HA_BASE="${HA_URL:-http://192.168.1.51:8123}"
+HA_BASE="${HA_BASE%/}"
+
+MUR_DIRECT=""
+if [ "${KIOSK_MUR_IFRAME_DIRECT:-1}" = "1" ]; then
+  # shellcheck source=/dev/null
+  [ -r "${HOME}/bin/kiosk-mur-iframe-direct-map.sh" ] && . "${HOME}/bin/kiosk-mur-iframe-direct-map.sh"
+  if declare -F mur_direct_url_for_path >/dev/null 2>&1; then
+    MUR_DIRECT="$(mur_direct_url_for_path "$PATH_VIEW" 2>/dev/null || true)"
+  fi
+fi
+
+match_path() {
+  local want="$1" cur="$2"
+  [ -z "$cur" ] && return 1
+  [ "$want" = "$cur" ] && return 0
+  case "$cur" in
+    "$want"*) return 0 ;;
+  esac
+  return 1
+}
+
+cur_path=""
+if cur_path=$("${HOME}/bin/kiosk-chromium-ha-current-path.sh" 2>/dev/null); then
+  if match_path "$PATH_VIEW" "$cur_path"; then
+    echo "navigate-inplace: déjà ${PATH_VIEW} $(date)" >>"$LOG"
+    exit 0
+  fi
+fi
+
+url=""
+if [ -n "$MUR_DIRECT" ]; then
+  url="$MUR_DIRECT"
+  printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
+  echo "navigate-inplace: mur-direct ${PATH_VIEW} (iframe tactile) $(date)" >>"$LOG"
+else
+  for try in 1 2 3 4 5; do
+    url="$(KIOSK_USE_LEGACY_TOKEN=1 HA_URL="$HA_BASE" KIOSK_PATH="$PATH_VIEW" \
+      python3 "${HOME}/bin/ha-kiosk-signed-url.py" 2>>"$LOG")" || url=""
+    [[ "$url" == *authSig=* ]] && break
+    sleep 2
+  done
+  [ -z "$url" ] || [[ "$url" != *authSig=* ]] && {
+    echo "navigate-inplace: authSig impossible ${PATH_VIEW} $(date)" >>"$LOG"
+    exit 1
+  }
+  printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
+  printf '%s' "$url" >"${HOME}/.cache/kiosk-pending-ha-url"
+fi
+
+if [[ "$PATH_VIEW" == /local/* ]] && [ -z "$MUR_DIRECT" ]; then
+  url="${HA_BASE}${PATH_VIEW}"
+fi
+
+if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
+  if [ -n "$MUR_DIRECT" ]; then
+    printf '%s\n' "$MUR_DIRECT" >"${HOME}/.kiosk-external-active"
+  else
+    rm -f "${HOME}/.kiosk-external-active"
+  fi
+  if python3 "${HOME}/bin/kiosk-chromium-cdp-navigate.py" "$url" 2>/dev/null; then
+    printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
+    echo "navigate-inplace: cdp ${PATH_VIEW} $(date)" >>"$LOG"
+    kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
+    sleep 4
+    exit 0
+  fi
+  if "${HOME}/bin/kiosk-chromium-goto-url.sh" "$url"; then
+    printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
+    echo "navigate-inplace: xdotool ${PATH_VIEW} $(date)" >>"$LOG"
+    kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
+    sleep 3
+    exit 0
+  fi
+  echo "navigate-inplace: xdotool échec ${PATH_VIEW} $(date)" >>"$LOG"
+  exit 1
+fi
+
+# Aucun Chromium HA : un seul lancement (sans toucher HDMI).
+if [ "${KIOSK_HA_USE_CHROMIUM:-1}" = "1" ]; then
+  if KIOSK_CHROMIUM_SKIP_PREKILL=1 "${HOME}/bin/kiosk-ha-chromium.sh" "$url"; then
+    printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
+    echo "navigate-inplace: lancement unique ${PATH_VIEW} $(date)" >>"$LOG"
+    exit 0
+  fi
+fi
+echo "navigate-inplace: échec final ${PATH_VIEW} $(date)" >>"$LOG"
+exit 1
