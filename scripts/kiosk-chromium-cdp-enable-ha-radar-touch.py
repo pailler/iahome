@@ -78,7 +78,11 @@ INJECT = r"""
       walk(document);
       return maps;
     };
+    let pierceScheduled = 0;
     const pierce = () => {
+      const now = Date.now();
+      if (now - pierceScheduled < 250) return;
+      pierceScheduled = now;
       document.getElementById('kiosk-radar-touch-style')?.remove();
       const ha = document.querySelector('home-assistant');
       if (ha) ha.style.setProperty('pointer-events', 'none', 'important');
