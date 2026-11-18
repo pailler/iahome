@@ -37,9 +37,12 @@ def main() -> int:
                 "method": "Runtime.evaluate",
                 "params": {
                     "expression": (
-                        f"window.__kioskMuralScale={scale};"
-                        "({vv:window.visualViewport&&window.visualViewport.scale,"
-                        "tracked:window.__kioskMuralScale,path:location.pathname})"
+                        f"(() => {{ const s={scale}; window.__kioskMuralScale=s; const html=document.documentElement;"
+                        "if(Math.abs(s-1)<0.02){{html.style.removeProperty('transform');html.style.removeProperty('width');html.style.removeProperty('height');}}"
+                        f"else{{html.style.transform='scale('+s+')';html.style.transformOrigin='top left';"
+                        f"html.style.width=(100/s)+'%';html.style.height=(100/s)+'%';}}"
+                        "return {{vv:window.visualViewport&&window.visualViewport.scale,tracked:window.__kioskMuralScale,"
+                        "htmlTransform:getComputedStyle(html).transform,path:location.pathname}}; }})()"
                     ),
                     "returnByValue": True,
                 },
