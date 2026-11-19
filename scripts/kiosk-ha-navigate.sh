@@ -23,11 +23,15 @@ fi
 
 if [[ "$PATH_REL" == *mural-youtube-embed.html* ]] || [[ "$target" == *mural-youtube-embed.html* ]]; then
   yt_target="$(NAV_RAW="$PATH_REL" HA_URL="$HA_BASE" python3 - <<'PY'
-import os, urllib.parse
+import os, re, urllib.parse
 raw = os.environ.get("NAV_RAW", "")
 q = raw.split("?", 1)[1] if "?" in raw else ""
 params = urllib.parse.parse_qs(q, keep_blank_values=True)
 vid = (params.get("v") or [""])[0]
+if len(vid) < 6:
+    m = re.search(r"/shorts/([^?&/]+)", raw)
+    if m:
+        vid = m.group(1)
 if len(vid) < 6:
     raise SystemExit(1)
 mute = (params.get("mute") or [""])[0] in ("1", "true", "yes")

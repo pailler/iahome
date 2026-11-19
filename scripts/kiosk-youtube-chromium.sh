@@ -21,6 +21,9 @@ else:
     m2 = re.search(r"/embed/([^?&/]+)", src)
     if not vid and m2:
         vid = m2.group(1)
+    m3 = re.search(r"/shorts/([^?&/]+)", src)
+    if not vid and m3:
+        vid = m3.group(1)
 if "mural-youtube-embed" in src and "v=" in src:
     q = src.split("?", 1)[1] if "?" in src else ""
     params = urllib.parse.parse_qs(q)

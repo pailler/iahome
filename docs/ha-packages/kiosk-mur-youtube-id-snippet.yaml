@@ -1,0 +1,16 @@
+# Extrait pour packages/kiosk_mur_lovelace.yaml — variables youtube_id / url_ok
+# (shorts, embed, watch?v=, youtu.be)
+#
+#   youtube_id: >-
+#     {% if 'youtu.be/' in target_url %}
+#     {{ target_url.split('youtu.be/')[1].split('?')[0].split('/')[0] }}
+#     {% elif '/shorts/' in target_url %}
+#     {{ target_url.split('/shorts/')[1].split('?')[0].split('/')[0] }}
+#     {% elif '/embed/' in target_url %}
+#     {{ target_url.split('/embed/')[1].split('?')[0].split('/')[0] }}
+#     {% elif 'v=' in target_url %}
+#     {{ target_url.split('v=')[1].split('&')[0] }}
+#     {% else %}
+#     {{ '' }}
+#     {% endif %}
+#   url_ok: "{{ youtube_id | length >= 6 }}"

@@ -75,6 +75,10 @@ if q:
 m = re.search(r"[?&]v=([^&]+)", raw)
 if m and len(m.group(1)) >= 6:
     print(m.group(1))
+    raise SystemExit(0)
+m2 = re.search(r"/shorts/([^?&/]+)", raw)
+if m2 and len(m2.group(1)) >= 6:
+    print(m2.group(1))
 PY
 }
 
