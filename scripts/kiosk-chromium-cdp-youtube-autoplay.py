@@ -14,6 +14,19 @@ import urllib.request
 CDP_LIST = "http://127.0.0.1:9222/json"
 LOG = os.path.expanduser("~/kiosk.log")
 
+UNMUTE_JS = r"""
+(() => {
+  const v = document.querySelector("video");
+  if (v) {
+    v.muted = false;
+    if (v.volume < 0.5) v.volume = 1;
+    v.play().catch(() => {});
+    return v.paused ? "unmute-paused" : "unmute-ok";
+  }
+  return "no-video";
+})()
+"""
+
 PLAY_JS = r"""
 (() => {
   const pick = () => {
@@ -172,8 +185,8 @@ def main() -> int:
             last_states.append(f"{url[:64]}:{state}:{action}")
             if state == "playing" or action == "playing" or action == "video-playing":
                 playing = True
-                if page_url and "mute=1" not in page_url:
-                    unmute_hdmi()
+                evaluate(ws, UNMUTE_JS)
+                unmute_hdmi()
                 log_line(f"OK attempt={attempt} {last_states[-1]}")
                 return 0
             if ttype == "page" and "mural-youtube-embed" in url:
