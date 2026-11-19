@@ -11,6 +11,10 @@ if (!token) {
 const MUR_VIEW = 'mur-carte-meteo-locale';
 const METEO_TITLE = 'Météo locale';
 const VO_URL = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=';
+/** Cadrage Île-de-France (Paris + proche banlieue) — Leaflet ~9 vs ~6 grande région. */
+const IDF_ZOOM_LEVEL = 9;
+const IDF_CENTER_LAT = 48.8566;
+const IDF_CENTER_LON = 2.3522;
 
 const POINTER_STYLE = `.leaflet-container, #map, .map-container, canvas {
   touch-action: none !important;
@@ -80,11 +84,19 @@ function columnClone(source) {
   return base;
 }
 
+function applyIdfMapView(card) {
+  card.zoom_level = IDF_ZOOM_LEVEL;
+  card.center_latitude = IDF_CENTER_LAT;
+  card.center_longitude = IDF_CENTER_LON;
+  return card;
+}
+
 function buildMeteoLocaleCard(source) {
   const card = JSON.parse(JSON.stringify(source));
   card.card_title = METEO_TITLE;
   card.past_minutes = 60;
   card.data_source = card.data_source || 'RainViewer-Original';
+  applyIdfMapView(card);
   card.show_playback = card.show_playback ?? true;
   card.show_range = card.show_range ?? true;
   card.show_zoom = card.show_zoom ?? true;
@@ -295,6 +307,8 @@ const excerpt = {
   past_minutes: panelCard.past_minutes,
   map_style: panelCard.map_style,
   zoom_level: panelCard.zoom_level,
+  center_latitude: panelCard.center_latitude,
+  center_longitude: panelCard.center_longitude,
 };
 writeFileSync('scripts/.meteo-locale-excerpt.json', JSON.stringify(excerpt, null, 2));
 
