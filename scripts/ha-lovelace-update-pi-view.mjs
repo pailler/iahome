@@ -98,21 +98,20 @@ const C = {
 /** Boutons diaporamas : Mariages, séries site, espace privé */
 const buildMurDiapoCards = () => {
   const defs = [
-    { path: 'mur-carte-ambiancesphotos', slug: 'annaelle', sub: 'Mariages', film: 'annaelle', viewTitle: 'Mariage Annaëlle', buttonName: 'Diaporama mariage Annaëlle', icon: 'mdi:image-multiple' },
-    { path: 'mur-carte-ambiancesphotos-stephanie', slug: 'stephanie', sub: 'Mariages', film: 'stephanie', viewTitle: 'Stéphanie & David', buttonName: 'Diaporama mariage Stéphanie & David', icon: 'mdi:camera-burst' },
-    { path: 'mur-carte-ambiancesphotos-retro2025', slug: 'retro2025', sub: 'Mariages', film: 'retro2025', viewTitle: 'Rétrospective 2025', buttonName: 'Diaporama rétrospective 2025', icon: 'mdi:calendar-star' },
-    { path: 'mur-carte-ambiancesphotos-bestoff', slug: 'bestoff', sub: 'Mariages', film: 'bestoff', viewTitle: 'Best off', buttonName: 'Diaporama Best off', icon: 'mdi:star-shooting' },
-    { slug: 'humain', sub: 'Séries photo', film: 'humain', viewTitle: 'Humain', buttonName: 'Diaporama Humain', icon: 'mdi:account-outline' },
-    { slug: 'urbain', sub: 'Séries photo', film: 'urbain', viewTitle: 'Urbain', buttonName: 'Diaporama Urbain', icon: 'mdi:city' },
-    { slug: 'terrain', sub: 'Séries photo', film: 'terrain', viewTitle: 'Terrain', buttonName: 'Diaporama Terrain', icon: 'mdi:pine-tree' },
-    { slug: 'artistique', sub: 'Séries photo', film: 'artistique', viewTitle: 'Artistique', buttonName: 'Diaporama Artistique', icon: 'mdi:palette' },
-    { slug: 'animal', sub: 'Séries photo', film: 'animal', viewTitle: 'Animal', buttonName: 'Diaporama Animal', icon: 'mdi:paw' },
-    { slug: 'paris', sub: 'Séries photo', film: 'paris', viewTitle: 'Paris', buttonName: 'Diaporama Paris', icon: 'mdi:city-variant' },
+    { path: 'mur-carte-ambiancesphotos', slug: 'annaelle', sub: 'Mariages', film: 'annaelle', viewTitle: 'Mariage Annaëlle', icon: 'mdi:image-multiple' },
+    { path: 'mur-carte-ambiancesphotos-stephanie', slug: 'stephanie', sub: 'Mariages', film: 'stephanie', viewTitle: 'Stéphanie & David', icon: 'mdi:camera-burst' },
+    { path: 'mur-carte-ambiancesphotos-retro2025', slug: 'retro2025', sub: 'Mariages', film: 'retro2025', viewTitle: 'Rétrospective 2025', icon: 'mdi:calendar-star' },
+    { path: 'mur-carte-ambiancesphotos-bestoff', slug: 'bestoff', sub: 'Mariages', film: 'bestoff', viewTitle: 'Best off', icon: 'mdi:star-shooting' },
+    { slug: 'humain', sub: 'Séries photo', film: 'humain', viewTitle: 'Humain', icon: 'mdi:account-outline' },
+    { slug: 'urbain', sub: 'Séries photo', film: 'urbain', viewTitle: 'Urbain', icon: 'mdi:city' },
+    { slug: 'terrain', sub: 'Séries photo', film: 'terrain', viewTitle: 'Terrain', icon: 'mdi:pine-tree' },
+    { slug: 'artistique', sub: 'Séries photo', film: 'artistique', viewTitle: 'Artistique', icon: 'mdi:palette' },
+    { slug: 'animal', sub: 'Séries photo', film: 'animal', viewTitle: 'Animal', icon: 'mdi:paw' },
+    { slug: 'paris', sub: 'Séries photo', film: 'paris', viewTitle: 'Paris', icon: 'mdi:city-variant' },
     {
       slug: 'prive-galerie',
       sub: 'Espace privé',
       viewTitle: 'Galerie privée (NAS)',
-      buttonName: 'Diaporama galerie privée (NAS)',
       icon: 'mdi:lock-outline',
       iframeUrl: nasMurDiapoUrl(),
       iframeLabel: 'Photos /local/nas-diaporama',
@@ -127,7 +126,7 @@ const buildMurDiapoCards = () => {
       accent: C.photo,
       viewTitle: `Mur — ${d.viewTitle}`,
       iframeLabel: d.viewTitle,
-      buttonName: `${d.buttonName} (plein écran)`,
+      buttonName: `${d.viewTitle} (plein écran)`,
       icon: d.icon,
       iframeUrl: d.iframeUrl || ambiancesDiapoUrl(d.film),
     };
@@ -285,7 +284,7 @@ const MUR_FULLSCREEN_CARDS = [
     accent: C.header,
     viewTitle: 'Mur — photos NAS (plein écran)',
     iframeLabel: 'Dossier /local/nas-diaporama',
-    buttonName: `Afficher le diaporama des photos du NAS (${nasDiapoPhotoCount() || '?'} photos)`,
+    buttonName: `Afficher les photos du NAS (${nasDiapoPhotoCount() || '?'} photos)`,
     icon: 'mdi:nas',
     iframeUrl: nasMurDiapoUrl(),
   },
@@ -307,7 +306,8 @@ const groupMurCardsToRows = (cards) =>
   );
 
 const MUR_MAP_GROUPS = new Set(['Vents & perturbations', 'Qualité de l’air', 'Pluie & prévisions']);
-const MUR_ALERT_GROUPS = new Set(['Alertes officielles', 'Orages en direct', 'Crues & eau']);
+/** Boutons pi : pas de vigilance Météo-France (vues mur conservées pour rotation). */
+const MUR_ALERT_GROUPS = new Set(['Orages en direct', 'Crues & eau']);
 const MUR_DIAPO_CARDS = MUR_FULLSCREEN_CARDS.filter((c) => c.group === 'Ambiances Photos');
 const MUR_MAP_CARDS = MUR_FULLSCREEN_CARDS.filter((c) => MUR_MAP_GROUPS.has(c.group));
 const MUR_ALERT_CARDS = MUR_FULLSCREEN_CARDS.filter((c) => MUR_ALERT_GROUPS.has(c.group));
@@ -568,12 +568,9 @@ PI_VIEW.sections.push(
       zoneColumn(C.web[0], C.web[1], [
         sectionBanner('Cartes plein écran', 'Colonne 3', 'mdi:earth', 'white', C.web[0], C.web[1]),
         { type: 'vertical-stack', cards: navStackFromRows(MUR_MAP_ROWS) },
-        {
-          type: 'markdown',
-          content: '**Alertes**',
-          card_mod: { style: 'ha-card { background: transparent; box-shadow: none; }\n' },
-        },
-        { type: 'vertical-stack', cards: navStackFromRows(MUR_ALERT_ROWS) },
+        ...(MUR_ALERT_ROWS.length
+          ? [{ type: 'vertical-stack', cards: navStackFromRows(MUR_ALERT_ROWS) }]
+          : []),
       ]),
     ],
   },
@@ -581,7 +578,7 @@ PI_VIEW.sections.push(
     type: 'grid',
     cards: [
       zoneColumn(C.photo[0], C.photo[1], [
-        sectionBanner('Diaporamas', 'NAS · mariages · séries Ambiances', 'mdi:image-multiple', 'white', C.photo[0], C.photo[1]),
+        sectionBanner('NAS · mariages · séries', 'Ambiancesphotos', 'mdi:image-multiple', 'white', C.photo[0], C.photo[1]),
         ...diapoPiCards(),
       ]),
     ],
