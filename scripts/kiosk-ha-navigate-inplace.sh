@@ -164,15 +164,21 @@ if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
   if python3 "${HOME}/bin/kiosk-chromium-cdp-navigate.py" "$url" 2>/dev/null; then
     printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
     echo "navigate-inplace: cdp ${PATH_VIEW} $(date)" >>"$LOG"
-    [ "$is_youtube_path" -eq 1 ] && python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+    if [ "$is_youtube_path" -eq 1 ]; then
+      KIOSK_YT_PAGE_URL="$url" python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-autoplay.py" >>"$LOG" 2>&1 || true
+      python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+    fi
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
-    sleep 4
+    sleep 2
     exit 0
   fi
   if "${HOME}/bin/kiosk-chromium-goto-url.sh" "$url"; then
     printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
     echo "navigate-inplace: xdotool ${PATH_VIEW} $(date)" >>"$LOG"
-    [ "$is_youtube_path" -eq 1 ] && python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+    if [ "$is_youtube_path" -eq 1 ]; then
+      KIOSK_YT_PAGE_URL="$url" python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-autoplay.py" >>"$LOG" 2>&1 || true
+      python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+    fi
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
     sleep 3
     exit 0
