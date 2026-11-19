@@ -2,3 +2,5 @@
 # - input_boolean.mural_pi_bluetooth_bose → son BT Bose sur le Pi (embed mute=1)
 # - input_boolean.mural_youtube_audio_bose → Chromecast (défaut off)
 # - sinon → HDMI Pi + rest_command set_pi_volume / mute
+# IMPORTANT : ne pas stocker is_state() dans des variables script entre guillemets
+# (la chaîne "False" reste truthy en Jinja) — utiliser is_state() inline.
