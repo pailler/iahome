@@ -93,15 +93,28 @@ if [[ "$PATH_VIEW" == /local/* ]] && [ -z "$MUR_DIRECT" ]; then
   url="${HA_BASE}${PATH_VIEW}"
 fi
 
+is_youtube_path=0
+if [[ "$PATH_VIEW" == *mural-youtube-embed* ]] || [[ "$url" == *mural-youtube-embed* ]] \
+  || [[ "$url" == *youtube.com* ]] || [[ "$url" == *youtu.be* ]]; then
+  is_youtube_path=1
+fi
+
+if [ "$is_youtube_path" -eq 0 ] && [[ "$PATH_VIEW" == /lovelace/ecranmural ]]; then
+  rm -f "${HOME}/.kiosk-youtube-active" "${HOME}/.kiosk-youtube-since"
+fi
+
 if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
-  if [ -n "$MUR_DIRECT" ]; then
+  if [ "$is_youtube_path" -eq 1 ]; then
+    "${HOME}/bin/kiosk-youtube-mark-active.sh" "$url" 2>/dev/null || true
+  elif [ -n "$MUR_DIRECT" ]; then
     printf '%s\n' "$MUR_DIRECT" >"${HOME}/.kiosk-external-active"
   else
-    rm -f "${HOME}/.kiosk-external-active"
+    rm -f "${HOME}/.kiosk-external-active" "${HOME}/.kiosk-youtube-active" "${HOME}/.kiosk-youtube-since"
   fi
   if python3 "${HOME}/bin/kiosk-chromium-cdp-navigate.py" "$url" 2>/dev/null; then
     printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
     echo "navigate-inplace: cdp ${PATH_VIEW} $(date)" >>"$LOG"
+    [ "$is_youtube_path" -eq 1 ] && python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
     sleep 4
     exit 0
@@ -109,6 +122,7 @@ if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
   if "${HOME}/bin/kiosk-chromium-goto-url.sh" "$url"; then
     printf '%s\n' "$PATH_VIEW" >"${HOME}/.kiosk-chromium-ha-path"
     echo "navigate-inplace: xdotool ${PATH_VIEW} $(date)" >>"$LOG"
+    [ "$is_youtube_path" -eq 1 ] && python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
     sleep 3
     exit 0
