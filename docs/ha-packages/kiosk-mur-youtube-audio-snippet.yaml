@@ -1,0 +1,4 @@
+# Logique audio YouTube (packages/kiosk_mur_lovelace.yaml)
+# - input_boolean.mural_pi_bluetooth_bose → son BT Bose sur le Pi (embed mute=1)
+# - input_boolean.mural_youtube_audio_bose → Chromecast (défaut off)
+# - sinon → HDMI Pi + rest_command set_pi_volume / mute
