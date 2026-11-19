@@ -12,7 +12,7 @@ const ACCENT2 = '#15803d';
 const piNavCard = () => ({
   type: 'custom:mushroom-template-card',
   primary: 'Piloter le mur (télécommande Pi)',
-  secondary: 'Ouvrir /lovelace/pi — YouTube, diaporamas, dashboards',
+  secondary: 'Ouvrir /lovelace/pi — YouTube, galeries, dashboards',
   icon: 'mdi:cellphone-link',
   icon_color: ACCENT,
   layout: 'horizontal',
@@ -49,13 +49,38 @@ function walkCards(cards, found) {
   }
 }
 
+function patchPiNavSecondary(cards) {
+  let n = 0;
+  const fix = (list) => {
+    for (const c of list || []) {
+      if (isPiNavCard(c)) {
+        const sec = String(c.secondary || '');
+        if (/diaporama/i.test(sec) || /YouTube,\s*,/.test(sec)) {
+          c.secondary = 'Ouvrir /lovelace/pi — YouTube, galeries, dashboards';
+          n++;
+        }
+      }
+      if (c.cards) fix(c.cards);
+    }
+  };
+  fix(cards);
+  return n;
+}
+
 function patchEcranmural(view) {
   const found = { found: false };
   walkCards(view.cards, found);
   for (const sec of view.sections || []) {
     for (const col of sec.cards || []) walkCards(col.cards, found);
   }
-  if (found.found) return { view, changed: false, reason: 'bouton pi déjà présent' };
+  let secFix = patchPiNavSecondary(view.cards);
+  for (const sec of view.sections || []) {
+    for (const col of sec.cards || []) secFix += patchPiNavSecondary(col.cards);
+  }
+  if (found.found) {
+    if (secFix) return { view, changed: true, reason: 'secondary pi corrigée' };
+    return { view, changed: false, reason: 'bouton pi déjà présent' };
+  }
 
   const headerSection = {
     type: 'grid',

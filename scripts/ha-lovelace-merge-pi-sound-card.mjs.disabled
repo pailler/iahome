@@ -1,0 +1,5 @@
+// DÉSACTIVÉ — rollback demandé (Régis) : 2 cartes « Son HDMI (mur) » + « Bose Bluetooth (Pi) ».
+// Source de vérité : scripts/ha-lovelace-update-pi-view.mjs + node scripts/ha-lovelace-update-pi-view.mjs
+// Ne pas réexécuter ce script de merge.
+console.error('Script désactivé. Utiliser: node scripts/ha-lovelace-update-pi-view.mjs');
+process.exit(1);
