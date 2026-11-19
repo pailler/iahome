@@ -99,7 +99,7 @@ PY
 want_youtube=0
 [[ "$PATH_VIEW" == *mural-youtube-embed* ]] && want_youtube=1
 
-if [ "$want_youtube" -eq 1 ]; then
+if [ "$want_youtube" -eq 1 ] && [ "${KIOSK_NAV_FORCE:-0}" != "1" ]; then
   want_vid="$(youtube_path_vid "$PATH_VIEW" 2>/dev/null || true)"
   live_url="$(cdp_live_page_url 2>/dev/null || true)"
   if [ -n "$want_vid" ] && [ -n "$live_url" ]; then
@@ -108,6 +108,8 @@ if [ "$want_youtube" -eq 1 ]; then
       exit 0
     fi
   fi
+elif [ "$want_youtube" -eq 1 ] && [ "${KIOSK_NAV_FORCE:-0}" = "1" ]; then
+  echo "navigate-inplace: force youtube ${PATH_VIEW} $(date)" >>"$LOG"
 else
   cur_path=""
   if cur_path=$("${HOME}/bin/kiosk-chromium-ha-current-path.sh" 2>/dev/null); then
