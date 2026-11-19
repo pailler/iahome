@@ -1,0 +1,10 @@
+{
+  "type": "custom:weather-radar-card",
+  "card_title": "Météo locale",
+  "data_source": "RainViewer-Original",
+  "past_minutes": 60,
+  "map_style": "Custom",
+  "zoom_level": 9,
+  "center_latitude": 48.8566,
+  "center_longitude": 2.3522
+}
