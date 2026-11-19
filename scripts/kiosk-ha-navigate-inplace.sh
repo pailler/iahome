@@ -61,16 +61,68 @@ match_path() {
   return 1
 }
 
-cur_path=""
-if cur_path=$("${HOME}/bin/kiosk-chromium-ha-current-path.sh" 2>/dev/null); then
-  if match_path "$PATH_VIEW" "$cur_path"; then
-    echo "navigate-inplace: déjà ${PATH_VIEW} $(date)" >>"$LOG"
-    exit 0
+youtube_path_vid() {
+  local p="$1"
+  VID_EXTRACT="$p" python3 - <<'PY'
+import os, re, urllib.parse
+raw = os.environ.get("VID_EXTRACT", "")
+q = raw.split("?", 1)[1] if "?" in raw else ""
+if q:
+    v = urllib.parse.parse_qs(q).get("v", [""])[0]
+    if len(v) >= 6:
+        print(v)
+        raise SystemExit(0)
+m = re.search(r"[?&]v=([^&]+)", raw)
+if m and len(m.group(1)) >= 6:
+    print(m.group(1))
+PY
+}
+
+cdp_live_page_url() {
+  python3 - <<'PY' 2>/dev/null || true
+import json, urllib.request
+try:
+    tabs = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=2))
+except Exception:
+    raise SystemExit(1)
+for t in tabs:
+    if t.get("type") != "page":
+        continue
+    u = t.get("url") or ""
+    if "8123" in u:
+        print(u)
+        raise SystemExit(0)
+raise SystemExit(1)
+PY
+}
+
+want_youtube=0
+[[ "$PATH_VIEW" == *mural-youtube-embed* ]] && want_youtube=1
+
+if [ "$want_youtube" -eq 1 ]; then
+  want_vid="$(youtube_path_vid "$PATH_VIEW" 2>/dev/null || true)"
+  live_url="$(cdp_live_page_url 2>/dev/null || true)"
+  if [ -n "$want_vid" ] && [ -n "$live_url" ]; then
+    if echo "$live_url" | grep -qE "mural-youtube-embed.*[?&]v=${want_vid}(&|$|\\?)"; then
+      echo "navigate-inplace: déjà youtube v=${want_vid} (cdp) $(date)" >>"$LOG"
+      exit 0
+    fi
+  fi
+else
+  cur_path=""
+  if cur_path=$("${HOME}/bin/kiosk-chromium-ha-current-path.sh" 2>/dev/null); then
+    if match_path "$PATH_VIEW" "$cur_path"; then
+      echo "navigate-inplace: déjà ${PATH_VIEW} $(date)" >>"$LOG"
+      exit 0
+    fi
   fi
 fi
 
 url=""
-if [ -n "$MUR_DIRECT" ]; then
+if [[ "$PATH_VIEW" == /local/* ]] && [ -z "$MUR_DIRECT" ]; then
+  url="${HA_BASE}${PATH_VIEW}"
+  printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
+elif [ -n "$MUR_DIRECT" ]; then
   url="$MUR_DIRECT"
   printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
   echo "navigate-inplace: mur-direct ${PATH_VIEW} (iframe tactile) $(date)" >>"$LOG"
@@ -87,10 +139,6 @@ else
   }
   printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
   printf '%s' "$url" >"${HOME}/.cache/kiosk-pending-ha-url"
-fi
-
-if [[ "$PATH_VIEW" == /local/* ]] && [ -z "$MUR_DIRECT" ]; then
-  url="${HA_BASE}${PATH_VIEW}"
 fi
 
 is_youtube_path=0
