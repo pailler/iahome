@@ -16,6 +16,12 @@ export const MUR_VOICE_ROUTES = [
   { code: 'mur_carte_vents', path: '/lovelace/mur-carte-vents', ecran_id: 'mur-carte-vents', phrases: ['la carte des vents', 'carte des vents'] },
   { code: 'mur_carte_pm25', path: '/lovelace/mur-carte-pm25', ecran_id: 'mur-carte-pm25', phrases: ['la carte pm2 point 5', 'carte pm2.5', 'particules fines'] },
   { code: 'mur_carte_windy', path: '/lovelace/mur-carte-windy', ecran_id: 'mur-carte-windy', phrases: ['le radar pluie', 'radar pluie', 'windy'] },
+  {
+    code: 'mur_carte_meteo_locale',
+    path: '/lovelace/mur-carte-meteo-locale',
+    ecran_id: 'mur-carte-meteo-locale',
+    phrases: ['la météo locale', 'météo locale', 'radar rain viewer', 'rain viewer'],
+  },
   { code: 'mur_carte_vigilance_78', path: '/lovelace/mur-carte-vigilance-78', ecran_id: 'mur-carte-vigilance-78', phrases: ['la vigilance yvelines', 'vigilance 78'] },
   { code: 'mur_carte_vigilance_fr', path: '/lovelace/mur-carte-vigilance-fr', ecran_id: 'mur-carte-vigilance-fr', phrases: ['la vigilance nationale', 'vigilance france'] },
   { code: 'mur_carte_orages', path: '/lovelace/mur-carte-orages', ecran_id: 'mur-carte-orages', phrases: ['la carte des orages', 'carte des éclairs', 'orages'] },

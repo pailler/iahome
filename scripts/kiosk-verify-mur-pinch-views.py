@@ -19,6 +19,7 @@ CYCLES = 2
 VIEWS = [
     ("/lovelace/ecranmural", "page_scale", ""),
     ("/lovelace/mur-carte-rainviewer", "leaflet", ""),
+    ("/lovelace/mur-carte-meteo-locale", "leaflet", ""),
     ("/lovelace/mur-carte-couverture-nuageuse", "leaflet", ""),
     ("/lovelace/mur-carte-vents", "external", "earth.nullschool.net"),
     ("/lovelace/mur-carte-pm25", "external", "earth.nullschool.net"),
