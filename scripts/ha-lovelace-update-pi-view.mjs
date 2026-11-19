@@ -487,17 +487,20 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
   },
   {
     type: 'entities',
-    title: 'Bose Bluetooth (Pi)',
+    title: 'Enceinte Bose — Bluetooth depuis le Pi',
     show_header_toggle: false,
     entities: [
       {
         entity: 'input_boolean.mural_pi_bluetooth_bose',
-        name: 'Envoyer le son du mur sur la Bose (Bluetooth)',
+        name: 'Apparier le Pi en Bluetooth et envoyer le son vers la Bose',
       },
-      { entity: 'sensor.mural_pi_bluetooth_volume', name: 'Niveau actuel' },
+      {
+        entity: 'sensor.mural_pi_bluetooth_volume',
+        name: 'Volume sur la Bose (routé par le Pi)',
+      },
       {
         entity: 'input_number.mural_pi_bluetooth_volume',
-        name: 'Régler',
+        name: 'Régler le volume sur la Bose',
         type: 'custom:slider-entity-row',
         full_row: true,
       },
@@ -508,17 +511,20 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
         'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
     },
   },
-  entityTable('Son HDMI (mur)', [
-    { entity: 'sensor.mural_pi_hdmi_volume', name: 'Volume actuel' },
+  entityTable('Son du Pi — sortie mur (HDMI)', [
+    {
+      entity: 'sensor.mural_pi_hdmi_volume',
+      name: 'Volume HDMI du Pi sur le mur (niveau actuel)',
+    },
     {
       entity: 'input_number.mural_pi_hdmi_volume',
-      name: 'Régler',
+      name: 'Régler le volume du mur (sortie Pi)',
       type: 'custom:slider-entity-row',
       full_row: true,
     },
     {
       type: 'button',
-      name: 'Couper le son',
+      name: 'Couper le son du mur (Pi)',
       icon: 'mdi:volume-off',
       icon_height: '28px',
       tap_action: {
@@ -529,7 +535,7 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
     },
     {
       type: 'button',
-      name: 'Rétablir le son',
+      name: 'Rétablir le son du mur (Pi)',
       icon: 'mdi:volume-high',
       icon_height: '28px',
       tap_action: {

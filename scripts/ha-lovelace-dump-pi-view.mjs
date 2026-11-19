@@ -18,8 +18,8 @@ ws.onmessage = (ev) => {
       const v = (cfg.views || []).find((x) => x.path === 'pi');
       writeFileSync('scripts/.pi-view-floorplan-verify.json', JSON.stringify(v, null, 2));
       const raw = JSON.stringify(v);
-      console.log('Son HDMI', raw.includes('Son HDMI (mur)') ? 'OK' : 'MISSING');
-      console.log('Bose BT', raw.includes('Bose Bluetooth (Pi)') ? 'OK' : 'MISSING');
+      console.log('Son Pi HDMI', raw.includes('Son du Pi — sortie mur (HDMI)') ? 'OK' : 'MISSING');
+      console.log('Bose BT', raw.includes('Enceinte Bose — Bluetooth depuis le Pi') ? 'OK' : 'MISSING');
       console.log('merged Son', raw.includes('vertical-stack-in-card') ? 'STILL THERE' : 'absent OK');
       ws.close();
     });

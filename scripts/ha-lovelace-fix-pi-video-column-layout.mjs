@@ -38,7 +38,7 @@ function cardKey(c) {
   if (c.tap_action?.service === 'script.mural_afficher_youtube_lovelace') return 'yt-send';
   if (c.tap_action?.service === 'script.mural_afficher_site_web_lovelace') return 'site-send';
   if (c.primary === 'Vidéos & son') return 'banner';
-  if (c.title === 'Son HDMI (mur)') return 'hdmi';
+  if (c.title === 'Son du Pi — sortie mur (HDMI)') return 'hdmi';
   if (c.title === 'Son Bose' || (c.entities || []).some((e) => e.entity === 'sensor.mural_bose_volume'))
     return 'bose-table';
   return '';
@@ -165,7 +165,7 @@ const siteUrlCard = {
 
 const piBluetoothCard = {
   type: 'entities',
-  title: 'Bose Bluetooth (Pi)',
+  title: 'Enceinte Bose — Bluetooth depuis le Pi',
   show_header_toggle: false,
   entities: [
     {
@@ -200,7 +200,7 @@ const hdmiTable =
   tail.find((c) => cardKey(c) === 'hdmi') ||
   byKey.get('hdmi') || {
     type: 'entities',
-    title: 'Son HDMI (mur)',
+    title: 'Son du Pi — sortie mur (HDMI)',
     show_header_toggle: false,
     state_color: true,
     entities: [
@@ -251,7 +251,7 @@ if (view.type === 'sections' && view.cards) delete view.cards;
 view.sections = (view.sections || []).filter((sec) => {
   const hs = sec.cards?.[0];
   if (sec.type === 'grid' && hs?.type === 'horizontal-stack') {
-    return !(hs.cards || []).some((c) => c.title === 'Son HDMI (mur)');
+    return !(hs.cards || []).some((c) => c.title === 'Son du Pi — sortie mur (HDMI)');
   }
   return true;
 });
