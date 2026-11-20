@@ -14,7 +14,11 @@ HDMI_SINK = os.environ.get(
     "KIOSK_HDMI_SINK",
     "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
 )
-CONNECT_WAIT = int(os.environ.get("KIOSK_BT_CONNECT_WAIT", "25"))
+CONNECT_WAIT = int(os.environ.get("KIOSK_BT_CONNECT_WAIT", "35"))
+CONNECT_RETRIES = int(os.environ.get("KIOSK_BT_CONNECT_RETRIES", "3"))
+DEFAULT_BT_VOLUME = int(os.environ.get("KIOSK_BT_DEFAULT_VOLUME", "80"))
+WANT_BT_FLAG = os.path.expanduser("~/.cache/kiosk-want-bt-bose")
+_AUDIO_SCRIPT = os.path.expanduser("~/bin/kiosk-audio-status.py")
 
 
 def _run(argv: list[str], timeout: int = 30) -> tuple[int, str]:
@@ -69,6 +73,29 @@ def _hdmi_sink() -> str:
         if len(parts) >= 2 and "hdmi" in parts[1].lower():
             return parts[1]
     return HDMI_SINK
+
+
+def _set_want_bt(enabled: bool) -> None:
+    flag_dir = os.path.dirname(WANT_BT_FLAG)
+    if flag_dir:
+        os.makedirs(flag_dir, exist_ok=True)
+    if enabled:
+        with open(WANT_BT_FLAG, "w", encoding="utf-8") as f:
+            f.write("1\n")
+    elif os.path.isfile(WANT_BT_FLAG):
+        os.remove(WANT_BT_FLAG)
+
+
+def _apply_bt_volume(percent: int | None = None) -> int:
+    pct = DEFAULT_BT_VOLUME if percent is None else max(0, min(100, int(percent)))
+    if not os.path.isfile(_AUDIO_SCRIPT):
+        return pct
+    subprocess.run(
+        ["python3", _AUDIO_SCRIPT, "set", str(pct), "bluetooth"],
+        check=False,
+        timeout=10,
+    )
+    return pct
 
 
 def _move_streams_to(sink: str) -> None:
@@ -130,12 +157,25 @@ def status() -> dict:
     }
 
 
-def enable() -> dict:
-    if not _bt_connected():
-        _run(["bluetoothctl", "trust", MAC], timeout=5)
-        code, out = _run(["bluetoothctl", "connect", MAC], timeout=45)
-        if code != 0 and "Already connected" not in out:
-            return {"ok": False, "error": "bt_connect_failed", "detail": out[-400:]}
+def _connect_bt() -> tuple[bool, str]:
+    _run(["bluetoothctl", "trust", MAC], timeout=5)
+    last_out = ""
+    for attempt in range(1, CONNECT_RETRIES + 1):
+        if _bt_connected():
+            return True, ""
+        code, out = _run(["bluetoothctl", "connect", MAC], timeout=50)
+        last_out = out
+        if code == 0 or "Already connected" in out or _bt_connected():
+            return True, out[-200:]
+        time.sleep(min(4 * attempt, 12))
+    return False, last_out[-400:]
+
+
+def enable(volume_percent: int | None = None) -> dict:
+    _set_want_bt(True)
+    ok, detail = _connect_bt()
+    if not ok:
+        return {"ok": False, "error": "bt_connect_failed", "detail": detail}
 
     bt_sink = ""
     deadline = time.time() + CONNECT_WAIT
@@ -152,19 +192,45 @@ def enable() -> dict:
     subprocess.run(["pactl", "set-sink-mute", bt_sink, "0"], check=False, timeout=4)
     _move_streams_to(bt_sink)
     subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"], check=False, timeout=4)
+    vol = _apply_bt_volume(volume_percent)
+    hdmi = _hdmi_sink()
+    subprocess.run(["pactl", "set-sink-mute", hdmi, "1"], check=False, timeout=4)
 
     st = status()
     st["action"] = "enable"
+    st["volume_applied"] = vol
+    st["ok"] = st.get("bluetooth_routed", False)
+    return st
+
+
+def reroute() -> dict:
+    if not os.path.isfile(WANT_BT_FLAG):
+        st = status()
+        st.update({"ok": False, "error": "bt_not_wanted", "action": "reroute"})
+        return st
+    if not _bt_connected():
+        return enable()
+    bt_sink = _find_bt_sink()
+    if not bt_sink:
+        return enable()
+    subprocess.run(["pactl", "set-default-sink", bt_sink], check=False, timeout=5)
+    subprocess.run(["pactl", "set-sink-mute", bt_sink, "0"], check=False, timeout=4)
+    _move_streams_to(bt_sink)
+    _apply_bt_volume(None)
+    hdmi = _hdmi_sink()
+    subprocess.run(["pactl", "set-sink-mute", hdmi, "1"], check=False, timeout=4)
+    st = status()
+    st["action"] = "reroute"
     st["ok"] = st.get("bluetooth_routed", False)
     return st
 
 
 def disable() -> dict:
+    _set_want_bt(False)
     hdmi = _hdmi_sink()
     subprocess.run(["pactl", "set-default-sink", hdmi], check=False, timeout=5)
+    subprocess.run(["pactl", "set-sink-mute", hdmi, "0"], check=False, timeout=4)
     _move_streams_to(hdmi)
-    if _bt_connected():
-        _run(["bluetoothctl", "disconnect", MAC], timeout=12)
     st = status()
     st["action"] = "disable"
     st["ok"] = st.get("default_sink") == hdmi or "hdmi" in (st.get("default_sink") or "")
@@ -177,10 +243,14 @@ def main() -> None:
         print(json.dumps(status(), ensure_ascii=False))
         return
     if cmd in ("enable", "on", "1", "true", "connect"):
-        print(json.dumps(enable(), ensure_ascii=False))
+        vol = int(sys.argv[2]) if len(sys.argv) > 2 and str(sys.argv[2]).isdigit() else None
+        print(json.dumps(enable(vol), ensure_ascii=False))
         return
     if cmd in ("disable", "off", "0", "false", "disconnect"):
         print(json.dumps(disable(), ensure_ascii=False))
+        return
+    if cmd in ("reroute", "refresh"):
+        print(json.dumps(reroute(), ensure_ascii=False))
         return
     if cmd == "apply":
         raw = sys.stdin.read().strip()
@@ -189,7 +259,11 @@ def main() -> None:
         except json.JSONDecodeError:
             data = {}
         enabled = data.get("enabled") in (True, "true", "1", 1, "on", "yes")
-        print(json.dumps(enable() if enabled else disable(), ensure_ascii=False))
+        vol_raw = data.get("volume_percent", data.get("volume"))
+        vol = int(vol_raw) if vol_raw is not None else None
+        print(
+            json.dumps(enable(vol) if enabled else disable(), ensure_ascii=False)
+        )
         return
     print(json.dumps({"ok": False, "error": "unknown_command"}, ensure_ascii=False))
 

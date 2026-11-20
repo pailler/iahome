@@ -82,7 +82,7 @@ rasp5_kiosk_bluetooth_bose:
     Authorization: !secret rasp5_kiosk_http_authorization
     Content-Type: "application/json"
   payload: >-
-    {"enabled": {% if enabled is defined and enabled in [true, 'true', 'True', 'on', 'yes', 1, 1.0] %}true{% else %}false{% endif %}}
+    {"enabled": {% if enabled is defined and enabled in [true, 'true', 'True', 'on', 'yes', 1, 1.0] %}true{% else %}false{% endif %}{% if volume_percent is defined %}, "volume_percent": {{ volume_percent | int(80) }}{% endif %}}
 
 rasp5_kiosk_site_bose_play:
   url: "http://192.168.1.56:8765/site-bose"
