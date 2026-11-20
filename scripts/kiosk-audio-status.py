@@ -93,6 +93,34 @@ def read_status(sink_target: str | None = None) -> dict:
         }
 
 
+def _wpctl_set_volume(sink_name: str, percent: int) -> None:
+    """Force le volume côté WirePlumber (AVRCP / HW_VOLUME_CTRL sur Bose)."""
+    pct = max(0, min(100, int(percent)))
+    vol = f"{pct / 100:.4f}".rstrip("0").rstrip(".") or "0"
+    wp_id = ""
+    if sink_name and not sink_name.startswith("@"):
+        try:
+            status = subprocess.check_output(
+                ["wpctl", "status"],
+                text=True,
+                timeout=6,
+            )
+            for line in status.splitlines():
+                if sink_name in line or "musique Bose" in line:
+                    m = re.search(r"\*\s+(\d+)\.", line)
+                    if m:
+                        wp_id = m.group(1)
+                        break
+        except (subprocess.SubprocessError, FileNotFoundError):
+            pass
+    target = wp_id or "@DEFAULT_AUDIO_SINK@"
+    subprocess.run(
+        ["wpctl", "set-volume", target, vol],
+        check=False,
+        timeout=5,
+    )
+
+
 def _normalize_sink_input_volumes(sink_name: str) -> None:
     """Évite un volume par flux (Chromium) qui masque le réglage du sink Bluetooth."""
     if not sink_name or sink_name.startswith("@"):
@@ -134,6 +162,10 @@ def set_volume(
     resolved = sink if not sink.startswith("@") else resolve_sink(sink_target)
     if resolved and not resolved.startswith("@"):
         _normalize_sink_input_volumes(resolved)
+    if (sink_target or "").lower() == "bluetooth" or (
+        resolved and "bluez_output" in resolved
+    ):
+        _wpctl_set_volume(resolved or "", pct)
     return read_status(sink_target)
 
 

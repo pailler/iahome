@@ -217,9 +217,41 @@ automation:
              and (trigger.to_state.state | float(0)
                   - trigger.from_state.state | float(0)) | abs > 0.01 }}
     action:
-      - action: rest_command.rasp5_kiosk_set_pi_bluetooth_volume
+      - action: script.mural_appliquer_volume_bluetooth_pi
         data:
           volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int }}"
+
+  - id: mural_mutex_bose_bt_vs_chromecast
+    alias: Mur — Bose Bluetooth Pi vs Chromecast (exclusif)
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: input_boolean.mural_pi_bluetooth_bose
+      - platform: state
+        entity_id: input_boolean.mural_youtube_audio_bose
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.to_state.state == 'on' }}
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {{ trigger.entity_id == 'input_boolean.mural_pi_bluetooth_bose' }}
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.mural_youtube_audio_bose
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {{ trigger.entity_id == 'input_boolean.mural_youtube_audio_bose' }}
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.mural_pi_bluetooth_bose
 
   - id: mural_youtube_basculer_audio_pi_live
     alias: Mur — YouTube bascule HDMI / Bose Bluetooth (Pi)
@@ -285,6 +317,23 @@ automation:
             continue_on_error: true
 
 script:
+  mural_appliquer_volume_bluetooth_pi:
+    alias: Mur — appliquer volume Bose Bluetooth (REST Pi)
+    mode: queued
+    icon: mdi:bluetooth-audio
+    fields:
+      volume_percent:
+        selector:
+          number:
+            min: 0
+            max: 100
+            step: 5
+            unit_of_measurement: "%"
+    sequence:
+      - action: rest_command.rasp5_kiosk_set_pi_bluetooth_volume
+        data:
+          volume_percent: "{{ volume_percent | int }}"
+
   mural_lancer_youtube_onglet2:
     alias: Mur — YouTube onglet 2 (alias → Lovelace)
     mode: single
