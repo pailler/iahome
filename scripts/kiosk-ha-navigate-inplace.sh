@@ -9,8 +9,10 @@ PATH_VIEW="${1:-}"
 [ -n "$PATH_VIEW" ] || exit 1
 
 kiosk_youtube_bluetooth_reroute() {
+  python3 "${HOME}/bin/kiosk-audio-ensure-playback.py" all 85 >>"$LOG" 2>&1 || true
   if [ -f "${HOME}/.cache/kiosk-want-bt-bose" ]; then
     python3 "${HOME}/bin/kiosk-bluetooth-bose.py" reroute >>"$LOG" 2>&1 || true
+    python3 "${HOME}/bin/kiosk-audio-ensure-playback.py" streams 85 >>"$LOG" 2>&1 || true
     echo "navigate-inplace: bt-reroute après lecture $(date)" >>"$LOG"
   fi
 }

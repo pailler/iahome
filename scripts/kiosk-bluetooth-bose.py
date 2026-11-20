@@ -194,7 +194,8 @@ def enable(volume_percent: int | None = None) -> dict:
     subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"], check=False, timeout=4)
     vol = _apply_bt_volume(volume_percent)
     hdmi = _hdmi_sink()
-    subprocess.run(["pactl", "set-sink-mute", hdmi, "1"], check=False, timeout=4)
+    subprocess.run(["pactl", "set-sink-volume", hdmi, "25%"], check=False, timeout=4)
+    subprocess.run(["pactl", "set-sink-mute", hdmi, "0"], check=False, timeout=4)
 
     st = status()
     st["action"] = "enable"
@@ -218,7 +219,8 @@ def reroute() -> dict:
     _move_streams_to(bt_sink)
     _apply_bt_volume(None)
     hdmi = _hdmi_sink()
-    subprocess.run(["pactl", "set-sink-mute", hdmi, "1"], check=False, timeout=4)
+    subprocess.run(["pactl", "set-sink-volume", hdmi, "25%"], check=False, timeout=4)
+    subprocess.run(["pactl", "set-sink-mute", hdmi, "0"], check=False, timeout=4)
     st = status()
     st["action"] = "reroute"
     st["ok"] = st.get("bluetooth_routed", False)
@@ -230,7 +232,15 @@ def disable() -> dict:
     hdmi = _hdmi_sink()
     subprocess.run(["pactl", "set-default-sink", hdmi], check=False, timeout=5)
     subprocess.run(["pactl", "set-sink-mute", hdmi, "0"], check=False, timeout=4)
+    subprocess.run(["pactl", "set-sink-volume", hdmi, "85%"], check=False, timeout=4)
     _move_streams_to(hdmi)
+    _audio_script = os.path.expanduser("~/bin/kiosk-audio-status.py")
+    if os.path.isfile(_audio_script):
+        subprocess.run(
+            ["python3", _audio_script, "set", "85", "hdmi"],
+            check=False,
+            timeout=8,
+        )
     st = status()
     st["action"] = "disable"
     st["ok"] = st.get("default_sink") == hdmi or "hdmi" in (st.get("default_sink") or "")
