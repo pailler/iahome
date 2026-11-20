@@ -30,10 +30,16 @@ esac
 elapsed=$((now - since))
 [ "$elapsed" -lt "$DELAY" ] && exit 0
 
+if "${HOME}/bin/kiosk-hourly-is-protected.sh" 2>/dev/null; then
+  echo "$now" >"$STATE"
+  echo "ecranmural-idle: skip (YouTube/site protégé) après ${elapsed}s $(date)" >>"$LOG"
+  exit 0
+fi
+
 rm -f "${HOME}/.kiosk-external-active"
-if "${HOME}/bin/kiosk-return-ha.sh" "$HOME_PATH"; then
+if "${HOME}/bin/kiosk-ha-navigate-inplace.sh" "$HOME_PATH"; then
   "${HOME}/bin/kiosk-ecranmural-idle-touch.sh" || true
   echo "ecranmural-idle: retour ${HOME_PATH} après ${elapsed}s (délai=${DELAY}s) $(date)" >>"$LOG"
 else
-  echo "ecranmural-idle: échec return-ha ${HOME_PATH} après ${elapsed}s $(date)" >>"$LOG"
+  echo "ecranmural-idle: échec inplace ${HOME_PATH} après ${elapsed}s $(date)" >>"$LOG"
 fi

@@ -2,10 +2,11 @@
 
 ## Cause fréquente écran noir (YouTube)
 
-1. **`ha-veille-watch`** avec `KIOSK_VEILLE_DISABLED=1` appelait encore **`reveil-kiosk`** si l’URL n’était pas `ecranmural` → coupure de la vidéo / écran noir.
-2. **`kiosk-display-wake.sh`** avec **`wlr-randr --mode 1920x1080`** à répétition → flash noir HDMI pendant lecture.
-3. **`veille-ram.sh`** / veille téléphone / nuit 1h–7h (timers `nuit-debut` / `nuit-fin`).
-4. Wayfire : garder **`[idle] dpms_timeout=-1`** dans `~/.config/wayfire.ini`.
+1. **`check-firefox.timer` (système, /5 min)** : sans Firefox, lançait **`kiosk-launch.sh` → `kiosk-return-ha.sh` → `pkill chromium`** pendant YouTube (HDMI reste ON).
+2. **`ha-veille-watch`** avec `KIOSK_VEILLE_DISABLED=1` pouvait encore forcer **`reveil-kiosk`** hors `ecranmural`.
+3. **`kiosk-display-wake.sh`** avec **`wlr-randr --mode 1920x1080`** à répétition → flash noir HDMI.
+4. Crash Chromium **GPU FATAL** après `pkill` répétés ; écran noir = **0 process Chromium**, pas HDMI OFF.
+5. Wayfire : **`[idle] dpms_timeout=-1`** ; timers nuit désactivés.
 
 ## Correctifs
 
