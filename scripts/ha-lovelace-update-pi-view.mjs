@@ -511,10 +511,10 @@ const piColumnVideo = zoneColumn(C.video[0], C.video[1], [
         'ha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n',
     },
   },
-  entityTable('Son du Pi — sortie mur (HDMI)', [
+  entityTable('Son tablette (haut-parleurs du Pi)', [
     {
       entity: 'sensor.mural_pi_hdmi_volume',
-      name: 'Volume HDMI du Pi sur le mur (niveau actuel)',
+      name: 'Volume tablette (niveau actuel)',
     },
     {
       entity: 'input_number.mural_pi_hdmi_volume',

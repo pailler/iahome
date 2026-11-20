@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Réactive le son PipeWire (sinks + flux Chromium) après YouTube / BT."""
+"""Réactive le son PipeWire (flux Chromium). Mode Bose : BT uniquement, pas la tablette."""
 from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 
 WANT_BT = os.path.expanduser("~/.cache/kiosk-want-bt-bose")
 _BT_SCRIPT = os.path.expanduser("~/bin/kiosk-bluetooth-bose.py")
-_HDMI_SINK = os.environ.get(
-    "KIOSK_HDMI_SINK",
-    "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
+_TABLET_SINK = os.environ.get(
+    "KIOSK_TABLET_SINK",
+    os.environ.get(
+        "KIOSK_HDMI_SINK",
+        "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
+    ),
 )
 
 
@@ -23,15 +25,16 @@ def _run(argv: list[str], timeout: int = 6) -> str:
         return str(e)
 
 
-def ensure_hdmi(volume_percent: int = 85) -> None:
-    pct = max(30, min(100, int(volume_percent)))
-    sink = _HDMI_SINK
+def ensure_tablet(volume_percent: int = 85) -> None:
+    pct = max(10, min(100, int(volume_percent)))
+    sink = _TABLET_SINK
     short = _run(["pactl", "list", "sinks", "short"])
     for line in short.splitlines():
         parts = line.split("\t")
-        if len(parts) >= 2 and "hdmi" in parts[1].lower():
-            sink = parts[1]
-            break
+        if len(parts) >= 2 and "bluez" not in parts[1]:
+            if _TABLET_SINK in parts[1] or "hdmi" in parts[1].lower() or "i2s" in parts[1].lower():
+                sink = parts[1]
+                break
     subprocess.run(["pactl", "set-sink-mute", sink, "0"], check=False, timeout=4)
     subprocess.run(["pactl", "set-sink-volume", sink, f"{pct}%"], check=False, timeout=4)
 
@@ -82,22 +85,30 @@ def ensure_bluetooth() -> dict | None:
 
 def main() -> int:
     mode = (sys.argv[1] if len(sys.argv) > 1 else "all").lower()
-    hdmi_vol = int(sys.argv[2]) if len(sys.argv) > 2 and str(sys.argv[2]).isdigit() else 85
-    result: dict = {"ok": True}
-    if mode in ("all", "hdmi", "default"):
-        ensure_hdmi(hdmi_vol)
+    vol = int(sys.argv[2]) if len(sys.argv) > 2 and str(sys.argv[2]).isdigit() else 85
+    want_bt = os.path.isfile(WANT_BT)
+    result: dict = {"ok": True, "want_bluetooth": want_bt}
+
+    tablet_modes = ("all", "hdmi", "tablet", "local", "mur", "default")
+    if mode in tablet_modes and not want_bt:
+        ensure_tablet(vol)
         subprocess.run(
             ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"],
             check=False,
             timeout=4,
         )
-        result["hdmi_volume"] = hdmi_vol
-    if mode in ("all", "streams", "chromium"):
+        result["tablet_volume"] = vol
+    elif mode in tablet_modes and want_bt:
+        result["tablet_volume_skipped"] = "bluetooth_only"
+
+    if mode in ("all", "streams", "chromium", "bt", "bluetooth"):
         result["streams_touched"] = ensure_chromium_streams()
-    if mode in ("all", "bt", "bluetooth") and os.path.isfile(WANT_BT):
+
+    if mode in ("all", "bt", "bluetooth") and want_bt:
         bt = ensure_bluetooth()
         if bt is not None:
             result["bluetooth"] = bt
+
     print(json.dumps(result))
     return 0
 
