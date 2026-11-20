@@ -1,0 +1,152 @@
+#!/bin/bash
+# Un seul lancement kiosque par session ; Chromium HA doit afficher ecranmural (CDP), pas seulement le process.
+set -euo pipefail
+LOCK=/tmp/start-kiosk-boot.lock
+exec 9>"$LOCK"
+flock -n 9 || exit 0
+
+LOG="${HOME}/kiosk.log"
+if [ -f "$LOG" ] && grep -q $'\0' "$LOG" 2>/dev/null; then
+  mv -f "$LOG" "${LOG}.bak.$(date +%s)" 2>/dev/null || true
+fi
+exec >>"$LOG" 2>&1
+echo "=== start-kiosk-boot $(date) ==="
+
+. "$(dirname "$0")/kiosk-session-env.sh"
+CONF="${HOME}/.config/ha-kiosk.env"
+[ -r "$CONF" ] && . "$CONF"
+
+PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
+
+STAMP="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kiosk-boot-once"
+if [ -f "$STAMP" ]; then
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+    if "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 3 1; then
+      echo "kiosque déjà initialisé cette session (page HA OK)"
+      exit 0
+    fi
+    echo "stamp présent mais page HA absente — correction"
+    rm -f "$STAMP"
+  else
+    echo "kiosque déjà initialisé cette session"
+    exit 0
+  fi
+fi
+
+HA_BASE="${HA_URL:-http://192.168.1.51:8123}"
+HA_BASE="${HA_BASE%/}"
+
+for _ in $(seq 1 90); do
+  if [ -n "${WAYLAND_DISPLAY:-}" ] || [ -S /tmp/.X11-unix/X0 ] 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+export DISPLAY="${DISPLAY:-:0}"
+
+chromium_ha_ready() {
+  [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ] || return 1
+  "${HOME}/bin/kiosk-ha-browser-active.sh" || return 1
+  "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 2 1
+}
+
+if chromium_ha_ready; then
+  echo "Chromium kiosque + page HA déjà prêts"
+  "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
+  touch "$STAMP"
+  exit 0
+fi
+
+if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ] && "${HOME}/bin/kiosk-ha-browser-active.sh"; then
+  echo "Chromium actif mais page blanche — relance return-ha"
+  "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+elif [ "${KIOSK_HA_USE_CHROMIUM:-0}" != "1" ] && "${HOME}/bin/kiosk-browser-active.sh"; then
+  echo "Firefox déjà actif"
+  "${HOME}/bin/kiosk-prune-extra-firefox.sh" 2>/dev/null || true
+  "${HOME}/bin/kiosk-ensure-ha-url.sh" 2>/dev/null || true
+  touch "$STAMP"
+  exit 0
+fi
+
+if pgrep -f "ha-kiosk-legacy\\.sh" >/dev/null 2>&1; then
+  echo "ha-kiosk-legacy déjà en cours — attente"
+  for _ in $(seq 1 90); do
+    if chromium_ha_ready; then
+      touch "$STAMP"
+      exit 0
+    fi
+    if [ "${KIOSK_HA_USE_CHROMIUM:-0}" != "1" ] && "${HOME}/bin/kiosk-browser-active.sh"; then
+      touch "$STAMP"
+      exit 0
+    fi
+    sleep 2
+  done
+fi
+
+for _ in $(seq 1 45); do
+  code="$(curl -o /dev/null -sS --max-time 4 -w "%{http_code}" "${HA_BASE}/" 2>/dev/null)" || code=0
+  case "$code" in
+    200|301|302|401|404) echo "HA joignable ($code)"; break ;;
+  esac
+  sleep 2
+done
+
+pkill -x onboard 2>/dev/null || true
+
+if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+  pkill -f 'firefox-esr.*kiosk-profile' 2>/dev/null || true
+  nohup "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" </dev/null >>"$LOG" 2>&1 &
+elif [ "${KIOSK_LEGACY:-0}" = "1" ]; then
+  if ! pgrep -f "ha-kiosk-legacy\\.sh" >/dev/null 2>&1; then
+    nohup "${HOME}/bin/ha-kiosk-legacy.sh" </dev/null >>"$LOG" 2>&1 &
+  fi
+else
+  nohup "${HOME}/bin/ha-meteo-kiosk.sh" </dev/null >>"$LOG" 2>&1 &
+fi
+
+for _ in $(seq 1 90); do
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+    if ! "${HOME}/bin/kiosk-ha-browser-active.sh"; then
+      sleep 2
+      continue
+    fi
+    if ! "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 25 2; then
+      echo "page HA pas prête — retry return-ha"
+      "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+      sleep 3
+      continue
+    fi
+  elif ! "${HOME}/bin/kiosk-browser-active.sh"; then
+    sleep 2
+    continue
+  fi
+  sleep 4
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+    "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 30 2 || continue
+  fi
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" != "1" ] && [ -x "${HOME}/bin/kiosk-prune-extra-firefox.sh" ]; then
+    "${HOME}/bin/kiosk-prune-extra-firefox.sh" || true
+    sleep 1
+  fi
+  echo "kiosque OK (page HA chargée)"
+  touch "$STAMP"
+  "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+    (
+      sleep 90
+      if ! "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 4 2; then
+        echo "vérif post-boot: page absente — return-ha $(date)"
+        "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+      fi
+    ) &
+  else
+    (
+      sleep 45
+      "${HOME}/bin/kiosk-ensure-ha-url.sh" 2>/dev/null || true
+    ) &
+  fi
+  exit 0
+done
+
+echo "échec final kiosque (page HA non chargée)"
+exit 1
