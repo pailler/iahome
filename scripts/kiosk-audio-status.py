@@ -93,10 +93,32 @@ def read_status(sink_target: str | None = None) -> dict:
         }
 
 
+def _normalize_sink_input_volumes(sink_name: str) -> None:
+    """Évite un volume par flux (Chromium) qui masque le réglage du sink Bluetooth."""
+    if not sink_name or sink_name.startswith("@"):
+        return
+    try:
+        short = subprocess.check_output(
+            ["pactl", "list", "sink-inputs", "short"],
+            text=True,
+            timeout=5,
+        )
+    except (subprocess.SubprocessError, FileNotFoundError):
+        return
+    for line in short.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[2] == sink_name and parts[0].isdigit():
+            subprocess.run(
+                ["pactl", "set-sink-input-volume", parts[0], "100%"],
+                check=False,
+                timeout=4,
+            )
+
+
 def set_volume(
     percent: int | float, unmute: bool = True, sink_target: str | None = None
 ) -> dict:
-    pct = max(0, min(100, int(round(float(percent))))
+    pct = max(0, min(100, int(round(float(percent)))))
     sink = resolve_sink(sink_target)
     subprocess.run(
         ["pactl", "set-sink-volume", sink, f"{pct}%"],
@@ -109,16 +131,20 @@ def set_volume(
             check=False,
             timeout=4,
         )
+    resolved = sink if not sink.startswith("@") else resolve_sink(sink_target)
+    if resolved and not resolved.startswith("@"):
+        _normalize_sink_input_volumes(resolved)
     return read_status(sink_target)
 
 
-def set_muted(muted: bool) -> dict:
+def set_muted(muted: bool, sink_target: str | None = None) -> dict:
+    sink = resolve_sink(sink_target)
     subprocess.run(
-        ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "1" if muted else "0"],
+        ["pactl", "set-sink-mute", sink, "1" if muted else "0"],
         check=False,
         timeout=4,
     )
-    return read_status()
+    return read_status(sink_target)
 
 
 def main() -> int:
@@ -133,11 +159,9 @@ def main() -> int:
         print(json.dumps(set_volume(sys.argv[2], sink_target=sink)))
         return 0
     if sys.argv[1] in {"mute"}:
-        print(
-            json.dumps(
-                set_muted(len(sys.argv) > 2 and sys.argv[2] in ("1", "true", "yes", "on"))
-            )
-        )
+        muted = len(sys.argv) > 2 and sys.argv[2] in ("1", "true", "yes", "on")
+        sink = sys.argv[3] if len(sys.argv) > 3 else None
+        print(json.dumps(set_muted(muted, sink_target=sink)))
         return 0
     if sys.argv[1] in {"status", "get"}:
         sink = sys.argv[2] if len(sys.argv) > 2 else None

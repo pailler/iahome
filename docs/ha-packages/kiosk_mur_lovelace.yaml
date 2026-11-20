@@ -89,7 +89,7 @@ input_number:
     initial: 50
 
 rest:
-  - resource: "http://192.168.1.56:8765/audio"
+  - resource: "http://192.168.1.56:8765/audio?sink=hdmi"
     method: GET
     scan_interval: 20
     timeout: 10
@@ -208,6 +208,9 @@ automation:
       - platform: state
         entity_id: input_number.mural_pi_bluetooth_volume
     condition:
+      - condition: state
+        entity_id: input_boolean.mural_pi_bluetooth_bose
+        state: "on"
       - condition: template
         value_template: >-
           {{ trigger.from_state is not none
