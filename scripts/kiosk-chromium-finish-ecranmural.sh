@@ -12,20 +12,41 @@ page_ok() {
   python3 "$PY_LOAD" "$PATH_VIEW" 2>/dev/null | grep -q '"ready": true'
 }
 echo "finish-ecranmural: $PATH_VIEW $(date)" >>"$LOG"
+uptime_s=$(awk '{print int($1)}' /proc/uptime)
+MAX_ATTEMPTS=25
+SLEEP_S=2
+RELOAD_AT="4 10"
+if [ "$uptime_s" -lt 240 ]; then
+  MAX_ATTEMPTS=45
+  SLEEP_S=3
+  RELOAD_AT="22 38"
+  echo "finish-ecranmural: grace boot ${uptime_s}s — pas de reload CDP précoce" >>"$LOG"
+fi
 reloads=0
-for attempt in $(seq 1 25); do
+for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   if page_ok; then
     break
   fi
-  if [ "$attempt" -eq 4 ] || [ "$attempt" -eq 10 ]; then
-    echo "finish-ecranmural: reload CDP (tentative $attempt)" >>"$LOG"
-    python3 "$PY_RELOAD" "$PATH_VIEW" >>"$LOG" 2>&1 || true
-    reloads=$((reloads + 1))
-  fi
-  sleep 2
+  for r in $RELOAD_AT; do
+    if [ "$attempt" -eq "$r" ]; then
+      echo "finish-ecranmural: reload CDP (tentative $attempt)" >>"$LOG"
+      python3 "$PY_RELOAD" "$PATH_VIEW" >>"$LOG" 2>&1 || true
+      reloads=$((reloads + 1))
+    fi
+  done
+  sleep "$SLEEP_S"
 done
 if ! page_ok; then
-  echo "finish-ecranmural: échec visuel après ${reloads} reload(s)" >>"$LOG"
+  echo "finish-ecranmural: échec visuel après ${reloads} reload(s) — return-ha" >>"$LOG"
+  "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" >>"$LOG" 2>&1 || true
+  sleep 12
+  for attempt in $(seq 1 20); do
+    page_ok && break
+    sleep 2
+  done
+fi
+if ! page_ok; then
+  echo "finish-ecranmural: échec final visuel" >>"$LOG"
   return 1 2>/dev/null || exit 1
 fi
 if [[ "$PATH_VIEW" == *ecranmural* ]]; then

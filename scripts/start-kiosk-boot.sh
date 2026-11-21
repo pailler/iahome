@@ -11,6 +11,9 @@ if [ -f "$LOG" ] && grep -q $'\0' "$LOG" 2>/dev/null; then
 fi
 exec >>"$LOG" 2>&1
 echo "=== start-kiosk-boot $(date) ==="
+BOOT_FLAG=/tmp/kiosk-boot-in-progress
+touch "$BOOT_FLAG"
+trap 'rm -f "$BOOT_FLAG"' EXIT
 
 . "$(dirname "$0")/kiosk-session-env.sh"
 CONF="${HOME}/.config/ha-kiosk.env"
@@ -21,7 +24,8 @@ PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
 STAMP="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kiosk-boot-once"
 if [ -f "$STAMP" ]; then
   if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
-    if "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 3 1; then
+    if "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 15 2; then
+      "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" || true
       echo "kiosque déjà initialisé cette session (page HA OK)"
       exit 0
     fi
@@ -95,7 +99,7 @@ pkill -x onboard 2>/dev/null || true
 
 if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
   pkill -f 'firefox-esr.*kiosk-profile' 2>/dev/null || true
-  nohup "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" </dev/null >>"$LOG" 2>&1 &
+  "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
 elif [ "${KIOSK_LEGACY:-0}" = "1" ]; then
   if ! pgrep -f "ha-kiosk-legacy\\.sh" >/dev/null 2>&1; then
     nohup "${HOME}/bin/ha-kiosk-legacy.sh" </dev/null >>"$LOG" 2>&1 &
@@ -128,10 +132,13 @@ for _ in $(seq 1 90); do
     "${HOME}/bin/kiosk-prune-extra-firefox.sh" || true
     sleep 1
   fi
-  echo "kiosque OK (page HA chargée)"
   if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
-    "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" || "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+    if ! "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW"; then
+      echo "finish-ecranmural échoué — retry loop"
+      continue
+    fi
   fi
+  echo "kiosque OK (page HA chargée + visuel)"
   touch "$STAMP"
   "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
   if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then

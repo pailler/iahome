@@ -18,6 +18,10 @@ if command -v wtype >/dev/null 2>&1; then
   sleep 0.3
   wtype -k F11 2>/dev/null || true
 fi
+if [ -f /tmp/kiosk-boot-in-progress ] || pgrep -f start-kiosk-boot\\.sh >/dev/null 2>&1; then
+  echo "postlaunch: boot kiosque en cours — skip finish-ecranmural $(date)" >>"${HOME}/kiosk.log" 2>&1
+  exit 0
+fi
 PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
 "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" || true
 exit 0
