@@ -29,6 +29,16 @@ rasp5_kiosk_navigate:
   payload: >-
     {"url": {{ url | default(path, true) | tojson }}{% if mute_local is defined and mute_local in [true, 'true', 'True', 'on', 'yes', 1, 1.0] %}, "mute_local": true{% endif %}}
 
+rasp5_kiosk_audio_reset:
+  url: "http://192.168.1.56:8765/audio-reset"
+  method: POST
+  timeout: 130
+  headers:
+    Authorization: !secret rasp5_kiosk_http_authorization
+    Content-Type: "application/json"
+  payload: >-
+    {"mode": {{ mode | default('tablet') | tojson }}, "volume_percent": {{ volume_percent | int(85) }} }
+
 rasp5_kiosk_set_pi_volume:
   url: "http://192.168.1.56:8765/audio"
   method: POST
@@ -36,7 +46,7 @@ rasp5_kiosk_set_pi_volume:
   headers:
     Authorization: !secret rasp5_kiosk_http_authorization
     Content-Type: "application/json"
-  payload: '{"volume_percent": {{ volume_percent | int }}, "sink": "hdmi"}'
+  payload: '{"volume_percent": {{ volume_percent | int }}, "sink": "tablet"}'
 
 rasp5_kiosk_set_pi_bluetooth_volume:
   url: "http://192.168.1.56:8765/audio"
@@ -82,7 +92,7 @@ rasp5_kiosk_bluetooth_bose:
     Authorization: !secret rasp5_kiosk_http_authorization
     Content-Type: "application/json"
   payload: >-
-    {"enabled": {% if enabled is defined and enabled in [true, 'true', 'True', 'on', 'yes', 1, 1.0] %}true{% else %}false{% endif %}}
+    {"enabled": {% if enabled is defined and enabled in [true, 'true', 'True', 'on', 'yes', 1, 1.0] %}true{% else %}false{% endif %}{% if volume_percent is defined %}, "volume_percent": {{ volume_percent | int(40) }}{% endif %}}
 
 rasp5_kiosk_site_bose_play:
   url: "http://192.168.1.56:8765/site-bose"

@@ -17,6 +17,11 @@ if command -v wlr-randr >/dev/null 2>&1; then
 fi
 [ "$hdmi_on" -eq 0 ] && KIOSK_DISPLAY_WAKE_SOFT=1 "${HOME}/bin/kiosk-mural-keep-display-awake.sh" 2>/dev/null || true
 
+# YouTube / site protégé : pas de test ecranmural ni relance (sinon la vidéo repart du début).
+if "${HOME}/bin/kiosk-hourly-is-protected.sh" 2>/dev/null; then
+  exit 0
+fi
+
 PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
 if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
   if [ -x "${HOME}/bin/kiosk-chromium-cdp-ha-page-loaded.py" ]; then
@@ -32,12 +37,6 @@ if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
       exit 0
     fi
   fi
-fi
-
-if "${HOME}/bin/kiosk-hourly-is-protected.sh" 2>/dev/null && [ -s "${HOME}/.kiosk-youtube-active" ]; then
-  yt=$(head -1 "${HOME}/.kiosk-youtube-active")
-  echo "$(date '+%F %T') recover: relance YouTube protégé" >>"$LOG"
-  "${HOME}/bin/kiosk-youtube-chromium.sh" "$yt" >>"$LOG" 2>&1 && exit 0
 fi
 
 echo "$(date '+%F %T') recover: return-ha ecranmural" >>"$LOG"
