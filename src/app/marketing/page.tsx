@@ -141,13 +141,13 @@ export default function MarketingPage() {
             />
             <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up-delayed mt-4">
               <Link
-                href="https://iahome.fr/applications"
+                href="https://iahome.fr/applis"
                 className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-8 py-4 rounded-lg font-bold text-lg transition-all transform hover:scale-105 shadow-lg"
               >
                 Commencer Maintenant →
               </Link>
               <Link
-                href="/applications"
+                href="/applis"
                 className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all"
               >
                 Voir Tous les Services
@@ -415,7 +415,7 @@ export default function MarketingPage() {
 
           <div className="text-center mt-12">
             <Link
-              href="/applications"
+              href="/applis"
               className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all"
             >
               Voir Tous les Services

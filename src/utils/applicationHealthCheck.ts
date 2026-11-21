@@ -8,6 +8,55 @@ import { APPRENDRE_AUTREMENT_INTERNAL_URL } from '@/utils/apprendreAutrementProx
 import { RESAS_SYSTEM_INTERNAL_URL } from '@/utils/resasSystemProxy';
 import { REVEIL_INTERNAL_URL } from '@/utils/reveilProxy';
 
+const IAHOME_APP_INTERNAL =
+  (process.env.IAHOME_INTERNAL_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+
+/** Sondes depuis le conteneur iahome-app (évite faux 404 tunnel / HEAD sur Gradio). */
+const INTERNAL_PROBE_BY_SLUG: Record<string, string> = {
+  photomaker: process.env.PHOTOMAKER_INTERNAL_URL || 'http://host.docker.internal:7881/',
+  birefnet: process.env.BIREFNET_INTERNAL_URL || 'http://host.docker.internal:7882/',
+  'animagine-xl': process.env.ANIMAGINE_INTERNAL_URL || 'http://host.docker.internal:7883/',
+  'florence-2': process.env.FLORENCE2_INTERNAL_URL || 'http://host.docker.internal:7884/',
+  musetalk: process.env.MUSETALK_INTERNAL_URL || 'http://host.docker.internal:7886/healthz',
+  'photo-vivante':
+    process.env.PHOTO_VIVANTE_INTERNAL_URL || 'http://host.docker.internal:7887/',
+  tts: process.env.TTS_INTERNAL_URL || 'http://host.docker.internal:8101/',
+  pdf: process.env.PDF_INTERNAL_URL || 'http://host.docker.internal:8086/',
+  vote: process.env.VOTE_INTERNAL_URL || 'http://iahome-vote:7890/health',
+  metube: process.env.METUBE_INTERNAL_URL || 'http://metube-iahome:8081/',
+  psitransfer: process.env.PSITRANSFER_INTERNAL_URL || 'http://psitransfer-iahome:3000/',
+  librespeed: process.env.LIBRESPEED_INTERNAL_URL || 'http://librespeed-iahome:80/',
+  qrcodes: process.env.QRCODES_INTERNAL_URL || 'http://qrcodes-iahome:7006/',
+  ruinedfooocus: RUINEDFOOOCUS_INTERNAL_URL,
+  stablediffusion: STABLEDIFFUSION_INTERNAL_URL,
+  comfyui: process.env.COMFYUI_INTERNAL_URL || 'http://host.docker.internal:8188/system_stats',
+  'apprendre-autrement': APPRENDRE_AUTREMENT_INTERNAL_URL,
+  'reveil-intelligent': REVEIL_INTERNAL_URL,
+  'resas-system': RESAS_SYSTEM_INTERNAL_URL,
+  favoris: process.env.FAVORIS_INTERNAL_URL || 'http://iahome-favoris:3004/',
+  whisper: process.env.WHISPER_INTERNAL_URL || 'http://host.docker.internal:8093/',
+  'home-assistant':
+    process.env.HOMEASSISTANT_INTERNAL_URL || 'http://host.docker.internal:8123/',
+  homeassistant:
+    process.env.HOMEASSISTANT_INTERNAL_URL || 'http://host.docker.internal:8123/',
+};
+
+/** Landings servies par Next : sonde locale avec en-tête Host (même logique que cloudflared). */
+const LANDING_HOST_BY_SLUG: Record<string, string> = {
+  photobooth: 'photobooth.iahome.fr',
+  'code-learning': 'code-learning.iahome.fr',
+  ruinedfooocus: 'ruinedfooocus.iahome.fr',
+  stablediffusion: 'stablediffusion.iahome.fr',
+  'detecteur-ia': 'detecteur-ia.iahome.fr',
+  administration: 'administration.iahome.fr',
+  'animagine-xl': 'animaginexl.iahome.fr',
+  birefnet: 'birefnet.iahome.fr',
+  'florence-2': 'florence2.iahome.fr',
+  reveil: 'reveil.iahome.fr',
+  'resas-system': 'resas.iahome.fr',
+  'apprendre-autrement': 'apprendre-autrement.iahome.fr',
+};
+
 const MODULE_URLS: Record<string, string> = {
   librespeed: 'https://librespeed.iahome.fr',
   metube: 'https://iahome.fr/metube',
@@ -39,7 +88,7 @@ const MODULE_URLS: Record<string, string> = {
   musetalk: 'https://musetalk.iahome.fr',
   'photo-vivante': 'https://photo-vivante.iahome.fr',
   'florence-2': 'https://florence2.iahome.fr',
-  vote: 'https://vote.iahome.fr',
+  vote: 'https://vote.iahome.fr/health',
   'reveil-intelligent': REVEIL_INTERNAL_URL,
   tts: 'https://tts.iahome.fr',
   'resas-system': RESAS_SYSTEM_INTERNAL_URL,
@@ -429,20 +478,79 @@ export async function checkApplicationUrl(
     hostname.replace(/^www\./, '').replace(/\.iahome\.fr$/, '') ||
     'health-check';
 
+  const startTime = Date.now();
+
+  const internalProbe = INTERNAL_PROBE_BY_SLUG[moduleSlug];
+  if (internalProbe) {
+    try {
+      const internalResp = await fetchWithTimeout(internalProbe, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IAHome-Health-Checker/1.0)' },
+      });
+      const responseTime = Date.now() - startTime;
+      if (isReachableAppStatus(internalResp.status)) {
+        return {
+          isValid: true,
+          statusCode: internalResp.status,
+          responseTime,
+          gateOk: true,
+          originOk: true,
+        };
+      }
+    } catch {
+      // continue with public URL + landing probe
+    }
+  }
+
+  const landingHost = LANDING_HOST_BY_SLUG[moduleSlug];
+  if (landingHost) {
+    try {
+      const landingResp = await fetchWithTimeout(`${IAHOME_APP_INTERNAL}/`, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          Host: landingHost,
+          'User-Agent': 'Mozilla/5.0 (compatible; IAHome-Health-Checker/1.0)',
+        },
+      });
+      const responseTime = Date.now() - startTime;
+      if (isReachableAppStatus(landingResp.status)) {
+        return {
+          isValid: true,
+          statusCode: landingResp.status,
+          responseTime,
+          originOk: true,
+        };
+      }
+    } catch {
+      // continue with public URL
+    }
+  }
+
   if (isWorkerTokenGatedHost(hostname)) {
     return checkTokenGatedSubdomain(url, moduleSlug);
   }
 
-  const startTime = Date.now();
-
-  try {
-    const response = await fetchWithTimeout(url, {
-      method: 'HEAD',
+  const fetchProbe = async (method: 'HEAD' | 'GET') =>
+    fetchWithTimeout(url, {
+      method,
       redirect: 'follow',
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; IAHome-Health-Checker/1.0)',
+        Accept: 'text/html,application/json,*/*',
       },
     });
+
+  try {
+    let response = await fetchProbe('HEAD');
+    if (
+      response.status === 404 ||
+      response.status === 405 ||
+      response.status === 403
+    ) {
+      response = await fetchProbe('GET');
+    }
 
     const responseTime = Date.now() - startTime;
     const isCloudflareErrorCode = isCloudflareEdgeError(response.status);

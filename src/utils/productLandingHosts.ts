@@ -106,6 +106,38 @@ export const DETECTEUR_IA_PUBLIC_HOSTS = [
 
 ] as const;
 
+export const QRCODES_PUBLIC_HOSTS = ['qrcodes.iahome.fr', 'www.qrcodes.iahome.fr'] as const;
+
+export const FAVORIS_PUBLIC_HOSTS = ['favoris.iahome.fr', 'www.favoris.iahome.fr'] as const;
+
+export const TTS_PUBLIC_HOSTS = ['tts.iahome.fr', 'www.tts.iahome.fr'] as const;
+
+export const PHOTOMAKER_PUBLIC_HOSTS = ['photomaker.iahome.fr', 'www.photomaker.iahome.fr'] as const;
+
+export const PDF_PUBLIC_HOSTS = ['pdf.iahome.fr', 'www.pdf.iahome.fr'] as const;
+
+export const ADMINISTRATION_PUBLIC_HOSTS = [
+  'administration.iahome.fr',
+  'www.administration.iahome.fr',
+] as const;
+
+export const ANIMAGINEXL_PUBLIC_HOSTS = [
+  'animaginexl.iahome.fr',
+  'www.animaginexl.iahome.fr',
+] as const;
+
+export const BIREFNET_PUBLIC_HOSTS = ['birefnet.iahome.fr', 'www.birefnet.iahome.fr'] as const;
+
+export const FLORENCE2_PUBLIC_HOSTS = [
+  'florence2.iahome.fr',
+  'www.florence2.iahome.fr',
+] as const;
+
+export const HOMEASSISTANT_PUBLIC_HOSTS = [
+  'homeassistant.iahome.fr',
+  'www.homeassistant.iahome.fr',
+] as const;
+
 
 
 /** Landing SEO publique Code Learning */
@@ -236,6 +268,52 @@ export const DETECTEUR_IA_LANDING_URL = DETECTEUR_IA_PUBLIC_ORIGIN;
 export const DETECTEUR_IA_APP_URL = '/ai-detector';
 export const DETECTEUR_IA_CARD_URL = 'https://iahome.fr/card/ai-detector';
 
+export const QRCODES_PUBLIC_ORIGIN = 'https://qrcodes.iahome.fr';
+export const QRCODES_LANDING_URL = QRCODES_PUBLIC_ORIGIN;
+export const QRCODES_APP_URL = 'https://iahome.fr/qrcodes';
+export const QRCODES_CARD_URL = 'https://iahome.fr/card/qrcodes';
+
+export const FAVORIS_PUBLIC_ORIGIN = 'https://favoris.iahome.fr';
+export const FAVORIS_LANDING_URL = FAVORIS_PUBLIC_ORIGIN;
+export const FAVORIS_APP_URL = 'https://favoris.iahome.fr';
+export const FAVORIS_CARD_URL = 'https://iahome.fr/card/favoris';
+
+export const TTS_PUBLIC_ORIGIN = 'https://tts.iahome.fr';
+export const TTS_LANDING_URL = TTS_PUBLIC_ORIGIN;
+export const TTS_APP_URL = '/tts';
+export const TTS_CARD_URL = 'https://iahome.fr/card/tts';
+export const PHOTOMAKER_CARD_URL = 'https://iahome.fr/card/photomaker';
+
+export const PDF_PUBLIC_ORIGIN = 'https://pdf.iahome.fr';
+export const PDF_LANDING_URL = PDF_PUBLIC_ORIGIN;
+export const PDF_APP_URL = 'https://iahome.fr/pdf';
+export const PDF_CARD_URL = 'https://iahome.fr/card/pdf';
+
+export const ADMINISTRATION_PUBLIC_ORIGIN = 'https://administration.iahome.fr';
+export const ADMINISTRATION_LANDING_URL = ADMINISTRATION_PUBLIC_ORIGIN;
+export const ADMINISTRATION_APP_URL = '/administration';
+export const ADMINISTRATION_CARD_URL = 'https://iahome.fr/card/administration';
+
+export const ANIMAGINEXL_PUBLIC_ORIGIN = 'https://animaginexl.iahome.fr';
+export const ANIMAGINEXL_LANDING_URL = ANIMAGINEXL_PUBLIC_ORIGIN;
+export const ANIMAGINEXL_APP_URL = '/animagine-xl';
+export const ANIMAGINEXL_CARD_URL = 'https://iahome.fr/card/animagine-xl';
+
+export const BIREFNET_PUBLIC_ORIGIN = 'https://birefnet.iahome.fr';
+export const BIREFNET_LANDING_URL = BIREFNET_PUBLIC_ORIGIN;
+export const BIREFNET_APP_URL = '/birefnet';
+export const BIREFNET_CARD_URL = 'https://iahome.fr/card/birefnet';
+
+export const FLORENCE2_PUBLIC_ORIGIN = 'https://florence2.iahome.fr';
+export const FLORENCE2_LANDING_URL = FLORENCE2_PUBLIC_ORIGIN;
+export const FLORENCE2_APP_URL = '/florence-2';
+export const FLORENCE2_CARD_URL = 'https://iahome.fr/card/florence-2';
+
+export const HOMEASSISTANT_PUBLIC_ORIGIN = 'https://homeassistant.iahome.fr';
+export const HOMEASSISTANT_LANDING_URL = HOMEASSISTANT_PUBLIC_ORIGIN;
+export const HOMEASSISTANT_APP_URL = 'https://iahome.fr/home-assistant';
+export const HOMEASSISTANT_CARD_URL = 'https://iahome.fr/card/home-assistant';
+
 
 
 /** Hôtes landing produit sans chrome IAHome global */
@@ -263,6 +341,24 @@ export const PRODUCT_LANDING_PUBLIC_HOSTS = [
   ...STABLEDIFFUSION_PUBLIC_HOSTS,
 
   ...DETECTEUR_IA_PUBLIC_HOSTS,
+
+  ...QRCODES_PUBLIC_HOSTS,
+
+  ...FAVORIS_PUBLIC_HOSTS,
+
+  ...TTS_PUBLIC_HOSTS,
+
+  ...PDF_PUBLIC_HOSTS,
+
+  ...ADMINISTRATION_PUBLIC_HOSTS,
+
+  ...ANIMAGINEXL_PUBLIC_HOSTS,
+
+  ...BIREFNET_PUBLIC_HOSTS,
+
+  ...FLORENCE2_PUBLIC_HOSTS,
+
+  ...HOMEASSISTANT_PUBLIC_HOSTS,
 
 ] as const;
 
@@ -362,6 +458,46 @@ export function isDetecteurIaPublicHost(host: string): boolean {
 
   return (DETECTEUR_IA_PUBLIC_HOSTS as readonly string[]).includes(host);
 
+}
+
+export function isQrcodesPublicHost(host: string): boolean {
+  return (QRCODES_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isFavorisPublicHost(host: string): boolean {
+  return (FAVORIS_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isTtsPublicHost(host: string): boolean {
+  return (TTS_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isPhotomakerPublicHost(host: string): boolean {
+  return (PHOTOMAKER_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isPdfPublicHost(host: string): boolean {
+  return (PDF_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isAdministrationPublicHost(host: string): boolean {
+  return (ADMINISTRATION_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isAnimagineXlPublicHost(host: string): boolean {
+  return (ANIMAGINEXL_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isBirefnetPublicHost(host: string): boolean {
+  return (BIREFNET_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isFlorence2PublicHost(host: string): boolean {
+  return (FLORENCE2_PUBLIC_HOSTS as readonly string[]).includes(host);
+}
+
+export function isHomeAssistantPublicHost(host: string): boolean {
+  return (HOMEASSISTANT_PUBLIC_HOSTS as readonly string[]).includes(host);
 }
 
 

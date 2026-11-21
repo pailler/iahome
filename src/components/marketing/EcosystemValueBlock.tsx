@@ -3,9 +3,14 @@ import {
   getValueProposition,
   USE_CASES_SECTION_SUBTITLE,
   USE_CASES_SECTION_TITLE,
+  type ValuePropositionContent,
   type ValuePropositionVariant,
 } from '@/data/ecosystemValueProposition';
 import { AUDIENCE_SEGMENTS } from '@/data/audienceSegments';
+
+type HeroContentOverride = Partial<
+  Pick<ValuePropositionContent, 'eyebrow' | 'headline' | 'headlineAccent' | 'subheadline' | 'oneLiner' | 'proofLine'>
+>;
 
 type EcosystemValueBlockProps = {
   variant?: ValuePropositionVariant;
@@ -19,6 +24,9 @@ type EcosystemValueBlockProps = {
   pillarsOnly?: boolean;
   /** Cas d'utilisation concrets — prioritaire sur pillarsOnly pour le marketing. */
   useCasesOnly?: boolean;
+  contentOverride?: HeroContentOverride;
+  heroTitleScale?: 'default' | 'compact';
+  heroHeadingLevel?: 'h1' | 'h2';
   primaryCta?: { href: string; label: string };
   secondaryCta?: { href: string; label: string };
   className?: string;
@@ -34,12 +42,15 @@ export default function EcosystemValueBlock({
   showProof = true,
   pillarsOnly = false,
   useCasesOnly = false,
+  contentOverride,
+  heroTitleScale = 'default',
+  heroHeadingLevel = 'h1',
   primaryCta,
   secondaryCta,
   className = '',
   children,
 }: EcosystemValueBlockProps) {
-  const vp = getValueProposition(variant);
+  const vp = { ...getValueProposition(variant), ...contentOverride };
 
   if (useCasesOnly || pillarsOnly) {
     const items = useCasesOnly ? vp.useCases : vp.pillars;
@@ -102,7 +113,9 @@ export default function EcosystemValueBlock({
   const isDark = theme === 'dark';
 
   const titleClass = isHero
-    ? 'text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-4 ' +
+    ? (heroTitleScale === 'compact'
+        ? 'text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight mb-4 '
+        : 'text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-4 ') +
       (isDark
         ? 'text-white'
         : 'bg-gradient-to-r from-yellow-800 via-green-800 to-green-900 bg-clip-text text-transparent')
@@ -137,15 +150,27 @@ export default function EcosystemValueBlock({
       <p className={eyebrowClass}>{vp.eyebrow}</p>
 
       {isHero ? (
-        <h1 className={titleClass}>
-          {vp.headline}
-          {vp.headlineAccent && (
-            <>
-              <br />
-              <span className={accentClass}>{vp.headlineAccent}</span>
-            </>
-          )}
-        </h1>
+        heroHeadingLevel === 'h2' ? (
+          <h2 className={titleClass}>
+            {vp.headline}
+            {vp.headlineAccent && (
+              <>
+                <br />
+                <span className={accentClass}>{vp.headlineAccent}</span>
+              </>
+            )}
+          </h2>
+        ) : (
+          <h1 className={titleClass}>
+            {vp.headline}
+            {vp.headlineAccent && (
+              <>
+                <br />
+                <span className={accentClass}>{vp.headlineAccent}</span>
+              </>
+            )}
+          </h1>
+        )
       ) : (
         <h2 className={titleClass}>
           {vp.headline}{' '}

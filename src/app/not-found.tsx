@@ -37,7 +37,7 @@ export default function NotFound() {
           </Link>
           
           <Link
-            href="/applications"
+            href="/applis"
             className="block w-full border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors"
           >
             Voir les applications

@@ -1,8 +1,24 @@
 /** Chemin canonique du catalogue unifié (outils + IA générative). */
 export const APPLIS_PATH = '/applis';
 
+/** Hub formations (nav Former, SEO, e-mails). */
+export const FORMATION_PATH = '/formation';
+
+/** Query pour le volet Particuliers sur la page formation (aide aux débutants). */
+export const FORMATION_AUDIENCE_PARTICULIERS = 'particuliers' as const;
+
+export const PARTICULIERS_AIDE_PATH = '/aide-aux-debutants';
+
+export const PARTICULIERS_FORMATION_PATH = `${FORMATION_PATH}?audience=${FORMATION_AUDIENCE_PARTICULIERS}`;
+
+/** URL absolue du catalogue (e-mails, JSON-LD, templates HTML). */
+export const APPLIS_ABSOLUTE_URL = `https://iahome.fr${APPLIS_PATH}`;
+
+export const ESSENTIELS_PATH = '/essentiels';
+
 export const APPLIS_IA_SECTION = `${APPLIS_PATH}#applis-ia-generatives`;
 export const APPLIS_OUTILS_SECTION = `${APPLIS_PATH}#applis-outils`;
+export const ESSENTIELS_CATALOG_HREF = ESSENTIELS_PATH;
 
 export const APPLIS_BREADCRUMB = {
   label: 'Applications',
@@ -12,10 +28,14 @@ export const APPLIS_BREADCRUMB = {
 /** Libellé du menu principal pour le catalogue. */
 export const APPLIS_NAV_LABEL = 'Applications';
 
+/** Entrée du bouton Applications (header) — hub de choix avant le catalogue. */
+export const APPLIS_NAV_PATH = '/applis/choisir';
+export const APPLIS_CHOISIR_PATH = APPLIS_NAV_PATH;
+
 /** Navigation principale — volet Entreprises. */
 export const ENTREPRISES_HUB_LABEL = 'Entreprises';
 
-export const ENTREPRISES_FORMER_PATH = '/entreprises/former';
+export const ENTREPRISES_FORMER_PATH = FORMATION_PATH;
 export const ENTREPRISES_FORMER_LABEL = 'Former';
 
 export const ENTREPRISES_DEVELOPPER_PATH = '/entreprises/developper';
@@ -37,7 +57,7 @@ export const ENTREPRISES_DEVELOPPER_BREADCRUMB = {
 } as const;
 
 /** Navigation principale — volet Particuliers / aide à l'utilisation. */
-export const PARTICULIERS_NAV_PATH = '/aide-aux-debutants';
+export const PARTICULIERS_NAV_PATH = PARTICULIERS_AIDE_PATH;
 export const PARTICULIERS_NAV_LABEL = 'Particuliers';
 
 export const PARTICULIERS_BREADCRUMB = {

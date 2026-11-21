@@ -67,7 +67,7 @@ export default function AboutPage() {
                 Découvrir nos formations
               </Link>
               <Link
-                href="/applications"
+                href="/applis"
                 className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-medium transition-colors"
               >
                 Voir nos applications

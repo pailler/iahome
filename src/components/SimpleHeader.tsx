@@ -8,6 +8,7 @@ import { useCustomAuth } from '../hooks/useCustomAuth';
 import TokenBalance from './TokenBalance';
 import TokenBalanceLink from './TokenBalanceLink';
 import { useTokenContext } from '../contexts/TokenContext';
+import { APPLIS_IA_SECTION } from '@/utils/siteNavigation';
 
 export default function SimpleHeader() {
   const router = useRouter();
@@ -80,7 +81,7 @@ export default function SimpleHeader() {
                 ⭐ Essentielles
               </Link>
               <Link 
-                href="/applications" 
+                href={APPLIS_IA_SECTION} 
                 className="font-medium text-white hover:text-blue-100 transition-colors px-1.5 py-1 rounded-lg border-2 border-yellow-300/50 text-xs relative"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -186,7 +187,7 @@ export default function SimpleHeader() {
               ⭐ Applis essentielles
             </Link>
             <Link 
-              href="/applications" 
+              href={APPLIS_IA_SECTION} 
               className="font-medium text-white hover:text-blue-100 transition-colors px-3 py-2 rounded-lg border-2 border-yellow-300/50"
             >
               ⭐ Applis IA
@@ -311,9 +312,9 @@ export default function SimpleHeader() {
                   <span className="relative z-10">⭐ Applis essentielles</span>
                 </Link>
                 <Link
-                  href="/applications"
+                  href={APPLIS_IA_SECTION}
                   className={`relative block px-4 py-3 transition-all duration-300 rounded-lg font-semibold border-2 ${
-                    pathname === '/applications' || pathname?.startsWith('/applications/')
+                    pathname === '/applis' || pathname?.startsWith('/applis/') || pathname === '/applications' || pathname?.startsWith('/applications/')
                       ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.5)]'
                       : 'border-cyan-500/40 bg-cyan-500/5 text-white hover:border-cyan-400 hover:bg-cyan-400/10 hover:text-cyan-300 hover:shadow-[0_0_10px_rgba(34,211,238,0.3)]'
                   }`}

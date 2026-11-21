@@ -28,7 +28,7 @@ const ARTICLE_CONTENT = `
   <p>Concrètement, sur une même journée, je peux enchaîner une <a href="/card/whisper">transcription</a>, un passage sur un <a href="/card/pdf">PDF</a> pour en tirer l’essentiel, et une image pour le visuel — sans multiplier les contextes. Ce n’est pas magique : certains fichiers lourds restent pénibles, et il y a toujours un cas limite (le scan baveux, l’audio saturé…). La différence, c’est que je ne repars pas de zéro à chaque fois.</p>
 
   <h2>Pourquoi j’en parle ici</h2>
-  <p>On a construit <a href="https://iahome.fr">IAHome</a> avec cette frustration en tête : une <a href="/applications">plateforme d’applications</a> en français, pensée pour qu’on arrête de jongler entre dix services pour un seul livrable. Ce n’est pas une promesse de tout remplacer du jour au lendemain — plutôt une manière de <strong>recentrer</strong> le travail sur le fond plutôt que sur la logistique des onglets.</p>
+  <p>On a construit <a href="https://iahome.fr">IAHome</a> avec cette frustration en tête : une <a href="/applis">plateforme d’applications</a> en français, pensée pour qu’on arrête de jongler entre dix services pour un seul livrable. Ce n’est pas une promesse de tout remplacer du jour au lendemain — plutôt une manière de <strong>recentrer</strong> le travail sur le fond plutôt que sur la logistique des onglets.</p>
   <p>Si vous vous reconnaissez dans le tableau des six onglets, le blog suivra sur le même ton : retours d’usage, limites honnêtes, trucs qui marchent (ou pas). Pas de liste « 12 astuces incroyables » — plutôt des notes de terrain.</p>
 
   <p class="article-note"><strong>Dernière mise à jour :</strong> 24 mars 2025 — article publié ; nous le compléterons si l’offre ou les applis évoluent.</p>

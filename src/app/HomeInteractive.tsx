@@ -428,7 +428,7 @@ export default function HomeInteractive() {
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link 
-                href="/applications" 
+                href="/applis" 
                 className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-medium transition-colors"
               >
                 Commencer maintenant

@@ -6,11 +6,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Fichiers de build
-# NOTE: on **garde** `.next/` dans le contexte Docker pour pouvoir builder l'image
-# en se basant sur un build Next.js fait sur la machine hôte (plus stable que `next build` dans Docker sur Windows).
-# Le cache interne reste ignoré via `.next/cache/`.
-out
+# Fichiers de build (genere dans l etape builder Docker)`r`n.next`r`nout
 dist
 build
 

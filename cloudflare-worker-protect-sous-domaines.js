@@ -40,6 +40,8 @@ const HOSTS_SKIP_DOCUMENT_TOKEN = new Set([
   'www.stablediffusion.iahome.fr',
   'detecteur-ia.iahome.fr',
   'www.detecteur-ia.iahome.fr',
+  'homeassistant.iahome.fr',
+  'www.homeassistant.iahome.fr',
 ]);
 
 /** Infra / hors apps utilisateur — laisser passer. */

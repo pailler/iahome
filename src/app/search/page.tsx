@@ -100,7 +100,7 @@ function SearchContent() {
           title: 'Applications IA',
           description: 'Découvrez notre collection d\'applications IA prêtes à l\'emploi',
           type: 'page' as const,
-          url: '/applications'
+          url: '/applis'
         },
         {
           id: 'formation',

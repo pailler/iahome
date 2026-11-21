@@ -5,7 +5,7 @@ import { getValueProposition } from '@/data/ecosystemValueProposition';
 const appsVp = getValueProposition('applications');
 
 export const metadata: Metadata = buildPageSeo({
-  path: '/applications',
+  path: '/applis',
   title: 'Applications IA — GPU CUDA dédié, zéro installation',
   description: `${appsVp.subheadline} ${appsVp.oneLiner}`,
   keywords: [

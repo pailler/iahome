@@ -17,6 +17,7 @@ services:
       - PSITRANSFER_INTERNAL_URL=${PSITRANSFER_INTERNAL_URL:-http://psitransfer-iahome:3000}
       - METUBE_INTERNAL_URL=${METUBE_INTERNAL_URL:-http://metube-iahome:8081}
       - CV_GENERATOR_INTERNAL_URL=${CV_GENERATOR_INTERNAL_URL:-http://host.docker.internal:3003}
+      - HOMEASSISTANT_INTERNAL_URL=${HOMEASSISTANT_INTERNAL_URL:-http://host.docker.internal:8123}
       - PORT=3000
       - HOSTNAME=0.0.0.0
     # Fichier d'env sur l'hôte (à côté de ce docker-compose).
@@ -41,8 +42,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 3G
-          cpus: '0.5'
+          memory: 4G
+          cpus: '1.0'
         reservations:
           memory: 512M
           cpus: '0.25'

@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
                           Accédez à "Mes applis"
                         </p>
                         <p style="color: #6b7280; margin: 0; font-size: 14px;">
-                          Cliquez sur <a href="https://iahome.fr/applications" style="color: #7c3aed; text-decoration: none; font-weight: 600;">"Mes applis"</a> dans la bannière en haut de la page pour voir les applis que vous avez visitées.
+                          Cliquez sur <a href="https://iahome.fr/applis" style="color: #7c3aed; text-decoration: none; font-weight: 600;">"Mes applis"</a> dans la bannière en haut de la page pour voir les applis que vous avez visitées.
                         </p>
                       </div>
                     </div>
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
                 </div>
                 
                 <div style="text-align: center; margin: 32px 0;">
-                  <a href="https://iahome.fr/applications" style="background-color: #7c3aed; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px; display: inline-block;">
+                  <a href="https://iahome.fr/applis" style="background-color: #7c3aed; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px; display: inline-block;">
                     Accéder à mes applications →
                   </a>
                 </div>

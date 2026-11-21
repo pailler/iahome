@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../utils/supabaseClient";
 import { useSession, useUser } from "@supabase/auth-helpers-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { loginHrefFromWindow } from '@/utils/loginRedirect';
 import Breadcrumb from '../../components/Breadcrumb';
+import { FORMATION_AUDIENCE_PARTICULIERS } from '@/utils/siteNavigation';
 import { getArticleImage } from '../../utils/articleImageGenerator';
 
 interface FormationArticle {
@@ -26,12 +27,20 @@ interface FormationArticle {
 
 export default function FormationPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [articles, setArticles] = useState<FormationArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [session, setSession] = useState<any>(null);
+
+  useEffect(() => {
+    const audience = searchParams.get('audience');
+    if (audience === FORMATION_AUDIENCE_PARTICULIERS) {
+      setCategoryFilter('Débutant');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     // Récupérer la session directement depuis Supabase

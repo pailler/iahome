@@ -161,7 +161,7 @@ export default function VoiceIsolationPage({ initialModule }: CardInteractivePro
 
         if (error) {
           console.error('Erreur chargement module:', error);
-          router.push('/applications');
+          router.push('/applis');
           return;
         }
 
@@ -170,7 +170,7 @@ export default function VoiceIsolationPage({ initialModule }: CardInteractivePro
         }
       } catch (error) {
         console.error('Erreur:', error);
-        router.push('/applications');
+        router.push('/applis');
       } finally {
         setLoading(false);
       }
@@ -199,7 +199,7 @@ export default function VoiceIsolationPage({ initialModule }: CardInteractivePro
         <div className="text-center">
           <p className="text-gray-600">Module non trouvé</p>
           <button 
-            onClick={() => router.push('/applications')}
+            onClick={() => router.push('/applis')}
             className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
           >
             Retour aux applications
@@ -217,7 +217,7 @@ export default function VoiceIsolationPage({ initialModule }: CardInteractivePro
           <Breadcrumb 
             items={[
               { label: 'Accueil', href: '/' },
-              { label: 'Applications', href: '/applications' },
+              { label: 'Applications', href: '/applis' },
               { label: card?.title || 'Chargement...' }
             ]}
           />

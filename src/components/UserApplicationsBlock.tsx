@@ -135,7 +135,7 @@ export default function UserApplicationsBlock() {
               Explorez le catalogue et lancez un service pour le retrouver ici.
             </p>
             <Link
-              href="/applications"
+              href="/applis"
               className="mt-5 inline-flex items-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-green-700"
             >
               Découvrir les applications →

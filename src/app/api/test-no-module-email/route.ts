@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
                 <div style="background-color: #f0f7ff; border-left: 4px solid #2563eb; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
                   <ol style="padding-left: 20px; margin: 0; color: #333333;">
                     <li style="margin-bottom: 10px;">
-                      <strong>1. Explorez nos modules :</strong> Rendez-vous sur notre page <a href="https://iahome.fr/applications" style="color: #2563eb; text-decoration: none;">Applications</a>
+                      <strong>1. Explorez nos modules :</strong> Rendez-vous sur notre page <a href="https://iahome.fr/applis" style="color: #2563eb; text-decoration: none;">Applications</a>
                       ou <a href="https://iahome.fr/modules" style="color: #2563eb; text-decoration: none;">Modules</a> pour découvrir la variété de nos outils IA.
                     </li>
                     <li style="margin-bottom: 10px;">
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
                   N'attendez plus, votre aventure IA commence maintenant !
                 </p>
                 <div style="text-align: center; margin-top: 30px;">
-                  <a href="https://iahome.fr/applications" style="background-color: #2563eb; color: #ffffff; padding: 12px 25px; border-radius: 5px; text-decoration: none; font-size: 16px; font-weight: bold;">
+                  <a href="https://iahome.fr/applis" style="background-color: #2563eb; color: #ffffff; padding: 12px 25px; border-radius: 5px; text-decoration: none; font-size: 16px; font-weight: bold;">
                     Découvrir les applications IA
                   </a>
                 </div>

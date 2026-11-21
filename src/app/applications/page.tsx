@@ -1,23 +1,51 @@
 'use client';
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "../../utils/supabaseClient";
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from "next/link";
 import { useCustomAuth } from '../../hooks/useCustomAuth';
 import ModuleCard from '../../components/ModuleCard';
 import EcosystemValueBlock from '../../components/marketing/EcosystemValueBlock';
 import GpuInfrastructureBlock from '../../components/marketing/GpuInfrastructureBlock';
 import FrenchTrustBlock from '../../components/marketing/FrenchTrustBlock';
-import AudienceSegmentsBlock from '../../components/marketing/AudienceSegmentsBlock';
-import {
-  AUDIENCE_EMPTY_REDIRECT,
-  AUDIENCE_SEGMENTS,
-  getApplicationAudienceSegment,
-  isAudienceSegmentId,
-  type AudienceSegmentId,
-} from '../../data/audienceSegments';
+import ApplisCatalogHub from '../../components/marketing/ApplisCatalogHub';
+import { ESSENTIELS_CATALOG_HREF } from '../../utils/siteNavigation';
 
 type OfferLevel = 'autonome' | 'accompagnement' | 'specialise';
+
+const OFFER_LEVELS: Array<{
+  id: OfferLevel;
+  title: string;
+  shortTitle: string;
+  description: string;
+  badge: string;
+  accent: string;
+}> = [
+  {
+    id: 'autonome',
+    title: 'IA prête à utiliser',
+    shortTitle: 'Autonomie',
+    description: 'Des applications ciblées avec un parcours direct pour obtenir rapidement un premier résultat.',
+    badge: 'Utilisation directe',
+    accent: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  },
+  {
+    id: 'accompagnement',
+    title: 'IA avec prise en main accompagnée',
+    shortTitle: 'Accompagnement',
+    description: 'Des outils plus créatifs ou professionnels, adaptés à un atelier guidé autour de votre projet.',
+    badge: 'Atelier et conseils',
+    accent: 'border-blue-300 bg-blue-50 text-blue-900',
+  },
+  {
+    id: 'specialise',
+    title: 'Création et réalisation spécialisées',
+    shortTitle: 'Sur mesure',
+    description: 'Des workflows avancés pour une vidéo, un prototype ou un objet 3D préparé selon votre besoin.',
+    badge: 'Projet personnalisé',
+    accent: 'border-purple-300 bg-purple-50 text-purple-900',
+  },
+];
 
 const AI_OFFER_LEVELS: Record<string, OfferLevel> = {
   whisper: 'autonome',
@@ -140,7 +168,6 @@ function getAiOfferNote(module: { id?: unknown; title?: string }): string {
 
 export default function Home() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [role, setRole] = useState<string | null>(null);
   const [selectedModules, setSelectedModules] = useState<any[]>([]);
@@ -149,17 +176,9 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [forceShowContent, setForceShowContent] = useState(false);
-  const [segmentFilter, setSegmentFilter] = useState<'all' | AudienceSegmentId>('all');
-
+  const [offerFilter, setOfferFilter] = useState<'all' | OfferLevel>('all');
   const [userSubscriptions, setUserSubscriptions] = useState<{[key: string]: boolean}>({});
   const [showScrollToTop, setShowScrollToTop] = useState(false);
-
-  useEffect(() => {
-    const segment = searchParams.get('segment');
-    if (isAudienceSegmentId(segment)) {
-      setSegmentFilter(segment);
-    }
-  }, [searchParams]);
 
   // Vérification de l'authentification (optionnelle pour cette page)
   useEffect(() => {
@@ -446,15 +465,15 @@ export default function Home() {
 
   const groupedModules = useMemo(
     () =>
-      AUDIENCE_SEGMENTS.map((segment) => ({
-        ...segment,
+      OFFER_LEVELS.map((offer) => ({
+        ...offer,
         modules: displayedModules.filter(
           (module) =>
-            getApplicationAudienceSegment(module) === segment.id &&
-            (segmentFilter === 'all' || segmentFilter === segment.id)
+            getAiOfferLevel(module) === offer.id &&
+            (offerFilter === 'all' || offerFilter === offer.id)
         ),
-      })).filter((segment) => segment.modules.length > 0 || segmentFilter === segment.id),
-    [displayedModules, segmentFilter]
+      })).filter((offer) => offer.modules.length > 0),
+    [displayedModules, offerFilter]
   );
   
   // Calculer les indices pour la pagination (pour référence future)
@@ -590,7 +609,6 @@ export default function Home() {
 
       <EcosystemValueBlock variant="applications" useCasesOnly />
 
-      <AudienceSegmentsBlock />
 
       {/* Section principale avec contenu */}
       <section className="py-12">
@@ -598,19 +616,39 @@ export default function Home() {
           {/* Contenu principal */}
           <div className="w-full">
 
-              {segmentFilter !== 'all' && (
-                <div className="mb-8">
-                  <Link
-                    href="/applications"
+              <ApplisCatalogHub className="mb-10" />
+
+              <div className="mb-10">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  {OFFER_LEVELS.map((offer) => (
+                    <button
+                      key={offer.id}
+                      type="button"
+                      onClick={() => setOfferFilter(offerFilter === offer.id ? 'all' : offer.id)}
+                      aria-pressed={offerFilter === offer.id}
+                      className={`text-left rounded-xl border-2 p-5 transition-all ${offer.accent} ${
+                        offerFilter === offer.id ? 'ring-2 ring-offset-2 ring-blue-500' : 'hover:-translate-y-0.5'
+                      }`}
+                    >
+                      <span className="block text-xs font-bold uppercase tracking-wide opacity-75 mb-2">{offer.badge}</span>
+                      <span className="block text-lg font-bold mb-2">{offer.shortTitle}</span>
+                      <span className="block text-sm opacity-85">{offer.description}</span>
+                    </button>
+                  ))}
+                </div>
+                {offerFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setOfferFilter('all')}
                     className="text-sm font-semibold text-blue-700 hover:text-blue-900"
                   >
-                    ← Afficher les trois univers
-                  </Link>
-                </div>
-              )}
+                    Afficher les trois niveaux
+                  </button>
+                )}
+              </div>
 
-              {/* Applications classées par univers */}
-              <div>
+              {/* Applications IA classées par niveau d'accompagnement */}
+              <div id="applis-ia-generatives" className="scroll-mt-24">
                 {loading && !forceShowContent ? (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -647,36 +685,19 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="space-y-14">
-                    {groupedModules.map((segment) => (
-                      <section key={segment.id} aria-labelledby={`segment-${segment.id}`}>
-                        <div className={`rounded-xl border-l-4 p-5 mb-6 ${segment.accent}`}>
+                    {groupedModules.map((offer) => (
+                      <section key={offer.id} aria-labelledby={`offer-${offer.id}`}>
+                        <div className={`rounded-xl border-l-4 p-5 mb-6 ${offer.accent}`}>
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
-                              <p className="text-xs font-bold uppercase tracking-wide opacity-75 mb-1">{segment.badge}</p>
-                              <h2 id={`segment-${segment.id}`} className="text-2xl font-bold">{segment.title}</h2>
+                              <p className="text-xs font-bold uppercase tracking-wide opacity-75 mb-1">{offer.badge}</p>
+                              <h2 id={`offer-${offer.id}`} className="text-2xl font-bold">{offer.title}</h2>
                             </div>
-                            <p className="text-sm max-w-xl sm:text-right opacity-85">{segment.catalogHint}</p>
+                            <p className="text-sm max-w-xl sm:text-right opacity-85">{offer.description}</p>
                           </div>
                         </div>
-                        {segment.modules.length === 0 ? (
-                          (() => {
-                            const redirect = AUDIENCE_EMPTY_REDIRECT[segment.id];
-                            if (!redirect) return null;
-                            return (
-                              <div className="rounded-xl border border-dashed border-purple-300 bg-purple-50/50 p-8 text-center">
-                                <p className="text-gray-700 mb-4">{redirect.message}</p>
-                                <Link
-                                  href={redirect.href}
-                                  className="inline-flex font-semibold text-purple-800 underline underline-offset-4 hover:opacity-80"
-                                >
-                                  {redirect.label}
-                                </Link>
-                              </div>
-                            );
-                          })()
-                        ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-stretch gap-6">
-                          {segment.modules.map((module) => {
+                          {offer.modules.map((module) => {
                             const offerLevel = getAiOfferLevel(module);
                             return (
                             <div key={module.id} className="flex h-full flex-col">
@@ -686,9 +707,9 @@ export default function Home() {
                                   userEmail={user?.email}
                                 />
                               </div>
-                              <div className={`mt-3 flex min-h-28 flex-col rounded-lg border px-4 py-3 text-sm ${segment.accent}`}>
+                              <div className={`mt-3 flex min-h-28 flex-col rounded-lg border px-4 py-3 text-sm ${offer.accent}`}>
                                 <p>{getAiOfferNote(module)}</p>
-                                {offerLevel === 'accompagnement' && (
+                                {offer.id === 'accompagnement' && (
                                   <Link
                                     href={`/contact?type=help&app=${encodeURIComponent(module.title)}`}
                                     className="mt-auto pt-3 font-bold underline decoration-2 underline-offset-4 hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -696,7 +717,7 @@ export default function Home() {
                                     Demander une aide à l&apos;utilisation →
                                   </Link>
                                 )}
-                                {offerLevel === 'specialise' && (
+                                {offer.id === 'specialise' && (
                                   <Link
                                     href={`/contact?type=project&app=${encodeURIComponent(module.title)}`}
                                     className="mt-auto pt-3 font-bold underline decoration-2 underline-offset-4 hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
@@ -709,7 +730,6 @@ export default function Home() {
                           );
                           })}
                         </div>
-                        )}
                       </section>
                     ))}
                   </div>
@@ -775,6 +795,19 @@ export default function Home() {
                 </div>
               )}
               
+              <section id="applis-outils" className="scroll-mt-24 mt-16 pt-10 border-t border-gray-200">
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">Autres applis &amp; outils essentiels</h2>
+                <p className="text-gray-600 mb-6 max-w-2xl">
+                  PDF, QR codes, photobooth, transfert de fichiers, vote en direct… Le catalogue des outils pratiques
+                  (sans IA générative lourde) est regroupé sur une page dédiée.
+                </p>
+                <Link
+                  href={ESSENTIELS_CATALOG_HREF}
+                  className="inline-flex items-center justify-center rounded-xl bg-emerald-700 text-white px-6 py-3 text-sm font-semibold hover:bg-emerald-800 transition-colors"
+                >
+                  Ouvrir les outils essentiels →
+                </Link>
+              </section>
               {/* Informations de pagination - Afficher toutes les applications */}
               {filteredModules.length > 0 && (
                 <div className="text-left text-gray-600 text-sm mt-4">

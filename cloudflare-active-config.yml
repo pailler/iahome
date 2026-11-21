@@ -1,6 +1,6 @@
 tunnel: iahome-new
 credentials-file: C:\Users\AAA\.cloudflared\02a960c5-edd6-4b3f-844f-410b16247262.json
-# Origines PC : IP LAN (192.168.1.39) — requis si plusieurs connecteurs tunnel (PC + NAS/Linux).
+# Origines PC : IP LAN (192.168.1.58) — mettre à jour si DHCP change (Ethernet).
 # localhost/127.0.0.1 depuis le connecteur NAS → 502 sur les applis iahome.fr.
 
 ingress:
@@ -14,7 +14,7 @@ ingress:
 
   # Domaine principal - iahome.fr
   - hostname: iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: iahome.fr
       noTLSVerify: true
@@ -23,7 +23,7 @@ ingress:
       tcpKeepAlive: 30s
       
   - hostname: www.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.iahome.fr
       noTLSVerify: true
@@ -33,7 +33,7 @@ ingress:
 
   # Code Learning — landing SEO publique (Next.js, rewrite middleware)
   - hostname: code-learning.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: code-learning.iahome.fr
       noTLSVerify: true
@@ -43,7 +43,7 @@ ingress:
 
   # Détecteur IA — landing SEO (app via iahome.fr/ai-detector?token= après auth)
   - hostname: detecteur-ia.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: detecteur-ia.iahome.fr
       noTLSVerify: true
@@ -51,7 +51,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.detecteur-ia.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.detecteur-ia.iahome.fr
       noTLSVerify: true
@@ -60,7 +60,7 @@ ingress:
 
   # Photobooth — landing SEO publique (Next.js, rewrite middleware)
   - hostname: photobooth.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: photobooth.iahome.fr
       noTLSVerify: true
@@ -69,7 +69,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.photobooth.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.photobooth.iahome.fr
       noTLSVerify: true
@@ -79,7 +79,7 @@ ingress:
 
   # QR Codes - Correction du port
   - hostname: qrcodes.iahome.fr
-    service: http://192.168.1.39:7006
+    service: http://192.168.1.58:7006
     originRequest:
       httpHostHeader: qrcodes.iahome.fr
       noTLSVerify: true
@@ -88,51 +88,51 @@ ingress:
   # LibreSpeed - Protection via Cloudflare Workers (ne bloque pas les fonctionnalités)
   # Le Worker vérifie uniquement la requête principale, les ressources passent directement
   - hostname: librespeed.iahome.fr
-    service: http://192.168.1.39:8085
+    service: http://192.168.1.58:8085
     originRequest:
       httpHostHeader: librespeed.iahome.fr
       noTLSVerify: true
       
   - hostname: whisper.iahome.fr
-    service: http://192.168.1.39:8093
+    service: http://192.168.1.58:8093
     originRequest:
       httpHostHeader: whisper.iahome.fr
       noTLSVerify: true
       
   - hostname: psitransfer.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: psitransfer.iahome.fr
       noTLSVerify: true
 
   - hostname: www.psitransfer.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.psitransfer.iahome.fr
       noTLSVerify: true
       
   - hostname: metube.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: metube.iahome.fr
       noTLSVerify: true
 
   - hostname: www.metube.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.metube.iahome.fr
       noTLSVerify: true
       
   # PDF - Comme Metube et PsiTransfer (routage direct vers le service)
   - hostname: pdf.iahome.fr
-    service: http://192.168.1.39:8086
+    service: http://192.168.1.58:8086
     originRequest:
       httpHostHeader: pdf.iahome.fr
       noTLSVerify: true
 
   # Apps Gradio - PhotoMaker, BiRefNet, Animagine XL, Florence-2
   - hostname: photomaker.iahome.fr
-    service: http://192.168.1.39:7881
+    service: http://192.168.1.58:7881
     originRequest:
       httpHostHeader: photomaker.iahome.fr
       noTLSVerify: true
@@ -140,7 +140,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: birefnet.iahome.fr
-    service: http://192.168.1.39:7882
+    service: http://192.168.1.58:7882
     originRequest:
       httpHostHeader: birefnet.iahome.fr
       noTLSVerify: true
@@ -148,7 +148,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: musetalk.iahome.fr
-    service: http://192.168.1.39:7886
+    service: http://192.168.1.58:7886
     originRequest:
       httpHostHeader: musetalk.iahome.fr
       noTLSVerify: true
@@ -156,7 +156,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: animaginexl.iahome.fr
-    service: http://192.168.1.39:7883
+    service: http://192.168.1.58:7883
     originRequest:
       httpHostHeader: animaginexl.iahome.fr
       noTLSVerify: true
@@ -164,7 +164,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: florence2.iahome.fr
-    service: http://192.168.1.39:7884
+    service: http://192.168.1.58:7884
     originRequest:
       httpHostHeader: florence2.iahome.fr
       noTLSVerify: true
@@ -172,7 +172,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: photo-vivante.iahome.fr
-    service: http://192.168.1.39:7887
+    service: http://192.168.1.58:7887
     originRequest:
       httpHostHeader: photo-vivante.iahome.fr
       noTLSVerify: true
@@ -181,7 +181,7 @@ ingress:
 
   # Landing SEO Stable Diffusion (Gradio via iahome.fr/stablediffusion/embed après auth)
   - hostname: stablediffusion.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: stablediffusion.iahome.fr
       noTLSVerify: true
@@ -189,16 +189,16 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.stablediffusion.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.stablediffusion.iahome.fr
       noTLSVerify: true
       connectTimeout: 60s
       tcpKeepAlive: 30s
       
-  # Stability Matrix (PC local 192.168.1.39 — apps sur 127.0.0.1 + portproxy LAN)
+  # Stability Matrix (PC local 192.168.1.58 — apps sur 127.0.0.1 + portproxy LAN)
   - hostname: comfyui.iahome.fr
-    service: http://192.168.1.39:8188
+    service: http://192.168.1.58:8188
     originRequest:
       httpHostHeader: comfyui.iahome.fr
       noTLSVerify: true
@@ -207,7 +207,7 @@ ingress:
       
   # Landing SEO RuinedFooocus (Gradio via iahome.fr/ruinedfooocus/embed après auth)
   - hostname: ruinedfooocus.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: ruinedfooocus.iahome.fr
       noTLSVerify: true
@@ -215,7 +215,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.ruinedfooocus.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.ruinedfooocus.iahome.fr
       noTLSVerify: true
@@ -223,7 +223,7 @@ ingress:
       tcpKeepAlive: 30s
       
   - hostname: cogstudio.iahome.fr
-    service: http://192.168.1.39:8080
+    service: http://192.168.1.58:8080
     originRequest:
       httpHostHeader: cogstudio.iahome.fr
       noTLSVerify: true
@@ -232,21 +232,21 @@ ingress:
 
   # Meeting Reports
   - hostname: meeting-reports.iahome.fr
-    service: http://192.168.1.39:3050
+    service: http://192.168.1.58:3050
     originRequest:
       httpHostHeader: meeting-reports.iahome.fr
       noTLSVerify: true
 
   # Hunyuan 3D (Hi3DGen — servi par Next.js iahome, rewrite middleware)
   - hostname: hunyuan3d.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: hunyuan3d.iahome.fr
       noTLSVerify: true
 
-  # Home Assistant (codes statiques iahome.fr)
+  # Home Assistant (ressources statiques codes-ha sur :8123)
   - hostname: homeassistant.iahome.fr
-    service: http://192.168.1.39:8123
+    service: http://192.168.1.58:8123
     originRequest:
       httpHostHeader: homeassistant.iahome.fr
       noTLSVerify: true
@@ -254,9 +254,9 @@ ingress:
       tlsTimeout: 10s
       tcpKeepAlive: 30s
 
-  # Portail regispailler.fr (PC local — Documents\portail via docker portail-local :8880)
+  # Portail regispailler.fr (NAS :8880 si Docker PC indisponible — sinon 192.168.1.58:8880)
   - hostname: regispailler.fr
-    service: http://192.168.1.39:8880
+    service: http://192.168.1.130:8880
     originRequest:
       httpHostHeader: regispailler.fr
       noTLSVerify: true
@@ -264,9 +264,33 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.regispailler.fr
-    service: http://192.168.1.39:8880
+    service: http://192.168.1.130:8880
     originRequest:
       httpHostHeader: www.regispailler.fr
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  - hostname: adam.regispailler.fr
+    service: http://192.168.1.130:8880
+    originRequest:
+      httpHostHeader: adam.regispailler.fr
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  - hostname: playlists.regispailler.fr
+    service: http://192.168.1.130:8880
+    originRequest:
+      httpHostHeader: playlists.regispailler.fr
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  - hostname: jeux.regispailler.fr
+    service: http://192.168.1.130:8880
+    originRequest:
+      httpHostHeader: jeux.regispailler.fr
       noTLSVerify: true
       connectTimeout: 30s
       tcpKeepAlive: 30s
@@ -290,7 +314,7 @@ ingress:
 
   # Portainer PC (conteneurs Docker sur cette machine — port hôte 9002)
   - hostname: portainerpc.regispailler.fr
-    service: http://192.168.1.39:9002
+    service: http://192.168.1.58:9002
     originRequest:
       httpHostHeader: portainerpc.regispailler.fr
       noTLSVerify: true
@@ -317,7 +341,7 @@ ingress:
 
   # Immo (PC Docker — port publie 3054)
   - hostname: immo.regispailler.fr
-    service: http://192.168.1.39:3054
+    service: http://192.168.1.58:3054
     originRequest:
       httpHostHeader: immo.regispailler.fr
       noTLSVerify: true
@@ -347,7 +371,7 @@ ingress:
 
   # Apprendre Autrement — landing Next (:3000) ; app via /apprendre-autrement/embed → :9001
   - hostname: apprendre-autrement.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: apprendre-autrement.iahome.fr
       noTLSVerify: true
@@ -356,7 +380,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.apprendre-autrement.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.apprendre-autrement.iahome.fr
       noTLSVerify: true
@@ -366,7 +390,7 @@ ingress:
 
   # Prompt Generator
   - hostname: prompt-generator.iahome.fr
-    service: http://192.168.1.39:3002
+    service: http://192.168.1.58:3002
     originRequest:
       httpHostHeader: prompt-generator.iahome.fr
       noTLSVerify: true
@@ -376,7 +400,7 @@ ingress:
 
   # Générateur de CV IA (proxy iahome → cv-generator :3003)
   - hostname: cv.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: cv.iahome.fr
       noTLSVerify: true
@@ -386,7 +410,7 @@ ingress:
 
   # Voice Isolation (Isolation Vocale)
   - hostname: voice-isolation.iahome.fr
-    service: http://192.168.1.39:8100
+    service: http://192.168.1.58:8100
     originRequest:
       httpHostHeader: voice-isolation.iahome.fr
       noTLSVerify: true
@@ -396,7 +420,7 @@ ingress:
 
   # TTS (Synthèse vocale XTTS v2)
   - hostname: tts.iahome.fr
-    service: http://192.168.1.39:8101
+    service: http://192.168.1.58:8101
     originRequest:
       httpHostHeader: tts.iahome.fr
       noTLSVerify: true
@@ -406,7 +430,7 @@ ingress:
 
   # Vote en ligne
   - hostname: vote.iahome.fr
-    service: http://192.168.1.39:7890
+    service: http://192.168.1.58:7890
     originRequest:
       httpHostHeader: vote.iahome.fr
       noTLSVerify: true
@@ -416,7 +440,7 @@ ingress:
 
   # Landing SEO Réveil Intelligent (app via iahome.fr/reveil/embed après auth)
   - hostname: reveil.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: reveil.iahome.fr
       noTLSVerify: true
@@ -424,7 +448,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.reveil.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.reveil.iahome.fr
       noTLSVerify: true
@@ -433,7 +457,7 @@ ingress:
 
   # Ancien host → Next (redirect middleware vers reveil.iahome.fr)
   - hostname: reveil-intelligent.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: reveil-intelligent.iahome.fr
       noTLSVerify: true
@@ -442,7 +466,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.reveil-intelligent.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.reveil-intelligent.iahome.fr
       noTLSVerify: true
@@ -452,7 +476,7 @@ ingress:
   # Portainer - Interface de gestion Docker (PC local - port 9002)
   # Note: Port 9000 = Portainer sur le NAS, Port 9002 = Portainer sur le PC
   - hostname: portainer.iahome.fr
-    service: http://192.168.1.39:9002
+    service: http://192.168.1.58:9002
     originRequest:
       httpHostHeader: portainer.iahome.fr
       noTLSVerify: true
@@ -462,7 +486,7 @@ ingress:
 
 
   - hostname: resas.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: resas.iahome.fr
       noTLSVerify: true
@@ -470,7 +494,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: www.resas.iahome.fr
-    service: http://192.168.1.39:3000
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: www.resas.iahome.fr
       noTLSVerify: true
@@ -478,7 +502,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: game.iahome.fr
-    service: http://192.168.1.39:5000
+    service: http://192.168.1.58:5000
     originRequest:
       httpHostHeader: game.iahome.fr
       noTLSVerify: true
@@ -487,14 +511,14 @@ ingress:
 
   # Minecraft Java (serveur local :25565)
   - hostname: minecraft.iahome.fr
-    service: tcp://192.168.1.39:25565
+    service: tcp://192.168.1.58:25565
     originRequest:
       connectTimeout: 30s
       tcpKeepAlive: 30s
 
   # Portfolio Ambiances Photos (PC port 9003 — pas 127.0.0.1, pas le NAS)
   - hostname: photo.regispailler.fr
-    service: http://192.168.1.39:9003
+    service: http://192.168.1.58:9003
     originRequest:
       httpHostHeader: photo.regispailler.fr
       noTLSVerify: true
@@ -503,7 +527,7 @@ ingress:
       proxyConnectTimeout: 30s
 
   - hostname: ambiancesphotos.fr
-    service: http://192.168.1.39:9003
+    service: http://192.168.1.58:9003
     originRequest:
       httpHostHeader: ambiancesphotos.fr
       noTLSVerify: true
@@ -512,7 +536,7 @@ ingress:
       proxyConnectTimeout: 30s
 
   - hostname: www.ambiancesphotos.fr
-    service: http://192.168.1.39:9003
+    service: http://192.168.1.58:9003
     originRequest:
       httpHostHeader: www.ambiancesphotos.fr
       noTLSVerify: true

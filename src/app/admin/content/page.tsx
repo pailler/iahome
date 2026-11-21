@@ -172,7 +172,7 @@ export default function AdminContent() {
             type: 'page',
             status: 'published',
             created_at: new Date().toISOString(),
-            url: '/applications'
+            url: '/applis'
           },
           {
             id: 'essentiels',

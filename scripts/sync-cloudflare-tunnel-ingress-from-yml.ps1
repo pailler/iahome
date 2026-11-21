@@ -11,7 +11,9 @@ if (-not (Test-Path $envFile)) { $envFile = Join-Path $root '.env.production' }
 function Get-EnvValue([string]$name) {
   $line = Get-Content $envFile | Where-Object { $_ -match "^$name=" } | Select-Object -First 1
   if (-not $line) { return $null }
-  return ($line -replace "^$name=", '').Trim()
+  $val = ($line -replace "^$name=", '').Trim()
+  if ($val -match '^(\S+)') { return $Matches[1] }
+  return $val
 }
 
 function Parse-IngressFromYaml([string]$yamlPath) {
@@ -63,7 +65,12 @@ function Parse-IngressFromYaml([string]$yamlPath) {
   return ,@($ingress.ToArray())
 }
 
-$token = Get-EnvValue 'CLOUDFLARE_API_TOKEN'
+$token = Get-EnvValue 'CLOUDFLARE_TUNNEL_API_TOKEN'
+if (-not $token) {
+  $cfat = Get-Content $envFile | Where-Object { $_ -match '^CLOUDFLARE_API_TOKEN=cfat_' } | Select-Object -First 1
+  if ($cfat -match '^CLOUDFLARE_API_TOKEN=(\S+)') { $token = $Matches[1] }
+}
+if (-not $token) { $token = Get-EnvValue 'CLOUDFLARE_API_TOKEN' }
 $accountId = Get-EnvValue 'CLOUDFLARE_ACCOUNT_ID'
 if (-not $accountId) { $accountId = '9ba4294aa787e67c335c71876c10af21' }
 $tunnelId = '02a960c5-edd6-4b3f-844f-410b16247262'

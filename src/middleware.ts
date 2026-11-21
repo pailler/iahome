@@ -23,7 +23,9 @@ import {
   isRuinedFooocusPublicHost,
   isStableDiffusionPublicHost,
   isTtsPublicHost,
+  isPhotomakerPublicHost,
   METUBE_LANDING_URL,
+  PHOTOMAKER_CARD_URL,
   PDF_LANDING_URL,
   FLORENCE2_LANDING_URL,
   PHOTOBOOTH_LANDING_URL,
@@ -35,6 +37,8 @@ import {
   REVEIL_LANDING_URL,
   RUINEDFOOOCUS_LANDING_URL,
   STABLEDIFFUSION_LANDING_URL,
+  TTS_LANDING_URL,
+  BIREFNET_LANDING_URL,
   resolveRequestHost,
 } from '@/utils/productLandingHosts';
 
@@ -59,6 +63,33 @@ export async function middleware(request: NextRequest) {
   const xForwardedHost = request.headers.get('x-forwarded-host') || '';
   const host = resolveRequestHost(request);
 
+
+  // Structure site — catalogue canonique /applis (e-mails, HeaderQuickNav)
+  if (isIahomeMainHost(host) && request.method === 'GET') {
+    if (pathname === '/applications' || pathname === '/applications/') {
+      const dest = request.nextUrl.clone();
+      dest.pathname = '/applis';
+      return NextResponse.redirect(dest, 308);
+    }
+    if (pathname === '/applis' || pathname === '/applis/') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/applications';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname.startsWith('/applis/')) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/applications${pathname.slice('/applis'.length)}`;
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/entreprises/former' || pathname.startsWith('/entreprises/former/')) {
+      return NextResponse.redirect(new URL('/formation', request.url), 308);
+    }
+    if (pathname === '/entreprises/developper' || pathname.startsWith('/entreprises/developper/')) {
+      const dest = new URL('/contact', request.url);
+      dest.searchParams.set('type', 'project');
+      return NextResponse.redirect(dest, 308);
+    }
+  }
   // Ancienne landing exemple → sous-domaine public
   if (request.method === 'GET' && pathname.startsWith('/exemple-seo/code-learning')) {
     return NextResponse.redirect(`${CODE_LEARNING_LANDING_URL}/`, 301);
@@ -276,8 +307,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Landing publique sur homeassistant.iahome.fr — la landing mène vers la
-  // page de présentation https://iahome.fr/card/home-assistant (modèle MeTube).
+  // homeassistant.iahome.fr → reverse proxy vers les ressources (8123 / codes-ha).
   if (isHomeAssistantPublicHost(host)) {
     if (pathname === '/sitemap.xml') {
       const url = request.nextUrl.clone();
@@ -289,11 +319,20 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/api/product-robots/homeassistant';
       return NextResponse.rewrite(url);
     }
-    if (pathname === '/' || pathname === '') {
-      const url = request.nextUrl.clone();
-      url.pathname = '/product-landing/homeassistant';
-      return NextResponse.rewrite(url);
+    const url = request.nextUrl.clone();
+    let upstreamPath = pathname;
+    if (upstreamPath === '/' || upstreamPath === '') {
+      upstreamPath = '';
+    } else if (
+      upstreamPath === '/product-landing/homeassistant' ||
+      upstreamPath.startsWith('/product-landing/homeassistant/')
+    ) {
+      upstreamPath = upstreamPath.slice('/product-landing/homeassistant'.length) || '';
     }
+    url.pathname = upstreamPath
+      ? `/api/proxy-homeassistant${upstreamPath.startsWith('/') ? upstreamPath : `/${upstreamPath}`}`
+      : '/api/proxy-homeassistant';
+    return NextResponse.rewrite(url);
   }
 
   // Landing publique sur administration.iahome.fr — gratuite, sans token.
@@ -473,6 +512,16 @@ export async function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/stablediffusion';
       return NextResponse.rewrite(url);
+    }
+  }
+
+  // photomaker.iahome.fr via Next (tunnel catch-all) → fiche produit
+  if (isPhotomakerPublicHost(host)) {
+    if (pathname === '/' || pathname === '') {
+      const dest = new URL(PHOTOMAKER_CARD_URL);
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
     }
   }
 
@@ -930,6 +979,32 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(`${RUINEDFOOOCUS_LANDING_URL}/`, 302);
   }
 
+
+  // App TTS sans token → landing publique (tts.iahome.fr)
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    isIahomeMainHost(host) &&
+    (pathname === '/tts' || pathname === '/tts/') &&
+    !request.nextUrl.searchParams.get('token')
+  ) {
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return NextResponse.redirect(new URL('/product-landing/tts', request.url), 302);
+    }
+    return NextResponse.redirect(`${TTS_LANDING_URL}/`, 302);
+  }
+
+  // App BiRefNet sans token → landing publique (birefnet.iahome.fr)
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    isIahomeMainHost(host) &&
+    (pathname === '/birefnet' || pathname === '/birefnet/') &&
+    !request.nextUrl.searchParams.get('token')
+  ) {
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return NextResponse.redirect(new URL('/product-landing/birefnet', request.url), 302);
+    }
+    return NextResponse.redirect(`${BIREFNET_LANDING_URL}/`, 302);
+  }
   // App sans token → landing publique Stable Diffusion (sous-domaine).
   if (
     (request.method === 'GET' || request.method === 'HEAD') &&

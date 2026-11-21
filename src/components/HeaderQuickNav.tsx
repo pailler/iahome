@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   APPLIS_NAV_LABEL,
+  APPLIS_NAV_PATH,
   PARTICULIERS_NAV_LABEL,
   PARTICULIERS_NAV_PATH,
   BLOG_NAV_LABEL,
@@ -22,7 +23,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    href: '/applis',
+    href: APPLIS_NAV_PATH,
     label: APPLIS_NAV_LABEL,
     className:
       'bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 border-amber-300 shadow-amber-900/30 hover:from-amber-300 hover:to-yellow-400',
@@ -45,10 +46,7 @@ const NAV_ITEMS: NavItem[] = [
     activeClassName: 'ring-2 ring-white ring-offset-2 ring-offset-blue-700 scale-[1.02]',
     isActive: (pathname) =>
       !!pathname &&
-      (pathname === ENTREPRISES_FORMER_PATH ||
-        pathname.startsWith(`${ENTREPRISES_FORMER_PATH}/`) ||
-        pathname === '/formation' ||
-        pathname.startsWith('/formation/')),
+      (pathname === '/formation' || pathname.startsWith('/formation/')),
   },
   {
     href: PARTICULIERS_NAV_PATH,
@@ -70,12 +68,8 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/**
- * Applications · Former · Particuliers · Blog.
- */
 export default function HeaderQuickNav({ className = '' }: { className?: string }) {
   const pathname = usePathname();
-
   return (
     <nav
       className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${className}`}

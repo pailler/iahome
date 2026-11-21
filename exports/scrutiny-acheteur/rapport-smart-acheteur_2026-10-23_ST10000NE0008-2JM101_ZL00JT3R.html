@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Rapport SMART - ST10000NE0008-2JM101 - ZL00JT3R</title>
+  <style>
+    body { font-family: Segoe UI, system-ui, sans-serif; color: #1e293b; max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.45; font-size: 14px; }
+    h1 { font-size: 1.5rem; }
+    .subtitle { color: #64748b; }
+    .badge { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 6px; font-weight: 600; color: #fff; background: #15803d; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 2rem; }
+    .grid dt { font-weight: 600; color: #475569; }
+    .grid dd { margin: 0 0 0.5rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 0.4rem 0.5rem; text-align: left; }
+    th { background: #f1f5f9; }
+    .st-OK { color: #15803d; font-weight: 600; }
+    .st-ECHEC { color: #b91c1c; font-weight: 600; }
+    .st-Info { color: #b45309; }
+    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; }
+    .legal { font-size: 11px; color: #64748b; margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Rapport d etat SMART (disque dur)</h1>
+  <p class="subtitle">Document pour acquereur - genere le 23/10/2026 13:37</p>
+  <p><span class="badge">Bon etat - indicateurs critiques OK</span></p>
+  <h2>Identification</h2>
+  <dl class="grid">
+    <dt>Modele</dt><dd>ST10000NE0008-2JM101</dd>
+    <dt>Numero de serie</dt><dd><strong>ZL00JT3R</strong></dd>
+    <dt>Capacite</dt><dd>9.1 To (3.5 inches, 7200 tr/min)</dd>
+    <dt>Firmware</dt><dd>EN01</dd>
+    <dt>Interface</dt><dd>ATA 6.0 Gb/s</dd>
+    <dt>WWN</dt><dd>0x5000c500c68467bf</dd>
+  </dl>
+  <h2>Utilisation</h2>
+  <dl class="grid">
+    <dt>Heures ON</dt><dd>8488 h (~ 354 jours, ~ 1 an(s))</dd>
+    <dt>Cycles alimentation</dt><dd>28</dd>
+    <dt>Temperature</dt><dd>36 C</dd>
+    <dt>Collecte SMART</dt><dd>23/10/2026 13:37 (Scrutiny / smartmontools)</dd>
+  </dl>
+  <div class="box">
+    <strong>Lecture rapide :</strong>
+    <ul>
+      <li>Secteurs realloues (ID 5) = <strong>0</strong></li>
+      <li>Secteurs en attente (ID 197) = <strong>0</strong></li>
+      <li>Erreurs non corrigeables (ID 198) = <strong>0</strong></li>
+    </ul>
+  </div>
+  <h2>Attributs critiques</h2>
+  <table><thead><tr><th>ID</th><th>Attribut</th><th>Etat</th><th>Brut</th><th>Value</th><th>Worst</th><th>Seuil</th></tr></thead><tbody><tr><td>5</td><td>Reallocated Sectors Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>10</td></tr>
+<tr><td>10</td><td>Spin Retry Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>97</td></tr>
+<tr><td>187</td><td>Reported Uncorrectable Errors</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>188</td><td>Command Timeout</td><td class='st-OK'>OK</td><td>0 0 0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>197</td><td>Current Pending Sector Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>198</td><td>(Offline) Uncorrectable Sector Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>199</td><td>UltraDMA CRC Error Count</td><td class='st-OK'>OK</td><td>0</td><td>200</td><td>200</td><td>0</td></tr>
+</tbody></table>
+  <h2>Table SMART complete</h2>
+  <table><thead><tr><th>ID</th><th>Attribut</th><th>Etat</th><th>Brut</th><th>Value</th><th>Worst</th><th>Seuil</th></tr></thead><tbody><tr><td>1</td><td>Read Error Rate</td><td class='st-OK'>OK</td><td>0/237676136</td><td>84</td><td>64</td><td>44</td></tr>
+<tr><td>3</td><td>Spin-Up Time</td><td class='st-Info'>Info</td><td>0</td><td>89</td><td>89</td><td>0</td></tr>
+<tr><td>4</td><td>Start/Stop Count</td><td class='st-OK'>OK</td><td>318</td><td>100</td><td>100</td><td>20</td></tr>
+<tr><td>5</td><td>Reallocated Sectors Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>10</td></tr>
+<tr><td>7</td><td>Seek Error Rate</td><td class='st-OK'>OK</td><td>0/104880947</td><td>80</td><td>60</td><td>45</td></tr>
+<tr><td>9</td><td>Power-On Hours</td><td class='st-OK'>OK</td><td>8488</td><td>91</td><td>91</td><td>0</td></tr>
+<tr><td>10</td><td>Spin Retry Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>97</td></tr>
+<tr><td>12</td><td>Power Cycle Count</td><td class='st-OK'>OK</td><td>28</td><td>100</td><td>100</td><td>20</td></tr>
+<tr><td>18</td><td>Attribut 18</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>50</td></tr>
+<tr><td>187</td><td>Reported Uncorrectable Errors *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>188</td><td>Command Timeout *</td><td class='st-OK'>OK</td><td>0 0 0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>190</td><td>Temperature Difference</td><td class='st-OK'>OK</td><td>36 (Min/Max 35/37)</td><td>64</td><td>42</td><td>40</td></tr>
+<tr><td>192</td><td>Power-off Retract Count</td><td class='st-Info'>Info</td><td>10</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>193</td><td>Load Cycle Count</td><td class='st-OK'>OK</td><td>42305</td><td>79</td><td>79</td><td>0</td></tr>
+<tr><td>194</td><td>Temperature</td><td class='st-OK'>OK</td><td>36 (0 20 0 0 0)</td><td>36</td><td>58</td><td>0</td></tr>
+<tr><td>195</td><td>Hardware ECC Recovered</td><td class='st-OK'>OK</td><td>237676136</td><td>84</td><td>64</td><td>0</td></tr>
+<tr><td>197</td><td>Current Pending Sector Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>198</td><td>(Offline) Uncorrectable Sector Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>199</td><td>UltraDMA CRC Error Count *</td><td class='st-OK'>OK</td><td>0</td><td>200</td><td>200</td><td>0</td></tr>
+<tr><td>200</td><td>Multi-Zone Error Rate</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>1</td></tr>
+<tr><td>240</td><td>Head Flying Hours</td><td class='st-OK'>OK</td><td>4051h+08m+01.219s</td><td>100</td><td>253</td><td>0</td></tr>
+<tr><td>241</td><td>Total LBAs Written</td><td class='st-OK'>OK</td><td>54559535051</td><td>100</td><td>253</td><td>0</td></tr>
+<tr><td>242</td><td>Total LBAs Read</td><td class='st-OK'>OK</td><td>2294666907</td><td>100</td><td>253</td><td>0</td></tr>
+</tbody></table>
+  <p><strong>Vendeur :</strong> Regis Pailler - regispailler.fr</p>
+  <div class="legal">
+    <p>Lecture SMART du 23/10/2026 13:37. L acquereur doit verifier le numero de serie sur le disque et peut refaire un test avant achat.</p>
+    <p>Reference : 5c104394-3285-5d35-8589-54a57e516102</p>
+  </div>
+</body>
+</html>

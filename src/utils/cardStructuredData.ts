@@ -60,7 +60,7 @@ export function getWebPageJsonLd(input: CardProductInput) {
 export function getCardBreadcrumbJsonLd(slug: string, productName: string) {
   const items: BreadcrumbItem[] = [
     { name: 'Accueil', path: '/' },
-    { name: 'Applications', path: '/applications' },
+    { name: 'Applications', path: '/applis' },
     { name: productName, path: `/card/${slug}` },
   ];
   return getBreadcrumbListJsonLd(items);

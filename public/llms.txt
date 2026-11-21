@@ -12,7 +12,7 @@ traitement PDF, domotique (Home Assistant), QR codes dynamiques, et plus.
 ## Pages principales
 
 - Accueil : https://iahome.fr/
-- Catalogue applications : https://iahome.fr/applications
+- Catalogue applications : https://iahome.fr/applis
 - Essentiels : https://iahome.fr/essentiels
 - Formations IA : https://iahome.fr/formation
 - Blog : https://iahome.fr/blog

@@ -154,7 +154,7 @@ export default function TtsPage({ initialModule }: CardInteractiveProps) {
         <div className="max-w-7xl mx-auto px-6 py-1">
           <Breadcrumb items={[
             { label: 'Accueil', href: '/' },
-            { label: 'Applications', href: '/applications' },
+            { label: 'Applications', href: '/applis' },
             { label: card.title },
           ]} />
         </div>

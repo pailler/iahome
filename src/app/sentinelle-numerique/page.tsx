@@ -283,7 +283,7 @@ export default function SentinelleNumeriqueAppPage() {
             Retour à la page Sentinelle Numérique
           </Link>
           <Link
-            href="/applications"
+            href="/applis"
             className="px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
           >
             Voir toutes les applications

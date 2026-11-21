@@ -13,7 +13,7 @@ interface PromotionalBannerProps {
 export default function PromotionalBanner({
   message = "🇫🇷 Plateforme française · RGPD · Support en français — 30+ outils sur PC et smartphone",
   ctaText = "Voir les applications",
-  ctaLink = "/applications",
+  ctaLink = "/applis",
   variant = 'default',
   dismissible = true
 }: PromotionalBannerProps) {

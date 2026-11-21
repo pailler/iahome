@@ -505,6 +505,19 @@ const nextConfig: NextConfig = {
   
   async redirects() {
     return [
+      // Catalogue public canonique (nav, e-mails, SEO)
+      { source: '/applications', destination: '/applis', permanent: true },
+      { source: '/applications/', destination: '/applis', permanent: true },
+      { source: '/formations', destination: '/formation', permanent: true },
+      { source: '/formations/', destination: '/formation', permanent: true },
+      { source: '/formations/:path*', destination: '/formation/:path*', permanent: true },      { source: '/entreprises/former', destination: '/formation', permanent: true },
+      { source: '/entreprises/former/:path*', destination: '/formation', permanent: true },
+      { source: '/entreprises/developper', destination: '/contact?type=project', permanent: true },
+      { source: '/entreprises/developper/:path*', destination: '/contact?type=project', permanent: true },
+            { source: '/tts', destination: '/product-landing/tts', permanent: false },
+      { source: '/tts/', destination: '/product-landing/tts', permanent: false },
+      { source: '/birefnet', destination: '/product-landing/birefnet', permanent: false },
+      { source: '/birefnet/', destination: '/product-landing/birefnet', permanent: false },
       { source: '/cancel', destination: '/payment-cancel', permanent: true },
       { source: '/pricing', destination: '/pricing2', permanent: true },
       // Anciennes URLs du sitemap (pages inexistantes) → pages légales réelles

@@ -56,7 +56,7 @@ export default function CvGeneratorCardPage({ initialModule }: CardInteractivePr
           <Breadcrumb
             items={[
               { label: 'Accueil', href: '/' },
-              { label: 'Applications', href: '/applications' },
+              { label: 'Applications', href: '/applis' },
               { label: card.title },
             ]}
           />

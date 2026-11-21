@@ -165,7 +165,7 @@ export default function GpuInfrastructureBlock({
         {showCta && (
           <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10 sm:mt-14">
             <Link
-              href="/applications"
+              href="/applis"
               className="inline-flex justify-center items-center rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-900/40 hover:from-cyan-400 hover:to-violet-500 transition-all"
             >
               Explorer les apps GPU →

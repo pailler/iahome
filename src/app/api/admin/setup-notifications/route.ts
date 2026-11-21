@@ -253,7 +253,7 @@ export async function POST(request: NextRequest) {
                         Parcourez nos modules
                       </p>
                       <p style="color: #6b7280; margin: 0; font-size: 14px;">
-                        Accédez à la page <a href="https://iahome.fr/modules" style="color: #2563eb; text-decoration: none;">Modules</a> ou <a href="https://iahome.fr/applications" style="color: #2563eb; text-decoration: none;">Applications</a> pour découvrir tous nos outils disponibles.
+                        Accédez à la page <a href="https://iahome.fr/modules" style="color: #2563eb; text-decoration: none;">Modules</a> ou <a href="https://iahome.fr/applis" style="color: #2563eb; text-decoration: none;">Applications</a> pour découvrir tous nos outils disponibles.
                       </p>
                     </div>
                   </div>

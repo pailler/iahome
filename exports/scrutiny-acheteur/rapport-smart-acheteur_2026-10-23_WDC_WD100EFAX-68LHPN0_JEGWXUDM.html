@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Rapport SMART - WDC WD100EFAX-68LHPN0 - JEGWXUDM</title>
+  <style>
+    body { font-family: Segoe UI, system-ui, sans-serif; color: #1e293b; max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.45; font-size: 14px; }
+    h1 { font-size: 1.5rem; }
+    .subtitle { color: #64748b; }
+    .badge { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 6px; font-weight: 600; color: #fff; background: #15803d; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 2rem; }
+    .grid dt { font-weight: 600; color: #475569; }
+    .grid dd { margin: 0 0 0.5rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 0.4rem 0.5rem; text-align: left; }
+    th { background: #f1f5f9; }
+    .st-OK { color: #15803d; font-weight: 600; }
+    .st-ECHEC { color: #b91c1c; font-weight: 600; }
+    .st-Info { color: #b45309; }
+    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; }
+    .legal { font-size: 11px; color: #64748b; margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Rapport d etat SMART (disque dur)</h1>
+  <p class="subtitle">Document pour acquereur - genere le 23/10/2026 13:37</p>
+  <p><span class="badge">Bon etat - indicateurs critiques OK</span></p>
+  <h2>Identification</h2>
+  <dl class="grid">
+    <dt>Modele</dt><dd>WDC WD100EFAX-68LHPN0</dd>
+    <dt>Numero de serie</dt><dd><strong>JEGWXUDM</strong></dd>
+    <dt>Capacite</dt><dd>9.1 To (3.5 inches, 5400 tr/min)</dd>
+    <dt>Firmware</dt><dd>83.H0A83</dd>
+    <dt>Interface</dt><dd>ATA 6.0 Gb/s</dd>
+    <dt>WWN</dt><dd>0x5000cca267ccb234</dd>
+  </dl>
+  <h2>Utilisation</h2>
+  <dl class="grid">
+    <dt>Heures ON</dt><dd>33001 h (~ 1375 jours, ~ 3.8 an(s))</dd>
+    <dt>Cycles alimentation</dt><dd>1100</dd>
+    <dt>Temperature</dt><dd>37 C</dd>
+    <dt>Collecte SMART</dt><dd>23/10/2026 13:37 (Scrutiny / smartmontools)</dd>
+  </dl>
+  <div class="box">
+    <strong>Lecture rapide :</strong>
+    <ul>
+      <li>Secteurs realloues (ID 5) = <strong>0</strong></li>
+      <li>Secteurs en attente (ID 197) = <strong>0</strong></li>
+      <li>Erreurs non corrigeables (ID 198) = <strong>0</strong></li>
+    </ul>
+  </div>
+  <h2>Attributs critiques</h2>
+  <table><thead><tr><th>ID</th><th>Attribut</th><th>Etat</th><th>Brut</th><th>Value</th><th>Worst</th><th>Seuil</th></tr></thead><tbody><tr><td>5</td><td>Reallocated Sectors Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>5</td></tr>
+<tr><td>10</td><td>Spin Retry Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>60</td></tr>
+<tr><td>196</td><td>Reallocation Event Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>197</td><td>Current Pending Sector Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>198</td><td>(Offline) Uncorrectable Sector Count</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>199</td><td>UltraDMA CRC Error Count</td><td class='st-OK'>OK</td><td>0</td><td>200</td><td>200</td><td>0</td></tr>
+</tbody></table>
+  <h2>Table SMART complete</h2>
+  <table><thead><tr><th>ID</th><th>Attribut</th><th>Etat</th><th>Brut</th><th>Value</th><th>Worst</th><th>Seuil</th></tr></thead><tbody><tr><td>1</td><td>Read Error Rate</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>16</td></tr>
+<tr><td>2</td><td>Throughput Performance</td><td class='st-OK'>OK</td><td>111</td><td>130</td><td>130</td><td>54</td></tr>
+<tr><td>3</td><td>Spin-Up Time</td><td class='st-OK'>OK</td><td>431 (Average 431)</td><td>153</td><td>153</td><td>24</td></tr>
+<tr><td>4</td><td>Start/Stop Count</td><td class='st-OK'>OK</td><td>1101</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>5</td><td>Reallocated Sectors Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>5</td></tr>
+<tr><td>7</td><td>Seek Error Rate</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>67</td></tr>
+<tr><td>8</td><td>Seek Time Performance</td><td class='st-OK'>OK</td><td>18</td><td>128</td><td>128</td><td>20</td></tr>
+<tr><td>9</td><td>Power-On Hours</td><td class='st-OK'>OK</td><td>33001</td><td>96</td><td>96</td><td>0</td></tr>
+<tr><td>10</td><td>Spin Retry Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>60</td></tr>
+<tr><td>12</td><td>Power Cycle Count</td><td class='st-OK'>OK</td><td>1100</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>22</td><td>Current Helium Level</td><td class='st-OK'>OK</td><td>100</td><td>100</td><td>100</td><td>25</td></tr>
+<tr><td>192</td><td>Power-off Retract Count</td><td class='st-OK'>OK</td><td>3233</td><td>98</td><td>98</td><td>0</td></tr>
+<tr><td>193</td><td>Load Cycle Count</td><td class='st-OK'>OK</td><td>3233</td><td>98</td><td>98</td><td>0</td></tr>
+<tr><td>194</td><td>Temperature</td><td class='st-OK'>OK</td><td>37 (Min/Max 16/52)</td><td>175</td><td>175</td><td>0</td></tr>
+<tr><td>196</td><td>Reallocation Event Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>197</td><td>Current Pending Sector Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>198</td><td>(Offline) Uncorrectable Sector Count *</td><td class='st-OK'>OK</td><td>0</td><td>100</td><td>100</td><td>0</td></tr>
+<tr><td>199</td><td>UltraDMA CRC Error Count *</td><td class='st-OK'>OK</td><td>0</td><td>200</td><td>200</td><td>0</td></tr>
+</tbody></table>
+  <p><strong>Vendeur :</strong> Regis Pailler - regispailler.fr</p>
+  <div class="legal">
+    <p>Lecture SMART du 23/10/2026 13:37. L acquereur doit verifier le numero de serie sur le disque et peut refaire un test avant achat.</p>
+    <p>Reference : a859ecbf-a0e6-5b24-9af3-9a3709aa968f</p>
+  </div>
+</body>
+</html>

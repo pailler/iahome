@@ -34,7 +34,7 @@ export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
       'Apprendre le code en famille',
     ],
     catalogHint: 'Applications simples et essentiels du quotidien',
-    primaryHref: '/applications?segment=grand-public',
+    primaryHref: '/applis?segment=grand-public',
   },
   {
     id: 'professionnels',
@@ -52,7 +52,7 @@ export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
       'Workflow image ou prototype 3D sur mesure',
     ],
     catalogHint: 'Applications IA exigeantes et outils pro',
-    primaryHref: '/applications?segment=professionnels',
+    primaryHref: '/applis?segment=professionnels',
   },
   {
     id: 'evenementiel',
