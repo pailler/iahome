@@ -17,11 +17,20 @@ if command -v wlr-randr >/dev/null 2>&1; then
 fi
 [ "$hdmi_on" -eq 0 ] && KIOSK_DISPLAY_WAKE_SOFT=1 "${HOME}/bin/kiosk-mural-keep-display-awake.sh" 2>/dev/null || true
 
+PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
 if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
   if [ -x "${HOME}/bin/kiosk-chromium-cdp-ha-page-loaded.py" ]; then
-  if python3 "${HOME}/bin/kiosk-chromium-cdp-ha-page-loaded.py" "/" 2>/dev/null | grep -q '"ready": true'; then
-    exit 0
-  fi
+    if python3 "${HOME}/bin/kiosk-chromium-cdp-ha-page-loaded.py" "$PATH_VIEW" 2>/dev/null | grep -q '"ready": true'; then
+      "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" >>"$LOG" 2>&1 || true
+      exit 0
+    fi
+    echo "$(date '+%F %T') recover: écran blanc (CDP) → reload/return-ha" >>"$LOG"
+    python3 "${HOME}/bin/kiosk-chromium-cdp-reload-ha-page.py" "$PATH_VIEW" >>"$LOG" 2>&1 || true
+    sleep 8
+    if python3 "${HOME}/bin/kiosk-chromium-cdp-ha-page-loaded.py" "$PATH_VIEW" 2>/dev/null | grep -q '"ready": true'; then
+      "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" >>"$LOG" 2>&1 || true
+      exit 0
+    fi
   fi
 fi
 

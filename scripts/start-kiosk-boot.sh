@@ -129,6 +129,9 @@ for _ in $(seq 1 90); do
     sleep 1
   fi
   echo "kiosque OK (page HA chargée)"
+  if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
+    "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" || "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+  fi
   touch "$STAMP"
   "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
   if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
