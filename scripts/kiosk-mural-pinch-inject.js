@@ -1,7 +1,7 @@
 (() => {
   if (!/\/lovelace\/ecranmural/.test(location.pathname)) return;
   const pollBase = 'http://127.0.0.1:8765';
-  const PINCH_VER = 3;
+  const PINCH_VER = 4;
   const trackedScale = () => {
     const t = window.__kioskMuralScale;
     if (typeof t === 'number' && t > 0) return t;
@@ -62,7 +62,7 @@
       e.preventDefault();
       const ratio = dist(e.touches) / baseDist;
       if (!Number.isFinite(ratio) || ratio <= 0) return;
-      postScale(baseScale / ratio, false);
+      postScale(baseScale * ratio, false);
     };
     const onEnd = (e) => {
       if (e.touches.length < 2) {

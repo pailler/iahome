@@ -52,7 +52,7 @@ def main() -> int:
     cdp_eval(ws, 3, INJECT)
     ws.close()
 
-    print(json.dumps({"injected": True, "pinch_ver": 3, "url": page.get("url", "")[:100]}))
+    print(json.dumps({"injected": True, "pinch_ver": 4, "url": page.get("url", "")[:100]}))
     return 0
 
 
