@@ -61,8 +61,8 @@ input_select:
 
 input_number:
   mural_pi_hdmi_volume:
-    name: Volume tablette (haut-parleurs du Pi)
-    icon: mdi:tablet-speaker
+    name: Volume du mur — sortie HDMI du Pi
+    icon: mdi:television-speaker
     min: 0
     max: 100
     step: 5
@@ -79,28 +79,28 @@ input_number:
     mode: slider
     initial: 55
   mural_pi_bluetooth_volume:
-    name: Volume Bose (BT Pi — 100 % curseur ≈ gain logiciel max)
+    name: Volume sur la Bose — routé Bluetooth depuis le Pi
     icon: mdi:bluetooth-audio
     min: 0
     max: 100
     step: 5
     unit_of_measurement: "%"
     mode: slider
-    initial: 100
+    initial: 50
 
 rest:
-  - resource: "http://192.168.1.56:8765/audio?sink=tablet"
+  - resource: "http://192.168.1.56:8765/audio?sink=hdmi"
     method: GET
     scan_interval: 20
     timeout: 10
     headers:
       Authorization: !secret rasp5_kiosk_http_authorization
     sensor:
-      - name: "Mural Pi tablette volume"
+      - name: "Mural Pi HDMI volume"
         unique_id: mural_pi_hdmi_volume_sensor
         value_template: "{{ value_json.volume_percent | default(0) | int }}"
         unit_of_measurement: "%"
-        icon: mdi:tablet-speaker
+        icon: mdi:television-speaker
         json_attributes:
           - muted
           - ok
@@ -140,20 +140,17 @@ template:
 
 automation:
   - id: mural_appliquer_volume_pi_hdmi
-    alias: Mur — régler volume tablette (Pi)
+    alias: Mur — régler volume HDMI Pi
     mode: queued
     trigger:
       - platform: state
         entity_id: input_number.mural_pi_hdmi_volume
     condition:
-      - condition: state
-        entity_id: input_boolean.mural_pi_bluetooth_bose
-        state: "off"
       - condition: template
         value_template: >-
           {{ trigger.from_state is not none
              and (trigger.to_state.state | float(0)
-                  - trigger.to_state.state | float(0)) | abs > 0.01 }}
+                  - trigger.from_state.state | float(0)) | abs > 0.01 }}
     action:
       - action: rest_command.rasp5_kiosk_set_pi_volume
         data:
@@ -203,7 +200,6 @@ automation:
       - action: rest_command.rasp5_kiosk_bluetooth_bose
         data:
           enabled: "{{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on') }}"
-          volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}"
 
   - id: mural_appliquer_volume_pi_bluetooth
     alias: Mur — régler volume Bluetooth Bose (Pi)
@@ -279,15 +275,26 @@ automation:
               - action: rest_command.rasp5_kiosk_bluetooth_bose
                 data:
                   enabled: true
+              - action: rest_command.rasp5_kiosk_set_pi_bluetooth_volume
+                data:
                   volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}
+                    {{ states('input_number.mural_pi_bluetooth_volume') | int(50) }}
+              - action: rest_command.rasp5_kiosk_set_pi_mute
+                data:
+                  muted: false
+              - action: rest_command.rasp5_kiosk_navigate
+                data:
+                  url: >-
+                    {% set u = states('input_text.mural_youtube_url') | trim %}
+                    {% set vid = u.split('v=')[-1].split('&')[0] if 'v=' in u
+                       else (u.split('/shorts/')[1].split('?')[0] if '/shorts/' in u else '') %}
+                    http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ vid }}
+                continue_on_error: true
               - delay:
-                  seconds: 2
+                  seconds: 4
               - action: rest_command.rasp5_kiosk_bluetooth_bose
                 data:
                   enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}
                 continue_on_error: true
         default:
           - action: rest_command.rasp5_kiosk_bluetooth_bose
@@ -310,32 +317,6 @@ automation:
             continue_on_error: true
 
 script:
-  mural_activer_bluetooth_bose_pi:
-    alias: Mur — activer Bose Bluetooth (Pi + volume)
-    mode: single
-    icon: mdi:bluetooth-audio
-    sequence:
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.mural_pi_bluetooth_bose
-      - action: rest_command.rasp5_kiosk_audio_reset
-        data:
-          mode: bt
-          volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}"
-
-  mural_audio_reset_tablette:
-    alias: Mur — reset audio tablette (Pi)
-    mode: single
-    icon: mdi:tablet-speaker
-    sequence:
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.mural_pi_bluetooth_bose
-      - action: rest_command.rasp5_kiosk_audio_reset
-        data:
-          mode: tablet
-          volume_percent: "{{ states('input_number.mural_pi_hdmi_volume') | int(85) }}"
-
   mural_appliquer_volume_bluetooth_pi:
     alias: Mur — appliquer volume Bose Bluetooth (REST Pi)
     mode: queued
@@ -436,22 +417,6 @@ script:
           entity_id: input_text.mural_youtube_url
         data:
           value: "{{ target_url }}"
-      - choose:
-          - conditions:
-              - condition: template
-                value_template: >-
-                  {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
-                     and youtube_id | length >= 6 }}
-            sequence:
-              - action: rest_command.rasp5_kiosk_bluetooth_bose
-                data:
-                  enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}
-                continue_on_error: true
-              - delay:
-                  seconds: 3
-        default: []
       - action: rest_command.rasp5_kiosk_navigate
         data:
           url: "{{ navigate_embed_url }}"
@@ -469,17 +434,24 @@ script:
                   {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
                      and youtube_id | length >= 6 }}
             sequence:
-              - delay:
-                  seconds: 5
               - action: rest_command.rasp5_kiosk_bluetooth_bose
                 data:
                   enabled: true
+                continue_on_error: true
+              - action: rest_command.rasp5_kiosk_set_pi_bluetooth_volume
+                data:
                   volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(80) }}
+                    {{ states('input_number.mural_pi_bluetooth_volume') | int(50) }}
                 continue_on_error: true
               - action: rest_command.rasp5_kiosk_set_pi_mute
                 data:
                   muted: false
+                continue_on_error: true
+              - delay:
+                  seconds: 4
+              - action: rest_command.rasp5_kiosk_bluetooth_bose
+                data:
+                  enabled: true
                 continue_on_error: true
           - conditions:
               - condition: template

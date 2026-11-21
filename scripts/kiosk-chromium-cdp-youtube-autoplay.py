@@ -150,14 +150,6 @@ def click_center(ws_url: str) -> None:
 
 
 def unmute_hdmi() -> None:
-    script = os.path.expanduser("~/bin/kiosk-audio-ensure-playback.py")
-    if os.path.isfile(script):
-        subprocess.run(
-            ["python3", script, "all", "85"],
-            check=False,
-            timeout=90,
-        )
-        return
     if not shutil.which("pactl"):
         return
     subprocess.run(

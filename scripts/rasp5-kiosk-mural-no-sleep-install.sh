@@ -13,9 +13,7 @@ grep -q '^KIOSK_VEILLE_DISABLED=' "$CONF" \
 grep -q '^KIOSK_MURAL_KEEP_AWAKE=' "$CONF" \
   && sed -i 's/^KIOSK_MURAL_KEEP_AWAKE=.*/KIOSK_MURAL_KEEP_AWAKE=1/' "$CONF" \
   || echo 'KIOSK_MURAL_KEEP_AWAKE=1' >>"$CONF"
-grep -q '^KIOSK_RAM_REBOOT_DISABLED=' "$CONF" \
-  && sed -i 's/^KIOSK_RAM_REBOOT_DISABLED=.*/KIOSK_RAM_REBOOT_DISABLED=1/' "$CONF" \
-  || echo 'KIOSK_RAM_REBOOT_DISABLED=1' >>"$CONF"
+# Garde-fou RAM (reboot 80 %) : inchangé ici — voir rasp5-kiosk-ram-reboot-install.sh
 
 if [ -f "$WF" ] && ! grep -q '^dpms_timeout=-1' "$WF"; then
   if grep -q '^\[idle\]' "$WF"; then

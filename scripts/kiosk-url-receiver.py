@@ -21,7 +21,6 @@ _YT_AUDIO_SCRIPT = os.path.expanduser("~/bin/kiosk-youtube-audio-url.py")
 _YT_BOSE_SCRIPT = os.path.expanduser("~/bin/kiosk-youtube-bose-play.py")
 _SITE_BOSE_SCRIPT = os.path.expanduser("~/bin/kiosk-site-bose-play.py")
 _BT_BOSE_SCRIPT = os.path.expanduser("~/bin/kiosk-bluetooth-bose.py")
-_AUDIO_RESET_SH = os.path.expanduser("~/bin/kiosk-audio-reset.sh")
 _LAST_TAB2: tuple[str, float] = ("", 0.0)
 _PENDING_HA_URL = os.path.expanduser("~/.cache/kiosk-pending-ha-url")
 _HA_CORS_ORIGIN = os.environ.get("KIOSK_HA_CORS_ORIGIN", "http://192.168.1.51:8123")
@@ -417,35 +416,6 @@ class KioskHandler(BaseHTTPRequestHandler):
                 self._json(504, {"error": "site_bose_timeout"})
             except (subprocess.CalledProcessError, json.JSONDecodeError, OSError) as e:
                 self._json(502, {"error": "site_bose_failed", "detail": str(e)})
-            return
-
-        if path == "/audio-reset":
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length) if length else b"{}"
-            try:
-                data = json.loads(raw.decode("utf-8"))
-            except json.JSONDecodeError:
-                data = {}
-            mode = (data.get("mode") or "hdmi").strip().lower()
-            if mode in ("hdmi", "mur", "local"):
-                mode = "tablet"
-            if mode not in ("tablet", "bt", "bluetooth"):
-                mode = "tablet"
-            vol = int(data.get("volume_percent", data.get("volume", 100)) or 100)
-            if not os.path.isfile(_AUDIO_RESET_SH):
-                self._json(503, {"error": "audio_reset_missing"})
-                return
-            try:
-                subprocess.run(
-                    ["bash", _AUDIO_RESET_SH, mode, str(vol)],
-                    check=False,
-                    timeout=120,
-                )
-                self._json(200, {"ok": True, "mode": mode, "volume_percent": vol})
-            except subprocess.TimeoutExpired:
-                self._json(504, {"error": "audio_reset_timeout"})
-            except OSError as e:
-                self._json(502, {"error": "audio_reset_failed", "detail": str(e)})
             return
 
         if path == "/audio":

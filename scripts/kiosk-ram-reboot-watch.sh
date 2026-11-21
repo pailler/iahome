@@ -9,7 +9,7 @@ LOCK=/tmp/kiosk-ram-reboot-watch.lock
 CONF="${HOME}/.config/ha-kiosk.env"
 [ -r "$CONF" ] && . "$CONF"
 
-if [ "${KIOSK_RAM_REBOOT_DISABLED:-0}" = "1" ] || [ "${KIOSK_VEILLE_DISABLED:-0}" = "1" ]; then
+if [ "${KIOSK_RAM_REBOOT_DISABLED:-0}" = "1" ]; then
   exit 0
 fi
 if "${HOME}/bin/kiosk-hourly-is-protected.sh" 2>/dev/null; then
@@ -49,6 +49,10 @@ if [ -f "$stamp" ]; then
 fi
 
 log "RAM utilisée ${used_pct}% (seuil ${THRESHOLD}%, avail=${mem_avail}kB total=${mem_total}kB) → Login1 reboot"
+if [ "${KIOSK_RAM_REBOOT_DRY_RUN:-0}" = "1" ]; then
+  log "dry-run: reboot annulé (KIOSK_RAM_REBOOT_DRY_RUN=1)"
+  exit 0
+fi
 echo "$now" >"$stamp"
 sync 2>/dev/null || true
 if loginctl reboot 2>>"$LOG"; then
