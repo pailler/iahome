@@ -9,9 +9,16 @@ import subprocess
 import sys
 
 BT_MAC = os.environ.get("KIOSK_BT_BOSE_MAC", "4C:87:5D:4B:71:BD")
-HDMI_SINK = os.environ.get(
-    "KIOSK_HDMI_SINK",
-    "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
+# Slider HA 0–100 → pactl/wpctl jusqu'à 150 % (Bose souvent faible à 100 % logiciel).
+BT_UI_MAX = int(os.environ.get("KIOSK_BT_UI_MAX", "100"))
+BT_PACTL_MAX = int(os.environ.get("KIOSK_BT_PACTL_MAX", "150"))
+# Sortie locale tablette (PipeWire nomme souvent « hdmi » sur Pi 5 — pas un écran TV).
+TABLET_SINK = os.environ.get(
+    "KIOSK_TABLET_SINK",
+    os.environ.get(
+        "KIOSK_HDMI_SINK",
+        "alsa_output.platform-107c701400.hdmi.hdmi-stereo",
+    ),
 )
 
 
@@ -35,10 +42,36 @@ def _find_bt_sink() -> str:
     return ""
 
 
+def _is_bluetooth_sink(name: str, target: str | None) -> bool:
+    if (target or "").lower() == "bluetooth":
+        return True
+    return bool(name and "bluez_output" in name)
+
+
+def ui_to_pactl_percent(ui_percent: int | float, sink_target: str | None, sink_name: str) -> int:
+    ui = max(0, min(BT_UI_MAX, int(round(float(ui_percent)))))
+    if not _is_bluetooth_sink(sink_name, sink_target):
+        return ui
+    return max(
+        0,
+        min(BT_PACTL_MAX, round(ui * BT_PACTL_MAX / max(1, BT_UI_MAX))),
+    )
+
+
+def pactl_to_ui_percent(pactl_percent: int, sink_target: str | None, sink_name: str) -> int:
+    pactl = max(0, min(BT_PACTL_MAX, int(pactl_percent)))
+    if not _is_bluetooth_sink(sink_name, sink_target):
+        return min(100, pactl)
+    return max(
+        0,
+        min(BT_UI_MAX, round(pactl * BT_UI_MAX / max(1, BT_PACTL_MAX))),
+    )
+
+
 def resolve_sink(target: str | None) -> str:
     if not target or target in ("default", "hdmi-default"):
         return "@DEFAULT_SINK@"
-    if target == "hdmi":
+    if target in ("hdmi", "tablet", "local", "mur"):
         try:
             out = subprocess.check_output(
                 ["pactl", "list", "sinks", "short"],
@@ -47,13 +80,14 @@ def resolve_sink(target: str | None) -> str:
             )
             for line in out.splitlines():
                 parts = line.split("\t")
-                if len(parts) >= 2 and HDMI_SINK in parts[1]:
+                if len(parts) >= 2 and TABLET_SINK in parts[1]:
                     return parts[1]
-                if len(parts) >= 2 and "hdmi" in parts[1].lower():
-                    return parts[1]
+                if len(parts) >= 2 and "bluez" not in parts[1]:
+                    if "hdmi" in parts[1].lower() or "i2s" in parts[1].lower():
+                        return parts[1]
         except subprocess.SubprocessError:
             pass
-        return HDMI_SINK
+        return TABLET_SINK
     if target == "bluetooth":
         bt = _find_bt_sink()
         return bt if bt else "@DEFAULT_SINK@"
@@ -76,13 +110,18 @@ def read_status(sink_target: str | None = None) -> dict:
             timeout=4,
         )
         muted = bool(re.search(r"(?i)\b(yes|oui)\b", mute))
-        return {
+        ui_pct = pactl_to_ui_percent(pct, sink_target, sink)
+        out = {
             "ok": True,
-            "volume_percent": pct,
+            "volume_percent": ui_pct,
             "muted": muted,
             "sink": sink,
             "sink_target": sink_target or "default",
         }
+        if _is_bluetooth_sink(sink, sink_target):
+            out["volume_pactl_percent"] = pct
+            out["volume_boost_max_pactl"] = BT_PACTL_MAX
+        return out
     except (subprocess.SubprocessError, FileNotFoundError, ValueError):
         return {
             "ok": False,
@@ -93,9 +132,9 @@ def read_status(sink_target: str | None = None) -> dict:
         }
 
 
-def _wpctl_set_volume(sink_name: str, percent: int) -> None:
+def _wpctl_set_volume(sink_name: str, pactl_percent: int) -> None:
     """Force le volume côté WirePlumber (AVRCP / HW_VOLUME_CTRL sur Bose)."""
-    pct = max(0, min(100, int(percent)))
+    pct = max(0, min(BT_PACTL_MAX, int(pactl_percent)))
     vol = f"{pct / 100:.4f}".rstrip("0").rstrip(".") or "0"
     wp_id = ""
     if sink_name and not sink_name.startswith("@"):
@@ -136,8 +175,16 @@ def _normalize_sink_input_volumes(sink_name: str) -> None:
     for line in short.splitlines():
         parts = line.split("\t")
         if len(parts) >= 3 and parts[2] == sink_name and parts[0].isdigit():
+            stream_vol = "100%"
+            if "bluez_output" in sink_name:
+                stream_vol = "100%"
             subprocess.run(
-                ["pactl", "set-sink-input-volume", parts[0], "100%"],
+                ["pactl", "set-sink-input-mute", parts[0], "0"],
+                check=False,
+                timeout=4,
+            )
+            subprocess.run(
+                ["pactl", "set-sink-input-volume", parts[0], stream_vol],
                 check=False,
                 timeout=4,
             )
@@ -146,10 +193,11 @@ def _normalize_sink_input_volumes(sink_name: str) -> None:
 def set_volume(
     percent: int | float, unmute: bool = True, sink_target: str | None = None
 ) -> dict:
-    pct = max(0, min(100, int(round(float(percent)))))
     sink = resolve_sink(sink_target)
+    ui_pct = max(0, min(BT_UI_MAX if (sink_target or "").lower() == "bluetooth" else 100, round(float(percent))))
+    pactl_pct = ui_to_pactl_percent(ui_pct, sink_target, sink)
     subprocess.run(
-        ["pactl", "set-sink-volume", sink, f"{pct}%"],
+        ["pactl", "set-sink-volume", sink, f"{pactl_pct}%"],
         check=False,
         timeout=4,
     )
@@ -165,8 +213,12 @@ def set_volume(
     if (sink_target or "").lower() == "bluetooth" or (
         resolved and "bluez_output" in resolved
     ):
-        _wpctl_set_volume(resolved or "", pct)
-    return read_status(sink_target)
+        _wpctl_set_volume(resolved or "", pactl_pct)
+    result = read_status(sink_target)
+    if isinstance(result, dict) and _is_bluetooth_sink(resolved or sink, sink_target):
+        result["volume_ui_percent"] = ui_pct
+        result["volume_pactl_percent"] = pactl_pct
+    return result
 
 
 def set_muted(muted: bool, sink_target: str | None = None) -> dict:

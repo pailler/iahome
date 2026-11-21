@@ -8,6 +8,19 @@ LOG="${HOME}/kiosk.log"
 PATH_VIEW="${1:-}"
 [ -n "$PATH_VIEW" ] || exit 1
 
+kiosk_youtube_bluetooth_reroute() {
+  if [ -f "${HOME}/.cache/kiosk-want-bt-bose" ]; then
+    python3 "${HOME}/bin/kiosk-bluetooth-bose.py" reroute >>"$LOG" 2>&1 || true
+    python3 "${HOME}/bin/kiosk-audio-ensure-playback.py" bt 85 >>"$LOG" 2>&1 || true
+  else
+    python3 "${HOME}/bin/kiosk-audio-ensure-playback.py" tablet 85 >>"$LOG" 2>&1 || true
+  fi
+  python3 "${HOME}/bin/kiosk-audio-ensure-playback.py" streams 85 >>"$LOG" 2>&1 || true
+  if [ -f "${HOME}/.cache/kiosk-want-bt-bose" ]; then
+    echo "navigate-inplace: bt-reroute après lecture $(date)" >>"$LOG"
+  fi
+}
+
 kiosk_after_nav_touch_hooks() {
   local view="$1"
   local mur_direct="${2:-}"
@@ -171,6 +184,8 @@ if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
     if [ "$is_youtube_path" -eq 1 ]; then
       KIOSK_YT_PAGE_URL="$url" python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-autoplay.py" >>"$LOG" 2>&1 || true
       python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+      sleep 1
+      kiosk_youtube_bluetooth_reroute
     fi
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
     sleep 2
@@ -182,6 +197,8 @@ if "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
     if [ "$is_youtube_path" -eq 1 ]; then
       KIOSK_YT_PAGE_URL="$url" python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-autoplay.py" >>"$LOG" 2>&1 || true
       python3 "${HOME}/bin/kiosk-chromium-cdp-youtube-keepalive.py" >>"$LOG" 2>&1 || true
+      sleep 1
+      kiosk_youtube_bluetooth_reroute
     fi
     kiosk_after_nav_touch_hooks "$PATH_VIEW" "$MUR_DIRECT"
     sleep 3
