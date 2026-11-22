@@ -1,23 +1,20 @@
 import Link from 'next/link';
-import {
-  APPLIS_IA_SECTION,
-  APPLIS_OUTILS_SECTION,
-  APPLIS_PATH,
-} from '@/utils/siteNavigation';
+import { APPLIS_CATALOGUE_PATH, APPLIS_IA_SECTION, APPLIS_OUTILS_SECTION } from '@/utils/siteNavigation';
 
 type ApplisCatalogHubProps = {
   variant?: 'inline' | 'landing';
   className?: string;
 };
 
-const HUB_CARDS = [
+const HUB_CARD_DEFS = [
   {
     id: 'ia',
     icon: '🤖',
     title: 'Applis IA génératives',
     description:
       'Images, audio, vidéo, transcription, 3D… GPU IAHome, sans installation. Utilisation autonome ou avec accompagnement.',
-    href: APPLIS_IA_SECTION,
+    inlineHref: APPLIS_IA_SECTION,
+    landingHref: `${APPLIS_CATALOGUE_PATH}#applis-ia-generatives`,
     accent: 'border-violet-300 bg-gradient-to-br from-violet-50 to-fuchsia-50 text-violet-950',
     cta: 'Explorer les applis IA →',
   },
@@ -27,7 +24,8 @@ const HUB_CARDS = [
     title: 'Autres applis & outils',
     description:
       'PDF, transfert de fichiers, QR codes, photobooth, vote en direct, Home Assistant… outils du quotidien sans IA lourde.',
-    href: APPLIS_OUTILS_SECTION,
+    inlineHref: APPLIS_OUTILS_SECTION,
+    landingHref: `${APPLIS_CATALOGUE_PATH}#applis-outils`,
     accent: 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-950',
     cta: 'Voir les outils essentiels →',
   },
@@ -35,6 +33,10 @@ const HUB_CARDS = [
 
 export default function ApplisCatalogHub({ variant = 'inline', className = '' }: ApplisCatalogHubProps) {
   const isLanding = variant === 'landing';
+  const hubCards = HUB_CARD_DEFS.map((card) => ({
+    ...card,
+    href: isLanding ? card.landingHref : card.inlineHref,
+  }));
 
   return (
     <div className={className}>
@@ -52,7 +54,7 @@ export default function ApplisCatalogHub({ variant = 'inline', className = '' }:
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
-        {HUB_CARDS.map((card) => (
+        {hubCards.map((card) => (
           <Link
             key={card.id}
             href={card.href}
@@ -69,14 +71,6 @@ export default function ApplisCatalogHub({ variant = 'inline', className = '' }:
           </Link>
         ))}
       </div>
-
-      {isLanding && (
-        <p className="text-sm text-gray-500">
-          <Link href={APPLIS_PATH} className="font-semibold text-blue-700 hover:text-blue-900">
-            Voir le catalogue complet sur une seule page →
-          </Link>
-        </p>
-      )}
     </div>
   );
 }

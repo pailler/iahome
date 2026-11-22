@@ -166,7 +166,42 @@ function getAiOfferNote(module: { id?: unknown; title?: string }): string {
   return AI_OFFER_NOTES[id] ?? 'L’application peut être utilisée directement pour obtenir un premier résultat.';
 }
 
-export default function Home() {
+const ESSENTIAL_MODULE_IDS = [
+  'metube',
+  'psitransfer',
+  'pdf',
+  'librespeed',
+  'qrcodes',
+  'code-learning',
+  'apprendre-autrement',
+  'home-assistant',
+  'administration',
+  'photobooth',
+  'sentinelle-numerique',
+  'vote',
+  'reveil-intelligent',
+  'resas-system',
+] as const;
+
+function isEssentialModule(module: { id?: string | number; title?: string }) {
+  const idStr = String(module.id ?? '').toLowerCase();
+  const titleNorm = (module.title ?? '').toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
+  return ESSENTIAL_MODULE_IDS.some((essentialId) => {
+    const idNorm = essentialId.toLowerCase().replace(/-/g, '');
+    return (
+      idStr === essentialId ||
+      idStr === idNorm ||
+      idStr.includes(idNorm) ||
+      titleNorm.includes(idNorm) ||
+      (module.title && module.title.toLowerCase().includes(essentialId.replace('-', ' ')))
+    );
+  });
+}
+
+export type ApplicationsPageMode = 'default' | 'catalogue';
+
+export function ApplicationsPageClient({ mode = 'default' }: { mode?: ApplicationsPageMode }) {
+  const isCatalogue = mode === 'catalogue';
   const router = useRouter();
   const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [role, setRole] = useState<string | null>(null);
@@ -412,8 +447,6 @@ export default function Home() {
 
 
 
-  // Modules essentiels à exclure de la page applications (affichés dans la page essentiels)
-  const essentialModules = ['metube', 'psitransfer', 'pdf', 'librespeed', 'qrcodes', 'code-learning', 'apprendre-autrement', 'home-assistant', 'administration', 'photobooth', 'sentinelle-numerique', 'vote', 'reveil-intelligent', 'resas-system'];
   // Modules masqués de la liste (vide : Hunyuan 3D / image→3D réaffiché avec lien Hi3DGen)
   const hiddenFromListing: string[] = [];
   const isHiddenModule = (module: { id?: string | number; title?: string }) => {
@@ -430,13 +463,8 @@ export default function Home() {
     .filter(module => {
       // Exclure les modules masqués (liste configurable)
       if (isHiddenModule(module)) return false;
-      // Exclure les modules essentiels (affichés dans la page essentiels)
-      const isEssential = essentialModules.some(essentialId => 
-        module.id === essentialId || 
-        (module.title && (module.title.toLowerCase().includes(essentialId.toLowerCase()) || module.title.toLowerCase().includes(essentialId.replace('-', ' '))))
-      );
-      
-      if (isEssential) return false;
+      // Page catalogue : IA et outils sur la même vue ; page applications : outils sur /essentiels
+      if (!isCatalogue && isEssentialModule(module)) return false;
       
       // Filtre de recherche uniquement
       const matchesSearch = !search || 
@@ -475,7 +503,23 @@ export default function Home() {
       })).filter((offer) => offer.modules.length > 0),
     [displayedModules, offerFilter]
   );
-  
+
+  const essentialCatalogModules = useMemo(() => {
+    return [...modules]
+      .filter((m) => {
+        if (isHiddenModule(m) || !isEssentialModule(m)) return false;
+        if (!search) return true;
+        return (
+          m.title?.toLowerCase().includes(search.toLowerCase()) ||
+          m.description?.toLowerCase().includes(search.toLowerCase()) ||
+          (m.categories || [m.category]).some((cat: string) =>
+            cat.toLowerCase().includes(search.toLowerCase())
+          )
+        );
+      })
+      .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+  }, [modules, search]);
+
   // Calculer les indices pour la pagination (pour référence future)
   const indexOfLastModule = currentPage * modulesPerPage;
   const indexOfFirstModule = indexOfLastModule - modulesPerPage;
@@ -525,7 +569,11 @@ export default function Home() {
     <div className="min-h-screen bg-blue-50 font-sans">
 
       {/* Section héros */}
-      <section className="bg-gradient-to-br from-yellow-100 via-green-50 to-green-200 py-16 relative overflow-hidden">
+      <section
+        className={`bg-gradient-to-br from-yellow-100 via-green-50 to-green-200 relative overflow-hidden ${
+          isCatalogue ? 'py-10 sm:py-12' : 'py-16'
+        }`}
+      >
         {/* Effet de particules en arrière-plan */}
         <div className="absolute inset-0">
           <div className="absolute top-10 left-10 w-2 h-2 bg-yellow-400/30 rounded-full animate-pulse"></div>
@@ -539,14 +587,27 @@ export default function Home() {
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
             {/* Contenu texte */}
             <div className="flex-1 max-w-2xl">
-              <EcosystemValueBlock
-                variant="applications"
-                layout="hero"
-                showPillars={false}
-                showAudiences={true}
-                showProof={true}
-              />
-              
+              {isCatalogue ? (
+                <div className="mb-6 text-left">
+                  <p className="text-sm font-semibold text-green-800 mb-2">Catalogue complet</p>
+                  <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
+                    Toutes les applications IAHome
+                  </h1>
+                  <p className="text-lg text-gray-700 max-w-xl">
+                    Applis IA génératives et outils essentiels : parcourez l&apos;ensemble du catalogue depuis une
+                    seule page.
+                  </p>
+                </div>
+              ) : (
+                <EcosystemValueBlock
+                  variant="applications"
+                  layout="hero"
+                  showPillars={false}
+                  showAudiences={true}
+                  showProof={true}
+                />
+              )}
+
               {/* Barre de recherche et bouton Mes applis */}
               <div className="flex flex-col sm:flex-row gap-4 max-w-lg">
                 <div className="relative flex-1">
@@ -603,12 +664,13 @@ export default function Home() {
         </div>
       </section>
 
-      <GpuInfrastructureBlock variant="applications" />
-
-      <FrenchTrustBlock variant="applications" density="band" />
-
-      <EcosystemValueBlock variant="applications" useCasesOnly />
-
+      {!isCatalogue && (
+        <>
+          <GpuInfrastructureBlock variant="applications" />
+          <FrenchTrustBlock variant="applications" density="band" />
+          <EcosystemValueBlock variant="applications" useCasesOnly />
+        </>
+      )}
 
       {/* Section principale avec contenu */}
       <section className="py-12">
@@ -616,7 +678,7 @@ export default function Home() {
           {/* Contenu principal */}
           <div className="w-full">
 
-              <ApplisCatalogHub className="mb-10" />
+              {!isCatalogue && <ApplisCatalogHub className="mb-10" />}
 
               <div className="mb-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -646,6 +708,12 @@ export default function Home() {
                   </button>
                 )}
               </div>
+
+              {isCatalogue && (
+                <p className="text-sm font-semibold uppercase tracking-wider text-violet-800 mb-4">
+                  Applis IA génératives
+                </p>
+              )}
 
               {/* Applications IA classées par niveau d'accompagnement */}
               <div id="applis-ia-generatives" className="scroll-mt-24">
@@ -797,16 +865,38 @@ export default function Home() {
               
               <section id="applis-outils" className="scroll-mt-24 mt-16 pt-10 border-t border-gray-200">
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">Autres applis &amp; outils essentiels</h2>
-                <p className="text-gray-600 mb-6 max-w-2xl">
-                  PDF, QR codes, photobooth, transfert de fichiers, vote en direct… Le catalogue des outils pratiques
-                  (sans IA générative lourde) est regroupé sur une page dédiée.
-                </p>
-                <Link
-                  href={ESSENTIELS_CATALOG_HREF}
-                  className="inline-flex items-center justify-center rounded-xl bg-emerald-700 text-white px-6 py-3 text-sm font-semibold hover:bg-emerald-800 transition-colors"
-                >
-                  Ouvrir les outils essentiels →
-                </Link>
+                {isCatalogue ? (
+                  <>
+                    <p className="text-gray-600 mb-6 max-w-2xl">
+                      PDF, QR codes, photobooth, transfert de fichiers, vote en direct, Home Assistant… outils du
+                      quotidien sans installation lourde.
+                    </p>
+                    {essentialCatalogModules.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-stretch gap-6">
+                        {essentialCatalogModules.map((module) => (
+                          <div key={module.id} className="flex h-full flex-col [&>div]:h-full">
+                            <ModuleCard module={module} userEmail={user?.email} />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-gray-500 text-sm">Chargement des outils essentiels…</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-gray-600 mb-6 max-w-2xl">
+                      PDF, QR codes, photobooth, transfert de fichiers, vote en direct… Le catalogue des outils
+                      pratiques (sans IA générative lourde) est regroupé sur une page dédiée.
+                    </p>
+                    <Link
+                      href={ESSENTIELS_CATALOG_HREF}
+                      className="inline-flex items-center justify-center rounded-xl bg-emerald-700 text-white px-6 py-3 text-sm font-semibold hover:bg-emerald-800 transition-colors"
+                    >
+                      Ouvrir les outils essentiels →
+                    </Link>
+                  </>
+                )}
               </section>
               {/* Informations de pagination - Afficher toutes les applications */}
               {filteredModules.length > 0 && (
@@ -845,5 +935,9 @@ export default function Home() {
 
     </div>
   );
+}
+
+export default function Home() {
+  return <ApplicationsPageClient mode="default" />;
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ApplisCatalogHub from '@/components/marketing/ApplisCatalogHub';
 import { buildPageSeo } from '@/utils/pageMetadata';
-import { APPLIS_PATH } from '@/utils/siteNavigation';
+import { APPLIS_CATALOGUE_PATH } from '@/utils/siteNavigation';
 
 export const metadata: Metadata = buildPageSeo({
   path: '/applis/choisir',
@@ -30,13 +30,16 @@ export default function ApplisChoisirPage() {
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-6">
           <ApplisCatalogHub variant="landing" />
-          <div className="mt-10 text-center">
+          <div className="mt-12 text-center">
             <Link
-              href={APPLIS_PATH}
-              className="inline-flex items-center justify-center rounded-xl bg-gray-900 text-white px-6 py-3 text-sm font-semibold hover:bg-gray-800 transition-colors"
+              href={APPLIS_CATALOGUE_PATH}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-emerald-700 text-white px-8 py-3.5 text-base font-semibold shadow-md hover:from-blue-800 hover:to-emerald-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
             >
-              Tout voir sur {APPLIS_PATH}
+              Voir toutes les applications IAHome
             </Link>
+            <p className="mt-3 text-sm text-gray-600 max-w-md mx-auto">
+              Applis IA génératives et outils essentiels réunis sur une seule page, avec recherche.
+            </p>
           </div>
         </div>
       </section>

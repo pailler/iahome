@@ -1,6 +1,9 @@
 /** Chemin canonique du catalogue unifié (outils + IA générative). */
 export const APPLIS_PATH = '/applis';
 
+/** Liste complète : toutes les applis IA + outils sur une seule page. */
+export const APPLIS_CATALOGUE_PATH = '/applis/catalogue';
+
 /** Hub formations (nav Former, SEO, e-mails). */
 export const FORMATION_PATH = '/formation';
 
