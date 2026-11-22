@@ -22,6 +22,15 @@ if [ -f /tmp/kiosk-boot-in-progress ] || pgrep -f start-kiosk-boot\\.sh >/dev/nu
   echo "postlaunch: boot kiosque en cours — skip finish-ecranmural $(date)" >>"${HOME}/kiosk.log" 2>&1
   exit 0
 fi
-PATH_VIEW="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
+. "$(dirname "$0")/kiosk-mural-auto-return.sh"
+HOME_PATH="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
+PATH_VIEW="$HOME_PATH"
+CUR="$(kiosk_current_ha_path)"
+if [ -n "$CUR" ]; then
+  PATH_VIEW="$CUR"
+elif ! kiosk_auto_return_ecranmural; then
+  echo "postlaunch: pas d’onglet HA — skip finish $(date)" >>"${HOME}/kiosk.log" 2>&1
+  exit 0
+fi
 "${HOME}/bin/kiosk-chromium-finish-ecranmural.sh" "$PATH_VIEW" || true
 exit 0

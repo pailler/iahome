@@ -82,7 +82,8 @@ systemctl --user enable --now kiosk-chromium-mural-recover.timer
 "${BIN}/rasp5-kiosk-disable-legacy-firefox-check.sh" 2>/dev/null || true
 
 chmod +x "$BIN"/kiosk-mural-keep-display-awake.sh "$BIN"/kiosk-display-wake.sh "$BIN"/ha-veille-watch.sh \
-  "$BIN"/kiosk-chromium-mural-recover.sh "$BIN"/kiosk-return-ha.sh "$BIN"/kiosk-ecranmural-idle-watch.sh
+  "$BIN"/kiosk-chromium-mural-recover.sh "$BIN"/kiosk-return-ha.sh "$BIN"/kiosk-ecranmural-idle-watch.sh \
+  "$BIN"/kiosk-mural-auto-return.sh "$BIN"/kiosk-chromium-cdp-current-ha-path.py "$BIN"/kiosk-session-env.sh
 
 echo "OK veille_disabled=$(grep KIOSK_VEILLE_DISABLED "$CONF")"
 systemctl --user is-active kiosk-mural-keep-awake.timer kiosk-chromium-mural-recover.timer

@@ -144,9 +144,20 @@ for _ in $(seq 1 90); do
   if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
     (
       sleep 90
-      if ! "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 4 2; then
-        echo "vérif post-boot: page absente — return-ha $(date)"
-        "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+      if [ "${KIOSK_AUTO_RETURN_ECRANMURAL:-0}" = "1" ]; then
+        if ! "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 4 2; then
+          echo "vérif post-boot: page absente — return-ha $(date)"
+          "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+        fi
+      else
+        . "${HOME}/bin/kiosk-mural-auto-return.sh"
+        cur="$(kiosk_current_ha_path)"
+        if [ -z "$cur" ] || [ "$cur" = "$PATH_VIEW" ]; then
+          if ! "${HOME}/bin/kiosk-chromium-wait-ha-page.sh" "$PATH_VIEW" 4 2; then
+            echo "vérif post-boot: ecranmural absent — return-ha $(date)"
+            "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+          fi
+        fi
       fi
     ) &
   else

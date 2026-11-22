@@ -1,9 +1,14 @@
 #!/bin/bash
-# Retour automatique tableau mural après KIOSK_ECRANMURAL_IDLE_SEC (défaut 3600), tous contenus inclus.
+# Retour automatique tableau mural après KIOSK_ECRANMURAL_IDLE_SEC (défaut 3600).
+# Désactivé par défaut : KIOSK_AUTO_RETURN_ECRANMURAL=0 (mettre 1 pour réactiver le retour 1h).
 set -uo pipefail
 . "$(dirname "$0")/kiosk-session-env.sh"
 CONF="${HOME}/.config/ha-kiosk.env"
 [ -r "$CONF" ] && . "$CONF"
+
+if [ "${KIOSK_AUTO_RETURN_ECRANMURAL:-0}" != "1" ]; then
+  exit 0
+fi
 
 DELAY="${KIOSK_ECRANMURAL_IDLE_SEC:-3600}"
 STATE="${HOME}/.kiosk-ecranmural-idle-since"

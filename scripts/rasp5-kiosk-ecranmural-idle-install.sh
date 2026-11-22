@@ -12,6 +12,11 @@ touch "$CONF"
 grep -q '^KIOSK_ECRANMURAL_IDLE_SEC=' "$CONF" \
   && sed -i 's/^KIOSK_ECRANMURAL_IDLE_SEC=.*/KIOSK_ECRANMURAL_IDLE_SEC=3600/' "$CONF" \
   || echo 'KIOSK_ECRANMURAL_IDLE_SEC=3600' >>"$CONF"
+if ! grep -q '^KIOSK_AUTO_RETURN_ECRANMURAL=' "$CONF"; then
+  echo '# 0 = pas de retour auto ecranmural (idle 1h / recover). 1 pour réactiver.' >>"$CONF"
+  echo 'KIOSK_AUTO_RETURN_ECRANMURAL=0' >>"$CONF"
+fi
+chmod +x "$BIN/kiosk-mural-auto-return.sh" "$BIN/kiosk-chromium-cdp-current-ha-path.py" 2>/dev/null || true
 
 add_hook() {
   local script="$1"
@@ -61,7 +66,13 @@ WantedBy=timers.target
 UNIT
 
 systemctl --user daemon-reload
-systemctl --user enable --now kiosk-ecranmural-idle.timer
+. "$CONF"
+if [ "${KIOSK_AUTO_RETURN_ECRANMURAL:-0}" = "1" ]; then
+  systemctl --user enable --now kiosk-ecranmural-idle.timer
+else
+  systemctl --user disable --now kiosk-ecranmural-idle.timer 2>/dev/null || true
+  echo "idle timer désactivé (KIOSK_AUTO_RETURN_ECRANMURAL=0)"
+fi
 "${BIN}/kiosk-ecranmural-idle-touch.sh"
-echo "OK DELAY=$(grep KIOSK_ECRANMURAL_IDLE_SEC "$CONF")"
-systemctl --user is-active kiosk-ecranmural-idle.timer
+echo "OK DELAY=$(grep KIOSK_ECRANMURAL_IDLE_SEC "$CONF") AUTO_RETURN=$(grep KIOSK_AUTO_RETURN_ECRANMURAL "$CONF" || echo none)"
+systemctl --user is-enabled kiosk-ecranmural-idle.timer 2>&1 || true
