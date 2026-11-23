@@ -24,3 +24,4 @@ Install sur rasp5 :
 ```
 
 Ne pas utiliser `wlr-randr --off` sur le mur.
+**Sortie image mur :** tablette tactile = **DSI-1** (KIOSK_WLR_OUTPUT=DSI-1 dans ha-kiosk.env). HDMI-A-1/A-2 = ports TV (souvent débranchés). Bose = BT.

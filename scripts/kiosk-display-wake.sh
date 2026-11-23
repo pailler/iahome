@@ -1,6 +1,7 @@
 #!/bin/bash
-# Réveil sortie vidéo sur Pi + Wayfire/XWayland (DPMS souvent absent sur XWAYLAND0).
+# Réveil sortie vidéo mur : DSI tablette (Wayfire) ; HDMI seulement si branché.
 . "$(dirname "$0")/kiosk-session-env.sh"
+. "$(dirname "$0")/kiosk-wlr-output.sh"
 export DISPLAY="${DISPLAY:-:0}"
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
 
@@ -11,16 +12,14 @@ xset -dpms 2>/dev/null || true
 vcgencmd display_power 1 2>/dev/null || true
 
 if command -v wlr-randr >/dev/null 2>&1; then
-  hdmi=""
-  while IFS= read -r line; do
-  hdmi="${line%% *}"
-  break
-  done < <(wlr-randr 2>/dev/null | grep -E '^HDMI-|^DP-' | head -1)
-  [ -z "$hdmi" ] && hdmi=HDMI-A-1
-  # Ne jamais --off : coupe le rétroéclairage HDMI alors que grim/Chromium restent OK.
-  wlr-randr --output "$hdmi" --on 2>/dev/null || true
-  if [ "${KIOSK_DISPLAY_WAKE_SOFT:-0}" != "1" ]; then
-    wlr-randr --output "$hdmi" --mode 1920x1080 2>/dev/null || true
+  out="$(kiosk_wlr_output_detect)"
+  if wlr-randr 2>/dev/null | grep -q "^${out} "; then
+    wlr-randr --output "$out" --on 2>/dev/null || true
+    if [ "${KIOSK_DISPLAY_WAKE_SOFT:-0}" != "1" ] && [ -n "${KIOSK_WLR_MODE:-}" ]; then
+      wlr-randr --output "$out" --mode "${KIOSK_WLR_MODE}" 2>/dev/null || true
+    elif [ "${KIOSK_DISPLAY_WAKE_SOFT:-0}" != "1" ] && [[ "$out" == HDMI-* ]]; then
+      wlr-randr --output "$out" --mode 1920x1080 2>/dev/null || true
+    fi
   fi
 fi
 
