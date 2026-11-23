@@ -51,6 +51,7 @@ printf '%s\n' "$url" >"${HOME}/.cache/kiosk-last-ha-url"
 echo "return-ha: $PATH_VIEW $(date)" >>"$LOG"
 
 if [ "${KIOSK_HA_USE_CHROMIUM:-1}" = "1" ]; then
+  "${HOME}/bin/kiosk-wait-display-ready.sh" 60 >>"$LOG" 2>&1 || true
   if "${HOME}/bin/kiosk-ha-chromium.sh" "$url"; then
     echo "return-ha: ha-chromium OK $(date)" >>"$LOG"
     exit 0

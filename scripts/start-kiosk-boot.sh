@@ -40,13 +40,12 @@ fi
 HA_BASE="${HA_URL:-http://192.168.1.51:8123}"
 HA_BASE="${HA_BASE%/}"
 
-for _ in $(seq 1 90); do
-  if [ -n "${WAYLAND_DISPLAY:-}" ] || [ -S /tmp/.X11-unix/X0 ] 2>/dev/null; then
-    break
-  fi
-  sleep 1
-done
-export DISPLAY="${DISPLAY:-:0}"
+if ! "${HOME}/bin/kiosk-wait-display-ready.sh" 120; then
+  echo "affichage Wayland/X11 pas prêt après 120s"
+  exit 1
+fi
+BOOT_UPTIME=$(awk '{print int($1)}' /proc/uptime)
+echo "boot display OK uptime=${BOOT_UPTIME}s $(date)"
 
 chromium_ha_ready() {
   [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ] || return 1
@@ -99,7 +98,14 @@ pkill -x onboard 2>/dev/null || true
 
 if [ "${KIOSK_HA_USE_CHROMIUM:-0}" = "1" ]; then
   pkill -f 'firefox-esr.*kiosk-profile' 2>/dev/null || true
-  "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW" || true
+  for boot_try in 1 2 3; do
+  "${HOME}/bin/kiosk-wait-display-ready.sh" 30 >>"$LOG" 2>&1 || sleep 5
+  if "${HOME}/bin/kiosk-return-ha.sh" "$PATH_VIEW"; then
+    break
+  fi
+  echo "return-ha boot tentative ${boot_try} échouée $(date)"
+  sleep 5
+  done
 elif [ "${KIOSK_LEGACY:-0}" = "1" ]; then
   if ! pgrep -f "ha-kiosk-legacy\\.sh" >/dev/null 2>&1; then
     nohup "${HOME}/bin/ha-kiosk-legacy.sh" </dev/null >>"$LOG" 2>&1 &
