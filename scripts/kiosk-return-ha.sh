@@ -7,6 +7,12 @@ CONF="${HOME}/.config/ha-kiosk.env"
 [ -r "$CONF" ] && . "$CONF"
 LOG="${HOME}/kiosk.log"
 rm -f "${HOME}/.kiosk-external-active"
+if [ -s "${HOME}/.kiosk-youtube-active" ] \
+  && [ "${KIOSK_RETURN_HA_FORCE:-0}" != "1" ] \
+  && "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
+  echo "return-ha: ignoré (lecture YouTube active) $(date)" >>"$LOG"
+  exit 0
+fi
 PATH_VIEW="${1:-${KIOSK_LOVELACE_PATH:-/lovelace/dashboard-principal}}"
 case "$PATH_VIEW" in
   /*) ;;

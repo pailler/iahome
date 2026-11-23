@@ -22,13 +22,23 @@ fi
 if "${HOME}/bin/kiosk-hourly-is-protected.sh" 2>/dev/null; then
   exit 0
 fi
+if [ -s "${HOME}/.kiosk-youtube-active" ]; then
+  exit 0
+fi
 
 HOME_PATH="${KIOSK_LOVELACE_PATH:-/lovelace/ecranmural}"
 CURRENT="$(kiosk_current_ha_path)"
+if [[ "$CURRENT" == *mural-youtube-embed* ]]; then
+  echo "$(date '+%F %T') recover: skip (lecture YouTube)" >>"$LOG"
+  exit 0
+fi
 
 try_recover_path() {
   local path="$1"
   [ -z "$path" ] && return 1
+  if [[ "$path" == *mural-youtube-embed* ]] || [[ "$path" == *youtube* ]]; then
+    return 0
+  fi
   if ! "${HOME}/bin/kiosk-ha-browser-active.sh" 2>/dev/null; then
     return 1
   fi

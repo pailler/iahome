@@ -15,10 +15,24 @@ except ImportError:
 _VISUAL_EXPR = """(() => {
   const path = location.pathname;
   const docReady = document.readyState === 'complete';
-  const ha = document.querySelector('home-assistant');
   if (!docReady) {
     return {ready: false, visual: false, path, why: 'loading'};
   }
+  if (path.includes('mural-youtube-embed')) {
+    const fr = document.querySelector('iframe#yt, iframe#player, iframe[src*="youtube"]');
+    const r = fr ? fr.getBoundingClientRect() : {width: 0, height: 0};
+    const painted = r.width > 40 && r.height > 40;
+    return {
+      ready: true,
+      visual: painted,
+      path,
+      href: location.href.slice(0, 120),
+      w: Math.round(r.width),
+      h: Math.round(r.height),
+      why: painted ? 'yt_embed_ok' : fr ? 'yt_embed_small' : 'no_yt_iframe',
+    };
+  }
+  const ha = document.querySelector('home-assistant');
   if (!ha) {
     return {ready: false, visual: false, path, why: 'no_home_assistant'};
   }
