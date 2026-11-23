@@ -14,7 +14,10 @@ esac
 
 for i in $(seq 1 "$MAX"); do
   wl_ok=0
-  [ -n "${WAYLAND_DISPLAY:-}" ] && [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${WAYLAND_DISPLAY}" ] && wl_ok=1
+  wl="${WAYLAND_DISPLAY:-wayland-1}"
+  [ -z "$wl" ] && wl=wayland-1
+  xdg="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  [ -n "$wl" ] && [ -S "${xdg}/${wl}" ] && wl_ok=1
 
   x_ok=1
   if [ "$need_x11" -eq 1 ]; then
