@@ -40,6 +40,8 @@ fi
 HA_BASE="${HA_URL:-http://192.168.1.51:8123}"
 HA_BASE="${HA_BASE%/}"
 
+"${HOME}/bin/kiosk-display-wake-early.sh" 2>/dev/null &
+KIOSK_DISPLAY_WAKE_BOOT=1 KIOSK_DISPLAY_WAKE_SOFT=0 "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
 if ! "${HOME}/bin/kiosk-wait-display-ready.sh" 120; then
   echo "affichage Wayland/X11 pas prêt après 120s"
   exit 1
