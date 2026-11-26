@@ -13,7 +13,7 @@ Sur **Raspberry Pi 5**, le message **`rp1-pio: failed to find RP1 firmware drive
 - **Boucle de reboot** ou écran figé **plusieurs minutes** sans login.
 - **`xHCI host controller not responding, assume dead`** juste après (écran tactile USB + HDMI instable sur Pi 5).
 - **Sous-alimentation** : mauvais câble **USB-C alimentation** (le changement micro-USB → HDMI ne remplace **pas** l’alim Pi).
-- **Carte SD / partition boot** corrompue (le symptôme « suit » parfois la carte, pas l’EEPROM physique).
+- **Carte SD / partition boot** corrompue (le symptôme « suit » parfois la carte, pas l’EEPROM physique). Message **`unable to read partition as fat`** → partition **`/boot/firmware`** (vfat) à réparer **avant** tout diagnostic RP1 : voir [rasp5-regis-offline-recovery.md](./rasp5-regis-offline-recovery.md) § 4.
 
 ## Vérifications (SSH)
 
