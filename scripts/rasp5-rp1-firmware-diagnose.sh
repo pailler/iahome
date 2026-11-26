@@ -30,8 +30,14 @@ echo "--- firmware rp1 on disk ---"
 ls -la /lib/firmware/rp1/ 2>/dev/null | head -15 || echo "no /lib/firmware/rp1"
 
 echo "--- apt versions ---"
+dpkg -l 2>/dev/null | grep -iE 'firmware|raspi|raspberrypi' | head -25 || true
 apt-cache policy raspberrypi-bootloader raspberrypi-kernel rpi-eeprom 2>/dev/null | sed -n '1,30p' || true
 command -v rpi-eeprom-update >/dev/null && rpi-eeprom-update 2>/dev/null || true
+
+echo "--- si firmware manquant (à lancer manuellement, puis reboot si paquets/eeprom changés) ---"
+echo "# sudo apt update"
+echo "# sudo apt install --reinstall raspberrypi-sys-mods linux-firmware-raspi"
+echo "# sudo rpi-eeprom-update -a"
 
 echo "--- fin (voir si rp1-firmware charge après deferred) ---"
 dmesg 2>/dev/null | grep 'RP1 Firmware version' || echo "PAS DE rp1-firmware chargé — anormal si boot fini"

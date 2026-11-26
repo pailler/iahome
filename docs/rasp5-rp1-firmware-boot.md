@@ -46,3 +46,7 @@ Désactiver temporairement le timer early si race au boot :
 ```bash
 systemctl --user disable --now kiosk-display-wake-early.timer
 ```
+
+## Pi hors LAN (checklist terrain)
+
+Si **ping/SSH** sur `192.168.1.56` échouent : pas de correctif distant. Procédure courte Régis (alim USB-C, HDMI, boot minimal, SD/fsck/chroot) : **[rasp5-regis-offline-recovery.md](./rasp5-regis-offline-recovery.md)**.
