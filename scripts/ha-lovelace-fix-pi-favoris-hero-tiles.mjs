@@ -8,12 +8,14 @@ if (!token) {
   process.exit(1);
 }
 
-/** Tuiles ~carrées (ratio 5:4), texte contenu dans la cellule. */
+/** Tuiles type ecranmural : un peu plus hautes, grande icône (~45 % hauteur). */
 const HERO = {
-  aspectRatio: '5 / 4',
-  iconSizePx: 68,
-  radius: '16px',
-  pad: '8px 8px 6px',
+  aspectRatio: '4 / 5',
+  minHeight: '168px',
+  iconSizePx: 92,
+  iconZonePct: '46%',
+  radius: '18px',
+  pad: '6px 8px 8px',
 };
 
 /** Couleurs pastel inspirées ecranmural (Caméras / Météo / accent maison). */
@@ -45,7 +47,7 @@ const heroTileStyle = (trackId, bg, text, accent) =>
   `  border: none;\n` +
   `  box-shadow: 0 4px 12px rgba(0,0,0,0.12);\n` +
   `  aspect-ratio: ${HERO.aspectRatio};\n` +
-  `  min-height: 0;\n` +
+  `  min-height: ${HERO.minHeight};\n` +
   `  height: auto;\n` +
   `  width: 100%;\n` +
   `  max-width: 100%;\n` +
@@ -72,48 +74,62 @@ const heroTileStyle = (trackId, bg, text, accent) =>
   `  --secondary-text-color: ${text}bb;\n` +
   `  --icon-color: ${text} !important;\n` +
   `  --icon-size: ${HERO.iconSizePx}px !important;\n` +
-  `  display: flex !important;\n` +
-  `  flex-direction: column !important;\n` +
+  `  --icon-symbol-size: ${HERO.iconSizePx}px !important;\n` +
+  `  display: grid !important;\n` +
+  `  grid-template-rows: minmax(${HERO.iconSizePx}px, ${HERO.iconZonePct}) auto !important;\n` +
+  `  grid-template-columns: 1fr !important;\n` +
   `  align-items: center !important;\n` +
-  `  justify-content: flex-start !important;\n` +
+  `  justify-items: center !important;\n` +
   `  width: 100% !important;\n` +
   `  height: 100% !important;\n` +
   `  min-width: 0 !important;\n` +
   `  box-sizing: border-box;\n` +
   `  overflow: hidden;\n` +
-  `  gap: 4px;\n` +
+  `  gap: 2px;\n` +
   `  padding: 0;\n` +
   `}\n` +
   `mushroom-shape-icon {\n` +
   `  --icon-size: ${HERO.iconSizePx}px !important;\n` +
+  `  --icon-symbol-size: ${HERO.iconSizePx}px !important;\n` +
   `  --shape-color: transparent !important;\n` +
   `  --shape-opacity: 0 !important;\n` +
-  `  flex: 1 1 auto;\n` +
-  `  display: flex;\n` +
-  `  align-items: center;\n` +
-  `  justify-content: center;\n` +
-  `  margin: 0;\n` +
-  `  min-height: ${HERO.iconSizePx}px;\n` +
+  `  grid-row: 1;\n` +
+  `  width: 100% !important;\n` +
+  `  height: 100% !important;\n` +
+  `  max-height: ${HERO.iconZonePct};\n` +
+  `  display: flex !important;\n` +
+  `  align-items: center !important;\n` +
+  `  justify-content: center !important;\n` +
+  `  margin: 0 !important;\n` +
+  `  padding: 0 !important;\n` +
   `}\n` +
-  `mushroom-shape-icon ha-icon,\n` +
-  `mushroom-shape-icon mwc-icon-button,\n` +
   `mushroom-shape-icon .shape {\n` +
+  `  display: none !important;\n` +
+  `}\n` +
+  `mushroom-shape-icon ha-icon {\n` +
   `  --mdc-icon-size: ${HERO.iconSizePx}px !important;\n` +
+  `  width: ${HERO.iconSizePx}px !important;\n` +
+  `  height: ${HERO.iconSizePx}px !important;\n` +
+  `  margin: 0 auto !important;\n` +
+  `}\n` +
+  `mushroom-shape-icon ha-icon svg {\n` +
   `  width: ${HERO.iconSizePx}px !important;\n` +
   `  height: ${HERO.iconSizePx}px !important;\n` +
   `}\n` +
   `.container,\n` +
   `mushroom-state-info .info {\n` +
+  `  grid-row: 2;\n` +
   `  flex-direction: column !important;\n` +
   `  align-items: center !important;\n` +
-  `  justify-content: flex-end !important;\n` +
+  `  justify-content: flex-start !important;\n` +
   `  text-align: center !important;\n` +
   `  width: 100% !important;\n` +
   `  max-width: 100% !important;\n` +
   `  min-width: 0 !important;\n` +
-  `  flex: 1 1 auto;\n` +
+  `  flex: 0 0 auto;\n` +
   `  overflow: hidden;\n` +
-  `  gap: 2px !important;\n` +
+  `  gap: 1px !important;\n` +
+  `  padding-top: 2px;\n` +
   `}\n` +
   `.primary {\n` +
   `  font-weight: 700 !important;\n` +
