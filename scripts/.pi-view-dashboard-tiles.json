@@ -1,0 +1,890 @@
+{
+  "title": "Pi",
+  "path": "pi",
+  "icon": "mdi:cellphone-link",
+  "type": "sections",
+  "max_columns": 4,
+  "sections": [
+    {
+      "type": "grid",
+      "column_span": 4,
+      "cards": [
+        {
+          "primary": "Accueil mur (ecranmural)",
+          "secondary": "Piloter le mur — Raspberry Pi 5",
+          "icon": "mdi:view-dashboard",
+          "tap_action": {
+            "action": "call-service",
+            "service": "script.mural_naviguer_mur",
+            "data": {
+              "path": "/lovelace/ecranmural",
+              "ecran_id": "ecranmural"
+            }
+          },
+          "type": "custom:mushroom-template-card",
+          "layout": "vertical",
+          "icon_size": 76,
+          "icon_color": "white",
+          "color": "white",
+          "features_position": "bottom",
+          "card_mod": {
+            "style": "ha-card {\n  position: relative;\n  border-radius: 14px;\n  background: linear-gradient(135deg, #5cb85c 0%, #5cb85c 50%, #3d8b3d 50%, #3d8b3d 100%) !important;\n  border: none;\n  box-shadow: 0 4px 14px rgba(0,0,0,0.18);\n  aspect-ratio: 4 / 3;\n  min-height: 96px;\n  max-height: 132px;\n  height: auto;\n  width: 100%;\n  max-width: 100%;\n  padding: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\n:host {\n  min-width: 0 !important;\n  width: 100% !important;\n  display: block !important;\n}\nmushroom-card {\n  height: 100%;\n  width: 100%;\n  min-width: 0;\n  position: relative;\n}\nmushroom-state-info {\n  --primary-text-color: #ffffff;\n  --secondary-text-color: rgba(255,255,255,0.88);\n  --icon-color: #ffffff !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  position: relative !important;\n  display: block !important;\n  width: 100% !important;\n  height: 100% !important;\n  min-height: 96px;\n  min-width: 0 !important;\n  box-sizing: border-box;\n  overflow: hidden;\n  padding: 11px 13px;\n}\nmushroom-shape-icon {\n  position: absolute !important;\n  right: -6px !important;\n  bottom: -10px !important;\n  top: auto !important;\n  left: auto !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n  opacity: 0.26;\n  margin: 0 !important;\n  padding: 0 !important;\n  pointer-events: none;\n}\nmushroom-shape-icon .shape {\n  display: none !important;\n}\nmushroom-shape-icon ha-icon {\n  --mdc-icon-size: 76px !important;\n  width: 76px !important;\n  height: 76px !important;\n  color: #ffffff !important;\n}\nmushroom-shape-icon ha-icon svg {\n  width: 76px !important;\n  height: 76px !important;\n}\n.container,\nmushroom-state-info .info {\n  position: absolute !important;\n  top: 11px;\n  left: 13px;\n  right: 38%;\n  bottom: auto !important;\n  flex-direction: column !important;\n  align-items: flex-start !important;\n  justify-content: flex-start !important;\n  text-align: left !important;\n  width: auto !important;\n  max-width: 62% !important;\n  min-width: 0 !important;\n  overflow: hidden;\n  gap: 3px !important;\n  padding: 0;\n  z-index: 1;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.88em !important;\n  line-height: 1.2 !important;\n  color: #ffffff !important;\n  text-align: left !important;\n  white-space: normal !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n.secondary {\n  font-size: 0.68em !important;\n  color: rgba(255,255,255,0.88) !important;\n  text-align: left !important;\n  line-height: 1.15 !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n{% if states('input_text.mural_ecran_actif') == 'ecranmural' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  outline: 2px solid #ffffff !important;\n  outline-offset: 2px;\n  box-shadow: 0 0 22px #22c55ecc, 0 6px 16px rgba(0,0,0,0.22);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.94; filter: brightness(1.08); }\n}\n"
+          }
+        },
+        {
+          "primary": "Photos du NAS (114 photos)",
+          "secondary": "Photos NAS",
+          "icon": "mdi:nas",
+          "tap_action": {
+            "action": "call-service",
+            "service": "script.mural_naviguer_mur",
+            "data": {
+              "path": "/lovelace/mur-carte-nas-diaporama",
+              "ecran_id": "mur-carte-nas-diaporama"
+            }
+          },
+          "type": "custom:mushroom-template-card",
+          "layout": "vertical",
+          "icon_size": 76,
+          "icon_color": "white",
+          "color": "white",
+          "features_position": "bottom",
+          "card_mod": {
+            "style": "ha-card {\n  position: relative;\n  border-radius: 14px;\n  background: linear-gradient(135deg, #e84393 0%, #e84393 50%, #b83280 50%, #b83280 100%) !important;\n  border: none;\n  box-shadow: 0 4px 14px rgba(0,0,0,0.18);\n  aspect-ratio: 4 / 3;\n  min-height: 96px;\n  max-height: 132px;\n  height: auto;\n  width: 100%;\n  max-width: 100%;\n  padding: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\n:host {\n  min-width: 0 !important;\n  width: 100% !important;\n  display: block !important;\n}\nmushroom-card {\n  height: 100%;\n  width: 100%;\n  min-width: 0;\n  position: relative;\n}\nmushroom-state-info {\n  --primary-text-color: #ffffff;\n  --secondary-text-color: rgba(255,255,255,0.88);\n  --icon-color: #ffffff !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  position: relative !important;\n  display: block !important;\n  width: 100% !important;\n  height: 100% !important;\n  min-height: 96px;\n  min-width: 0 !important;\n  box-sizing: border-box;\n  overflow: hidden;\n  padding: 11px 13px;\n}\nmushroom-shape-icon {\n  position: absolute !important;\n  right: -6px !important;\n  bottom: -10px !important;\n  top: auto !important;\n  left: auto !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n  opacity: 0.26;\n  margin: 0 !important;\n  padding: 0 !important;\n  pointer-events: none;\n}\nmushroom-shape-icon .shape {\n  display: none !important;\n}\nmushroom-shape-icon ha-icon {\n  --mdc-icon-size: 76px !important;\n  width: 76px !important;\n  height: 76px !important;\n  color: #ffffff !important;\n}\nmushroom-shape-icon ha-icon svg {\n  width: 76px !important;\n  height: 76px !important;\n}\n.container,\nmushroom-state-info .info {\n  position: absolute !important;\n  top: 11px;\n  left: 13px;\n  right: 38%;\n  bottom: auto !important;\n  flex-direction: column !important;\n  align-items: flex-start !important;\n  justify-content: flex-start !important;\n  text-align: left !important;\n  width: auto !important;\n  max-width: 62% !important;\n  min-width: 0 !important;\n  overflow: hidden;\n  gap: 3px !important;\n  padding: 0;\n  z-index: 1;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.88em !important;\n  line-height: 1.2 !important;\n  color: #ffffff !important;\n  text-align: left !important;\n  white-space: normal !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n.secondary {\n  font-size: 0.68em !important;\n  color: rgba(255,255,255,0.88) !important;\n  text-align: left !important;\n  line-height: 1.15 !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-nas-diaporama' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  outline: 2px solid #ffffff !important;\n  outline-offset: 2px;\n  box-shadow: 0 0 22px #ec4899cc, 0 6px 16px rgba(0,0,0,0.22);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.94; filter: brightness(1.08); }\n}\n"
+          }
+        },
+        {
+          "primary": "Météo locale",
+          "secondary": "Radar RainViewer · historique 1 h",
+          "icon": "mdi:weather-pouring",
+          "tap_action": {
+            "action": "call-service",
+            "service": "script.mural_naviguer_mur",
+            "data": {
+              "path": "/lovelace/mur-carte-meteo-locale",
+              "ecran_id": "mur-carte-meteo-locale"
+            }
+          },
+          "type": "custom:mushroom-template-card",
+          "layout": "vertical",
+          "icon_size": 76,
+          "icon_color": "white",
+          "color": "white",
+          "features_position": "bottom",
+          "card_mod": {
+            "style": "ha-card {\n  position: relative;\n  border-radius: 14px;\n  background: linear-gradient(135deg, #3498db 0%, #3498db 50%, #2471a3 50%, #2471a3 100%) !important;\n  border: none;\n  box-shadow: 0 4px 14px rgba(0,0,0,0.18);\n  aspect-ratio: 4 / 3;\n  min-height: 96px;\n  max-height: 132px;\n  height: auto;\n  width: 100%;\n  max-width: 100%;\n  padding: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\n:host {\n  min-width: 0 !important;\n  width: 100% !important;\n  display: block !important;\n}\nmushroom-card {\n  height: 100%;\n  width: 100%;\n  min-width: 0;\n  position: relative;\n}\nmushroom-state-info {\n  --primary-text-color: #ffffff;\n  --secondary-text-color: rgba(255,255,255,0.88);\n  --icon-color: #ffffff !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  position: relative !important;\n  display: block !important;\n  width: 100% !important;\n  height: 100% !important;\n  min-height: 96px;\n  min-width: 0 !important;\n  box-sizing: border-box;\n  overflow: hidden;\n  padding: 11px 13px;\n}\nmushroom-shape-icon {\n  position: absolute !important;\n  right: -6px !important;\n  bottom: -10px !important;\n  top: auto !important;\n  left: auto !important;\n  --icon-size: 76px !important;\n  --icon-symbol-size: 76px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n  opacity: 0.26;\n  margin: 0 !important;\n  padding: 0 !important;\n  pointer-events: none;\n}\nmushroom-shape-icon .shape {\n  display: none !important;\n}\nmushroom-shape-icon ha-icon {\n  --mdc-icon-size: 76px !important;\n  width: 76px !important;\n  height: 76px !important;\n  color: #ffffff !important;\n}\nmushroom-shape-icon ha-icon svg {\n  width: 76px !important;\n  height: 76px !important;\n}\n.container,\nmushroom-state-info .info {\n  position: absolute !important;\n  top: 11px;\n  left: 13px;\n  right: 38%;\n  bottom: auto !important;\n  flex-direction: column !important;\n  align-items: flex-start !important;\n  justify-content: flex-start !important;\n  text-align: left !important;\n  width: auto !important;\n  max-width: 62% !important;\n  min-width: 0 !important;\n  overflow: hidden;\n  gap: 3px !important;\n  padding: 0;\n  z-index: 1;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.88em !important;\n  line-height: 1.2 !important;\n  color: #ffffff !important;\n  text-align: left !important;\n  white-space: normal !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n.secondary {\n  font-size: 0.68em !important;\n  color: rgba(255,255,255,0.88) !important;\n  text-align: left !important;\n  line-height: 1.15 !important;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  max-width: 100% !important;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-meteo-locale' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  outline: 2px solid #ffffff !important;\n  outline-offset: 2px;\n  box-shadow: 0 0 22px #0ea5e9cc, 0 6px 16px rgba(0,0,0,0.22);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.94; filter: brightness(1.08); }\n}\n"
+          }
+        }
+      ],
+      "columns": 3,
+      "square": false,
+      "card_mod": {
+        "style": ":host {\n  width: 100%;\n}\nhui-grid-card {\n  --grid-card-gap: 8px;\n  width: 100%;\n}\nhui-grid-card > * {\n  min-width: 0 !important;\n  max-width: 100% !important;\n}\n"
+      }
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Vidéos & son",
+              "secondary": "YouTube - web",
+              "icon": "mdi:youtube",
+              "color": "white",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 20px;\n  background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);\n  color: white;\n}\nmushroom-state-info {\n  --icon-color: white !important;\n  --primary-text-color: white;\n  --secondary-text-color: rgba(255,255,255,0.85);\n}\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Lien YouTube",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_text.mural_youtube_url",
+                  "name": "Coller le lien YouTube ici"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #e63946;\n  background: linear-gradient(145deg, #e6394628 0%, #c1121f12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #e6394622;\n}\n.card-header {\n  color: #e63946;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-youtube' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #e63946 !important;\n  box-shadow: 0 0 22px #e63946aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Envoyer la vidéo sur le mur",
+              "secondary": "Lance YouTube sur le Pi",
+              "icon": "mdi:play-circle",
+              "icon_color": "red",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_afficher_youtube_lovelace"
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #e63946;\n  background: linear-gradient(145deg, #e6394628 0%, #c1121f12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #e6394622;\n}\n.card-header {\n  color: #e63946;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-youtube' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #e63946 !important;\n  box-shadow: 0 0 22px #e63946aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Afficher le site sur le Pi",
+              "secondary": "Plein écran sur le Raspberry Pi",
+              "icon": "mdi:web",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_afficher_site_web_lovelace"
+              },
+              "color": "indigo",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #6366f1 !important;\n  box-shadow: 0 0 22px #6366f1aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Enceinte Bose — Bluetooth depuis le Pi",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.mural_pi_bluetooth_bose",
+                  "name": "Apparier le Pi en Bluetooth et envoyer le son vers la Bose"
+                },
+                {
+                  "entity": "sensor.mural_pi_bluetooth_volume",
+                  "name": "Volume sur la Bose (routé par le Pi)"
+                },
+                {
+                  "entity": "input_number.mural_pi_bluetooth_volume",
+                  "name": "Régler le volume sur la Bose",
+                  "type": "custom:slider-entity-row",
+                  "full_row": true
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1;\n  font-weight: 600;\n}\nha-card { border-left-color: #0ea5e9 !important; }\n.card-header { color: #0ea5e9; }\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Son du Pi",
+              "show_header_toggle": false,
+              "state_color": true,
+              "entities": [
+                {
+                  "entity": "sensor.mural_pi_hdmi_volume",
+                  "name": "Volume du Pi (niveau actuel)"
+                },
+                {
+                  "entity": "input_number.mural_pi_hdmi_volume",
+                  "name": "Régler le volume du PI",
+                  "type": "custom:slider-entity-row",
+                  "full_row": true
+                },
+                {
+                  "type": "button",
+                  "name": "Couper le son du Pi",
+                  "icon": "mdi:volume-off",
+                  "icon_height": "28px",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                    "data": {
+                      "muted": true
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Rétablir le son du Pi",
+                  "icon": "mdi:volume-high",
+                  "icon_height": "28px",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                    "data": {
+                      "muted": false
+                    }
+                  }
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2a9d8f;\n  background: linear-gradient(145deg, #2a9d8f28 0%, #1d6f6312 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2a9d8f22;\n}\n.card-header {\n  color: #2a9d8f;\n  font-weight: 600;\n}\n"
+              }
+            },
+            {
+              "type": "entities",
+              "title": "Ouvrir un site web sur le Pi",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_text.mural_site_web_url",
+                  "name": "Adresse du site (https://…)"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #6366f1;\n  background: linear-gradient(145deg, #6366f128 0%, #4f46e512 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #6366f122;\n}\n.card-header {\n  color: #6366f1;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-site-web' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #6366f1 !important;\n  box-shadow: 0 0 22px #6366f1aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            }
+          ],
+          "card_mod": {
+            "style": "ha-card {\n  border-radius: 22px;\n  border: 2px solid #e6394666;\n  border-top: 6px solid #e63946;\n  background: linear-gradient(165deg, #e6394630 0%, #c1121f14 28%, var(--card-background-color) 72%);\n  box-shadow: inset 0 0 0 1px #e6394622, 0 8px 24px #e6394618;\n  padding: 10px 8px 14px;\n  min-height: 120px;\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Dashboards ",
+              "secondary": "Home assistant",
+              "icon": "mdi:view-dashboard",
+              "color": "white",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 20px;\n  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);\n  color: white;\n}\nmushroom-state-info {\n  --icon-color: white !important;\n  --primary-text-color: white;\n  --secondary-text-color: rgba(255,255,255,0.85);\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Dashboard principal",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:home",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/dashboard-principal",
+                  "ecran_id": "dashboard-principal"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'dashboard-principal' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Carte météo complète",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:weather-partly-cloudy",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/meteo",
+                  "ecran_id": "meteo"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'meteo' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Plan 3D de l’appartement",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:rotate-3d",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/floorplan",
+                  "ecran_id": "floorplan"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'floorplan' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Lumières (ON/OFF)",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:lightbulb-group",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/lumieres",
+                  "ecran_id": "lumieres"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'lumieres' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Sécurité & caméras",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:shield-home",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/securite",
+                  "ecran_id": "securite"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'securite' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Surveillance NAS",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:nas",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/nas",
+                  "ecran_id": "nas"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'nas' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Musique",
+              "secondary": "Vue Home Assistant",
+              "icon": "mdi:music",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/musique",
+                  "ecran_id": "musique"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'musique' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Music Assistant",
+              "secondary": "Panneau Home Assistant",
+              "icon": "mdi:music-box-multiple",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/d5369777_music_assistant",
+                  "ecran_id": "music-assistant"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'music-assistant' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Intégrations",
+              "secondary": "Panneau Home Assistant",
+              "icon": "mdi:puzzle",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/config/integrations",
+                  "ecran_id": "config-integrations"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'config-integrations' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Automatisations",
+              "secondary": "Panneau Home Assistant",
+              "icon": "mdi:robot",
+              "icon_color": "#f59e0b",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/config/automation/dashboard",
+                  "ecran_id": "config-automation"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #f59e0b;\n  background: linear-gradient(145deg, #f59e0b28 0%, #d9770612 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #f59e0b22;\n}\n.card-header {\n  color: #f59e0b;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'config-automation' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #f59e0b !important;\n  box-shadow: 0 0 22px #f59e0baa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            }
+          ],
+          "card_mod": {
+            "style": "ha-card {\n  border-radius: 22px;\n  border: 2px solid #f59e0b66;\n  border-top: 6px solid #f59e0b;\n  background: linear-gradient(165deg, #f59e0b30 0%, #d9770614 28%, var(--card-background-color) 72%);\n  box-shadow: inset 0 0 0 1px #f59e0b22, 0 8px 24px #f59e0b18;\n  padding: 10px 8px 14px;\n  min-height: 120px;\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Cartes plein écran",
+              "secondary": "Météo/Climat",
+              "icon": "mdi:earth",
+              "color": "white",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 20px;\n  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);\n  color: white;\n}\nmushroom-state-info {\n  --icon-color: white !important;\n  --primary-text-color: white;\n  --secondary-text-color: rgba(255,255,255,0.85);\n}\n"
+              }
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "markdown",
+                  "content": "**Vents & perturbations**",
+                  "card_mod": {
+                    "style": "ha-card { background: transparent; box-shadow: none; padding: 0 4px; }\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Météo locale",
+                  "secondary": "Radar RainViewer · historique 1 h",
+                  "icon": "mdi:weather-pouring",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-meteo-locale",
+                      "ecran_id": "mur-carte-meteo-locale"
+                    }
+                  },
+                  "color": "#0ea5e9",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #0ea5e9;\n  background: linear-gradient(145deg, #0ea5e928 0%, #0369a112 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #0ea5e922;\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Carte des vents ",
+                  "secondary": "Afficher plein écran",
+                  "icon": "mdi:weather-windy",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-vents",
+                      "ecran_id": "mur-carte-vents"
+                    }
+                  },
+                  "color": "#38bdf8",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #38bdf8;\n  background: linear-gradient(145deg, #38bdf828 0%, #0284c712 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #38bdf822;\n}\n.card-header {\n  color: #38bdf8;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-vents' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #38bdf8 !important;\n  box-shadow: 0 0 22px #38bdf8aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "**Qualité de l’air**",
+                  "card_mod": {
+                    "style": "ha-card { background: transparent; box-shadow: none; padding: 0 4px; }\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Carte PM2.5",
+                  "secondary": "Afficher plein écran",
+                  "icon": "mdi:blur",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-pm25",
+                      "ecran_id": "mur-carte-pm25"
+                    }
+                  },
+                  "color": "#a78bfa",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #a78bfa;\n  background: linear-gradient(145deg, #a78bfa28 0%, #7c3aed12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #a78bfa22;\n}\n.card-header {\n  color: #a78bfa;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-pm25' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #a78bfa !important;\n  box-shadow: 0 0 22px #a78bfaaa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "**Pluie & prévisions**",
+                  "card_mod": {
+                    "style": "ha-card { background: transparent; box-shadow: none; padding: 0 4px; }\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Carte radar pluie ",
+                  "secondary": "Afficher plein écran",
+                  "icon": "mdi:weather-pouring",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-windy",
+                      "ecran_id": "mur-carte-windy"
+                    }
+                  },
+                  "color": "#14b8a6",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #14b8a6;\n  background: linear-gradient(145deg, #14b8a628 0%, #0f766e12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #14b8a622;\n}\n.card-header {\n  color: #14b8a6;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-windy' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #14b8a6 !important;\n  box-shadow: 0 0 22px #14b8a6aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "markdown",
+                  "content": "**Orages en direct**",
+                  "card_mod": {
+                    "style": "ha-card { background: transparent; box-shadow: none; padding: 0 4px; }\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Carte des éclairs ",
+                  "secondary": "Afficher plein écran",
+                  "icon": "mdi:lightning-bolt",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-orages",
+                      "ecran_id": "mur-carte-orages"
+                    }
+                  },
+                  "color": "#eab308",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #eab308;\n  background: linear-gradient(145deg, #eab30828 0%, #ca8a0412 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #eab30822;\n}\n.card-header {\n  color: #eab308;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-orages' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #eab308 !important;\n  box-shadow: 0 0 22px #eab308aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "**Crues & eau**",
+                  "card_mod": {
+                    "style": "ha-card { background: transparent; box-shadow: none; padding: 0 4px; }\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Afficher Vigicrues ",
+                  "secondary": "Afficher plein écran",
+                  "icon": "mdi:waves",
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "script.mural_naviguer_mur",
+                    "data": {
+                      "path": "/lovelace/mur-carte-vigicrues",
+                      "ecran_id": "mur-carte-vigicrues"
+                    }
+                  },
+                  "color": "#2563eb",
+                  "features_position": "bottom",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #2563eb;\n  background: linear-gradient(145deg, #2563eb28 0%, #1e40af12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #2563eb22;\n}\n.card-header {\n  color: #2563eb;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-vigicrues' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #2563eb !important;\n  box-shadow: 0 0 22px #2563ebaa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+                  }
+                }
+              ]
+            }
+          ],
+          "card_mod": {
+            "style": "ha-card {\n  border-radius: 22px;\n  border: 2px solid #6366f166;\n  border-top: 6px solid #6366f1;\n  background: linear-gradient(165deg, #6366f130 0%, #4f46e514 28%, var(--card-background-color) 72%);\n  box-shadow: inset 0 0 0 1px #6366f122, 0 8px 24px #6366f118;\n  padding: 10px 8px 14px;\n  min-height: 120px;\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "NAS · mariages · séries",
+              "secondary": "Ambiancesphotos",
+              "icon": "mdi:image-multiple",
+              "icon_color": "white",
+              "layout": "horizontal",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 20px;\n  background: linear-gradient(135deg, #ec4899 0%, #9d174d 100%);\n  color: white;\n}\nmushroom-state-info {\n  --icon-color: white !important;\n  --primary-text-color: white;\n  --secondary-text-color: rgba(255,255,255,0.85);\n}\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Mariages**",
+              "card_mod": {
+                "style": "ha-card { background: transparent; box-shadow: none; padding: 4px 0 0; }\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Mariage Annaëlle",
+              "secondary": "Mariages",
+              "icon": "mdi:image-multiple",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos",
+                  "ecran_id": "mur-carte-ambiancesphotos"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Stéphanie & David",
+              "secondary": "Mariages",
+              "icon": "mdi:camera-burst",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-stephanie",
+                  "ecran_id": "mur-carte-ambiancesphotos-stephanie"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-stephanie' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Séries photo**",
+              "card_mod": {
+                "style": "ha-card { background: transparent; box-shadow: none; padding: 4px 0 0; }\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Best off",
+              "icon": "mdi:star-shooting",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-bestoff",
+                  "ecran_id": "mur-carte-ambiancesphotos-bestoff"
+                }
+              },
+              "color": "#ec4899",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-bestoff' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Rétrospective 2025",
+              "secondary": "Série photo",
+              "icon": "mdi:calendar-star",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-retro2025",
+                  "ecran_id": "mur-carte-ambiancesphotos-retro2025"
+                }
+              },
+              "color": "#ec4899",
+              "features_position": "bottom",
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-retro2025' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Humain",
+              "secondary": "Séries photo",
+              "icon": "mdi:account-outline",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-humain",
+                  "ecran_id": "mur-carte-ambiancesphotos-humain"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-humain' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Urbain",
+              "secondary": "Séries photo",
+              "icon": "mdi:city",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-urbain",
+                  "ecran_id": "mur-carte-ambiancesphotos-urbain"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-urbain' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Terrain",
+              "secondary": "Séries photo",
+              "icon": "mdi:pine-tree",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-terrain",
+                  "ecran_id": "mur-carte-ambiancesphotos-terrain"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-terrain' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Artistique",
+              "secondary": "Séries photo",
+              "icon": "mdi:palette",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-artistique",
+                  "ecran_id": "mur-carte-ambiancesphotos-artistique"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-artistique' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Animal",
+              "secondary": "Séries photo",
+              "icon": "mdi:paw",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-animal",
+                  "ecran_id": "mur-carte-ambiancesphotos-animal"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-animal' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Paris",
+              "secondary": "Séries photo",
+              "icon": "mdi:city-variant",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-paris",
+                  "ecran_id": "mur-carte-ambiancesphotos-paris"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-paris' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Espace privé**",
+              "card_mod": {
+                "style": "ha-card { background: transparent; box-shadow: none; padding: 4px 0 0; }\n"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-card",
+              "primary": "Galerie privée (NAS)",
+              "secondary": "Espace privé",
+              "icon": "mdi:lock-outline",
+              "icon_color": "#ec4899",
+              "layout": "horizontal",
+              "tap_action": {
+                "action": "call-service",
+                "service": "script.mural_naviguer_mur",
+                "data": {
+                  "path": "/lovelace/mur-carte-ambiancesphotos-prive-galerie",
+                  "ecran_id": "mur-carte-ambiancesphotos-prive-galerie"
+                }
+              },
+              "card_mod": {
+                "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-ambiancesphotos-prive-galerie' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+              }
+            }
+          ],
+          "card_mod": {
+            "style": "ha-card {\n  border-radius: 22px;\n  border: 2px solid #ec489966;\n  border-top: 6px solid #ec4899;\n  background: linear-gradient(165deg, #ec489930 0%, #9d174d14 28%, var(--card-background-color) 72%);\n  box-shadow: inset 0 0 0 1px #ec489922, 0 8px 24px #ec489918;\n  padding: 10px 8px 14px;\n  min-height: 120px;\n}\n"
+          }
+        }
+      ]
+    }
+  ],
+  "theme": "ios-dark-mode"
+}
