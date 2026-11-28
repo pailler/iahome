@@ -49,9 +49,12 @@ if ! page_ok; then
   echo "finish-ecranmural: échec final visuel" >>"$LOG"
   return 1 2>/dev/null || exit 1
 fi
+if [[ "$PATH_VIEW" == /lovelace/* ]]; then
+  python3 "${HOME}/bin/kiosk-chromium-cdp-set-page-scale.py" 1 >>"$LOG" 2>&1 || true
+  python3 "${HOME}/bin/kiosk-chromium-cdp-apply-lovelace-columns.py" >>"$LOG" 2>&1 || true
+fi
 if [[ "$PATH_VIEW" == *ecranmural* ]]; then
   python3 "${HOME}/bin/kiosk-chromium-cdp-enable-ecranmural-pinch.py" >>"$LOG" 2>&1 || true
-  python3 "${HOME}/bin/kiosk-chromium-cdp-set-page-scale.py" 1 >>"$LOG" 2>&1 || true
 fi
 "${HOME}/bin/kiosk-display-wake.sh" 2>/dev/null || true
 echo "finish-ecranmural: OK $(date)" >>"$LOG"

@@ -27,21 +27,35 @@ def main() -> int:
         return 3
 
     ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=15)
-    ws.send(json.dumps({"id": 1, "method": "Emulation.setPageScaleFactor", "params": {"pageScaleFactor": scale}}))
-    while json.loads(ws.recv()).get("id") != 1:
-        pass
+    if abs(scale - 1.0) < 0.02:
+        ws.send(json.dumps({"id": 1, "method": "Emulation.clearDeviceMetricsOverride", "params": {}}))
+        while json.loads(ws.recv()).get("id") != 1:
+            pass
+        ws.send(json.dumps({"id": 2, "method": "Emulation.setPageScaleFactor", "params": {"pageScaleFactor": 0}}))
+        while json.loads(ws.recv()).get("id") != 2:
+            pass
+        applied = "cleared"
+    else:
+        ws.send(json.dumps({"id": 2, "method": "Emulation.setPageScaleFactor", "params": {"pageScaleFactor": scale}}))
+        while json.loads(ws.recv()).get("id") != 2:
+            pass
+        applied = scale
     ws.send(
         json.dumps(
             {
-                "id": 2,
+                "id": 3,
                 "method": "Runtime.evaluate",
                 "params": {
                     "expression": (
-                        f"(() => {{ const s={scale}; window.__kioskMuralScale=s; const html=document.documentElement;"
+                        f"(() => {{ const s={scale if applied != 'cleared' else 1.0}; window.__kioskMuralScale=s;"
+                        "const html=document.documentElement;"
                         "html.style.removeProperty('transform');html.style.removeProperty('transform-origin');"
                         "html.style.removeProperty('width');html.style.removeProperty('height');"
-                        "return {vv:window.visualViewport&&window.visualViewport.scale,tracked:window.__kioskMuralScale,"
-                        "htmlTransform:getComputedStyle(html).transform,path:location.pathname}; })()"
+                        "window.dispatchEvent(new Event('resize'));"
+                        "return {vv:window.visualViewport&&window.visualViewport.scale,"
+                        "vvWidth:window.visualViewport&&window.visualViewport.width,"
+                        "tracked:window.__kioskMuralScale,innerWidth:window.innerWidth,"
+                        "htmlTransform:getComputedStyle(html).transform,path:location.pathname}; }})()"
                     ),
                     "returnByValue": True,
                 },
@@ -50,11 +64,11 @@ def main() -> int:
     )
     while True:
         r = json.loads(ws.recv())
-        if r.get("id") == 2:
+        if r.get("id") == 3:
             out = r.get("result", {}).get("result", {}).get("value") or {}
             break
     ws.close()
-    print(json.dumps({"requested": scale, **out}))
+    print(json.dumps({"requested": scale, "applied": applied, **out}))
     return 0
 
 

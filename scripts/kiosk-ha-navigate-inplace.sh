@@ -34,6 +34,7 @@ kiosk_after_nav_touch_hooks() {
   local view="$1"
   local mur_direct="${2:-}"
   kiosk_reset_page_scale_if_lovelace "$view"
+  python3 "${HOME}/bin/kiosk-chromium-cdp-apply-lovelace-columns.py" >>"$LOG" 2>&1 || true
   python3 "${HOME}/bin/kiosk-chromium-cdp-inject-accueil-button.py" >>"$LOG" 2>&1 || true
   python3 "${HOME}/bin/kiosk-chromium-cdp-disable-ha-radar-touch.py" >>"$LOG" 2>&1 || true
   if [ -n "$mur_direct" ]; then
