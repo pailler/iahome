@@ -27,7 +27,7 @@ journalctl -b | grep -iE 'rp1|xhci|throttl'
 ## Correctifs recommandés (dans l’ordre)
 
 1. **Alim** : USB-C **5 V 5 A** officiel (ou équivalent), câble **data+power** correct — HDMI écran **ne nourrit pas** le Pi.
-2. **Écran** : câble HDMI sur **HDMI-A-1** (port 0), entrée HDMI correcte sur le moniteur ; `KIOSK_WLR_OUTPUT=HDMI-A-1`, `KIOSK_WLR_MODE=1024x768`.
+2. **Écran** : câble HDMI sur **HDMI-A-1** (port 0), entrée HDMI correcte sur le moniteur ; `KIOSK_WLR_OUTPUT=HDMI-A-1`. Panneau tactile ILITEK (EDID minimal) : préférer **`KIOSK_WLR_MODE=1280x800`** (mode custom `wlr-randr`) plutôt que **1024×768** (ratio 4:3 qui écrase le rendu HA). Installer : `~/bin/rasp5-kiosk-hdmi-output-install.sh`.
 3. **Mise à jour** (une fois boot OK) :
    ```bash
    sudo apt update && sudo apt full-upgrade -y

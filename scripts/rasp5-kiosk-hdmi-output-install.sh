@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mur tablette HDMI-A-1 : env + wayfire (ne pas forcer HDMI-A-1 si débranché).
+# Mur tablette HDMI-A-1 : env + mode wlr-randr (labwc/wayfire). Ne pas forcer HDMI-A-1 si débranché.
 set -euo pipefail
 BIN="${HOME}/bin"
 CONF="${HOME}/.config/ha-kiosk.env"
@@ -8,6 +8,8 @@ chmod +x "$BIN/kiosk-wlr-output.sh" "$BIN/kiosk-display-wake.sh"
 sed -i 's/\r$//' "$BIN/kiosk-wlr-output.sh" "$BIN/kiosk-display-wake.sh" 2>/dev/null || true
 touch "$CONF"
 grep -q '^KIOSK_WLR_OUTPUT=' "$CONF" || echo 'KIOSK_WLR_OUTPUT=HDMI-A-1' >>"$CONF"
+grep -q '^KIOSK_WLR_MODE=' "$CONF" || echo 'KIOSK_WLR_MODE=1280x800' >>"$CONF"
+grep -q '^KIOSK_WLR_MODE_HDMI=' "$CONF" || echo 'KIOSK_WLR_MODE_HDMI=1280x800' >>"$CONF"
 if [ -f "$WF" ] && ! grep -q '^\[output:HDMI-A-1\]' "$WF"; then
   python3 - "$WF" <<'PY'
 import sys
@@ -29,6 +31,6 @@ if "[output:HDMI-A-1]" not in text:
     print("wayfire: [output:HDMI-A-1] ajouté")
 PY
 fi
-KIOSK_DISPLAY_WAKE_SOFT=1 "$BIN/kiosk-display-wake.sh" || true
+KIOSK_DISPLAY_WAKE_BOOT=1 KIOSK_DISPLAY_WAKE_SOFT=0 "$BIN/kiosk-display-wake.sh" || true
 echo "OK $(grep KIOSK_WLR_OUTPUT "$CONF" || true)"
 DISPLAY=:0 WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 wlr-randr 2>/dev/null | head -12 || true
