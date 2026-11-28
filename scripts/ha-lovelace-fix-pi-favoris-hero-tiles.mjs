@@ -11,9 +11,9 @@ if (!token) {
 /** Tuiles ~carrées (ratio 5:4), texte contenu dans la cellule. */
 const HERO = {
   aspectRatio: '5 / 4',
-  iconSize: '40px',
+  iconSizePx: 68,
   radius: '16px',
-  pad: '10px 8px 8px',
+  pad: '8px 8px 6px',
 };
 
 /** Couleurs pastel inspirées ecranmural (Caméras / Météo / accent maison). */
@@ -71,10 +71,11 @@ const heroTileStyle = (trackId, bg, text, accent) =>
   `  --primary-text-color: ${text};\n` +
   `  --secondary-text-color: ${text}bb;\n` +
   `  --icon-color: ${text} !important;\n` +
+  `  --icon-size: ${HERO.iconSizePx}px !important;\n` +
   `  display: flex !important;\n` +
   `  flex-direction: column !important;\n` +
   `  align-items: center !important;\n` +
-  `  justify-content: space-between !important;\n` +
+  `  justify-content: flex-start !important;\n` +
   `  width: 100% !important;\n` +
   `  height: 100% !important;\n` +
   `  min-width: 0 !important;\n` +
@@ -84,11 +85,22 @@ const heroTileStyle = (trackId, bg, text, accent) =>
   `  padding: 0;\n` +
   `}\n` +
   `mushroom-shape-icon {\n` +
-  `  --icon-size: ${HERO.iconSize} !important;\n` +
+  `  --icon-size: ${HERO.iconSizePx}px !important;\n` +
   `  --shape-color: transparent !important;\n` +
   `  --shape-opacity: 0 !important;\n` +
-  `  flex: 0 0 auto;\n` +
-  `  margin: 2px 0 4px;\n` +
+  `  flex: 1 1 auto;\n` +
+  `  display: flex;\n` +
+  `  align-items: center;\n` +
+  `  justify-content: center;\n` +
+  `  margin: 0;\n` +
+  `  min-height: ${HERO.iconSizePx}px;\n` +
+  `}\n` +
+  `mushroom-shape-icon ha-icon,\n` +
+  `mushroom-shape-icon mwc-icon-button,\n` +
+  `mushroom-shape-icon .shape {\n` +
+  `  --mdc-icon-size: ${HERO.iconSizePx}px !important;\n` +
+  `  width: ${HERO.iconSizePx}px !important;\n` +
+  `  height: ${HERO.iconSizePx}px !important;\n` +
   `}\n` +
   `.container,\n` +
   `mushroom-state-info .info {\n` +
@@ -150,6 +162,7 @@ function patchFavoriCard(card) {
   return {
     ...patched,
     layout: 'vertical',
+    icon_size: HERO.iconSizePx,
     icon_color: pal.text,
     color: pal.text,
     features_position: 'bottom',
