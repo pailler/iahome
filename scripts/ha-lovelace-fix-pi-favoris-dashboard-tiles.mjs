@@ -16,7 +16,8 @@ const TILE = {
   maxHeight: '132px',
   iconSizePx: 76,
   radius: '14px',
-  pad: '11px 13px',
+  padTop: '12px',
+  padLeft: '14px',
 };
 
 /** Couleurs vives + diagonale deux tons (135deg, stop net à 50%). */
@@ -93,16 +94,24 @@ const dashboardTileStyle = (trackId, light, dark, accent) =>
   `  --icon-size: ${TILE.iconSizePx}px !important;\n` +
   `  --icon-symbol-size: ${TILE.iconSizePx}px !important;\n` +
   `  position: relative !important;\n` +
-  `  display: block !important;\n` +
+  `  display: flex !important;\n` +
+  `  flex-direction: column-reverse !important;\n` +
+  `  align-items: flex-start !important;\n` +
+  `  justify-content: flex-start !important;\n` +
+  `  text-align: left !important;\n` +
   `  width: 100% !important;\n` +
   `  height: 100% !important;\n` +
   `  min-height: ${TILE.minHeight};\n` +
   `  min-width: 0 !important;\n` +
   `  box-sizing: border-box;\n` +
   `  overflow: hidden;\n` +
-  `  padding: ${TILE.pad};\n` +
+  `  padding: ${TILE.padTop} ${TILE.padLeft} 10px;\n` +
+  `  gap: 0 !important;\n` +
   `}\n` +
   `mushroom-shape-icon {\n` +
+  `  order: 1 !important;\n` +
+  `  flex: 0 0 auto !important;\n` +
+  `  align-self: flex-end !important;\n` +
   `  position: absolute !important;\n` +
   `  right: -6px !important;\n` +
   `  bottom: -10px !important;\n` +
@@ -132,50 +141,57 @@ const dashboardTileStyle = (trackId, light, dark, accent) =>
   `}\n` +
   `.container,\n` +
   `mushroom-state-info .info {\n` +
-  `  position: absolute !important;\n` +
-  `  top: ${TILE.pad.split(' ')[0]};\n` +
-  `  left: 13px;\n` +
-  `  right: 38%;\n` +
-  `  bottom: auto !important;\n` +
+  `  position: relative !important;\n` +
+  `  order: 2 !important;\n` +
+  `  align-self: flex-start !important;\n` +
+  `  flex: 0 0 auto !important;\n` +
   `  flex-direction: column !important;\n` +
   `  align-items: flex-start !important;\n` +
   `  justify-content: flex-start !important;\n` +
   `  text-align: left !important;\n` +
-  `  width: auto !important;\n` +
-  `  max-width: 62% !important;\n` +
+  `  width: 100% !important;\n` +
+  `  max-width: 64% !important;\n` +
   `  min-width: 0 !important;\n` +
+  `  margin: 0 !important;\n` +
   `  overflow: hidden;\n` +
-  `  gap: 3px !important;\n` +
-  `  padding: 0;\n` +
-  `  z-index: 1;\n` +
+  `  gap: 2px !important;\n` +
+  `  padding: 0 !important;\n` +
+  `  z-index: 2;\n` +
   `}\n` +
-  `.primary {\n` +
+  `.primary,\n` +
+  `mushroom-state-info .primary {\n` +
   `  font-weight: 700 !important;\n` +
-  `  font-size: 0.88em !important;\n` +
-  `  line-height: 1.2 !important;\n` +
+  `  font-size: 0.9em !important;\n` +
+  `  line-height: 1.18 !important;\n` +
   `  color: #ffffff !important;\n` +
   `  text-align: left !important;\n` +
+  `  align-self: flex-start !important;\n` +
+  `  width: 100% !important;\n` +
   `  white-space: normal !important;\n` +
   `  overflow-wrap: anywhere;\n` +
   `  word-break: break-word;\n` +
   `  max-width: 100% !important;\n` +
-  `  display: -webkit-box;\n` +
-  `  -webkit-line-clamp: 2;\n` +
-  `  -webkit-box-orient: vertical;\n` +
+  `  margin: 0 !important;\n` +
+  `  display: block;\n` +
   `  overflow: hidden;\n` +
+  `  text-overflow: ellipsis;\n` +
   `}\n` +
-  `.secondary {\n` +
-  `  font-size: 0.68em !important;\n` +
-  `  color: rgba(255,255,255,0.88) !important;\n` +
+  `.secondary,\n` +
+  `mushroom-state-info .secondary {\n` +
+  `  font-size: 0.65em !important;\n` +
+  `  font-weight: 500 !important;\n` +
+  `  color: rgba(255,255,255,0.9) !important;\n` +
   `  text-align: left !important;\n` +
-  `  line-height: 1.15 !important;\n` +
+  `  align-self: flex-start !important;\n` +
+  `  width: 100% !important;\n` +
+  `  line-height: 1.12 !important;\n` +
   `  overflow-wrap: anywhere;\n` +
   `  word-break: break-word;\n` +
   `  max-width: 100% !important;\n` +
-  `  display: -webkit-box;\n` +
-  `  -webkit-line-clamp: 2;\n` +
-  `  -webkit-box-orient: vertical;\n` +
+  `  margin: 0 !important;\n` +
+  `  display: block;\n` +
   `  overflow: hidden;\n` +
+  `  text-overflow: ellipsis;\n` +
   `}\n` +
   activeBlinkStyle(trackId, accent);
 

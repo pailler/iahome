@@ -6,5 +6,5 @@
 
 - **Script** : `node scripts/ha-lovelace-fix-pi-favoris-dashboard-tiles.mjs`
 - **Référence** : `media/lovelace-button-style-reference.png` (store Project)
-- **Layout** : grille 3 col., ratio **4:3**, icône **76 px** bas-droite (semi-transparente), texte blanc haut-gauche
+- **Layout** : grille 3 col., ratio **4:3**, texte blanc **aligné haut-gauche** (flex-start), icône **76 px** bas-droite atténuée
 - **Backup** : `\\192.168.1.51\config\.storage\lovelace.lovelace.bak-pi-favoris-*`
