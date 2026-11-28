@@ -1,27 +1,15 @@
 (() => {
   if (!/\/lovelace\/ecranmural/.test(location.pathname)) return;
   const pollBase = 'http://127.0.0.1:8765';
-  const PINCH_VER = 4;
+  const PINCH_VER = 5;
   const trackedScale = () => {
     const t = window.__kioskMuralScale;
     if (typeof t === 'number' && t > 0) return t;
     return 1;
   };
-  const applyVisualScale = (s) => {
+  const applyTrackedScale = (s) => {
     const clamped = Math.min(4, Math.max(0.5, s));
     window.__kioskMuralScale = clamped;
-    const html = document.documentElement;
-    if (Math.abs(clamped - 1) < 0.02) {
-      html.style.removeProperty('transform');
-      html.style.removeProperty('transform-origin');
-      html.style.removeProperty('width');
-      html.style.removeProperty('height');
-      return clamped;
-    }
-    html.style.transform = 'scale(' + clamped + ')';
-    html.style.transformOrigin = 'top left';
-    html.style.width = 100 / clamped + '%';
-    html.style.height = 100 / clamped + '%';
     return clamped;
   };
   const dist = (t) => {
@@ -30,7 +18,7 @@
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   };
   const postScale = (next, force) => {
-    const clamped = applyVisualScale(next);
+    const clamped = applyTrackedScale(next);
     const now = Date.now();
     if (!force && now - (window.__kioskMuralLastPost || 0) < 50) return clamped;
     window.__kioskMuralLastPost = now;
@@ -42,7 +30,7 @@
     return clamped;
   };
   const boot = () => {
-    applyVisualScale(trackedScale());
+    postScale(1, true);
     let baseDist = 0;
     let baseScale = 1;
     let pinchActive = false;
@@ -94,8 +82,7 @@
       if (location.pathname === last) return;
       last = location.pathname;
       if (!/\/lovelace\/ecranmural/.test(last)) {
-        applyVisualScale(1);
-        fetch(pollBase + '/mural-scale?scale=1', { method: 'POST', credentials: 'omit', mode: 'cors' }).catch(() => {});
+        postScale(1, true);
       }
     }, 400);
   }
