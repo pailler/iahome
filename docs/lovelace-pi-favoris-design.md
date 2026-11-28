@@ -1,5 +1,7 @@
 # Design — 3 favoris en haut de `/lovelace/pi`
 
+**Restauré 2026-11-28** — backup `bak-pi-favoris-20261128-193810`. Voir store Project pour le détail.
+
 Copie canonique : store Project `docs/lovelace-pi-favoris-design.md`.
 
 ## Résumé (v2 tuiles carrées)
