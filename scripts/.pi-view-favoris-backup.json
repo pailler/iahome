@@ -14,8 +14,7 @@
           "primary": "Accueil mur (ecranmural)",
           "secondary": "Piloter le mur — Raspberry Pi 5",
           "icon": "mdi:view-dashboard",
-          "icon_color": "#22c55e",
-          "layout": "horizontal",
+          "layout": "vertical",
           "tap_action": {
             "action": "call-service",
             "service": "script.mural_naviguer_mur",
@@ -25,7 +24,14 @@
             }
           },
           "card_mod": {
-            "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #22c55e;\n  background: linear-gradient(145deg, #22c55e28 0%, #15803d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #22c55e22;\n}\n.card-header {\n  color: #22c55e;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'ecranmural' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #22c55e !important;\n  box-shadow: 0 0 22px #22c55eaa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+            "style": "ha-card {\n  border-radius: 18px;\n  background: #b8d4a8 !important;\n  border: none;\n  box-shadow: 0 6px 16px rgba(0,0,0,0.14);\n  min-height: 118px;\n  padding: 12px 10px 14px;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\nmushroom-state-info {\n  --primary-text-color: #1e3320;\n  --secondary-text-color: #1e3320cc;\n  --icon-color: #1e3320 !important;\n  width: 100%;\n  justify-content: flex-end;\n  align-items: center;\n}\nmushroom-shape-icon {\n  --icon-size: 52px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n}\n.container {\n  flex-direction: column !important;\n  align-items: center !important;\n  text-align: center !important;\n  gap: 8px !important;\n  width: 100%;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.92em !important;\n  line-height: 1.2 !important;\n  text-align: center !important;\n  white-space: normal !important;\n}\n.secondary {\n  font-size: 0.7em !important;\n  text-align: center !important;\n  line-height: 1.15 !important;\n  opacity: 0.92;\n}\n{% if states('input_text.mural_ecran_actif') == 'ecranmural' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #22c55e !important;\n  box-shadow: 0 0 22px #22c55eaa, 0 6px 16px rgba(0,0,0,0.18);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.93; filter: brightness(1.06); }\n}\n"
+          },
+          "icon_color": "#1e3320",
+          "color": "#1e3320",
+          "features_position": "bottom",
+          "grid_options": {
+            "rows": 2,
+            "columns": 1
           }
         },
         {
@@ -41,10 +47,16 @@
               "ecran_id": "mur-carte-nas-diaporama"
             }
           },
-          "color": "#ec4899",
+          "color": "#4a1534",
           "features_position": "bottom",
           "card_mod": {
-            "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #ec4899;\n  background: linear-gradient(145deg, #ec489928 0%, #9d174d12 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #ec489922;\n}\n.card-header {\n  color: #ec4899;\n  font-weight: 600;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-nas-diaporama' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa;\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.92; filter: brightness(1.12); }\n}\n"
+            "style": "ha-card {\n  border-radius: 18px;\n  background: #f2b8d4 !important;\n  border: none;\n  box-shadow: 0 6px 16px rgba(0,0,0,0.14);\n  min-height: 118px;\n  padding: 12px 10px 14px;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\nmushroom-state-info {\n  --primary-text-color: #4a1534;\n  --secondary-text-color: #4a1534cc;\n  --icon-color: #4a1534 !important;\n  width: 100%;\n  justify-content: flex-end;\n  align-items: center;\n}\nmushroom-shape-icon {\n  --icon-size: 52px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n}\n.container {\n  flex-direction: column !important;\n  align-items: center !important;\n  text-align: center !important;\n  gap: 8px !important;\n  width: 100%;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.92em !important;\n  line-height: 1.2 !important;\n  text-align: center !important;\n  white-space: normal !important;\n}\n.secondary {\n  font-size: 0.7em !important;\n  text-align: center !important;\n  line-height: 1.15 !important;\n  opacity: 0.92;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-nas-diaporama' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #ec4899 !important;\n  box-shadow: 0 0 22px #ec4899aa, 0 6px 16px rgba(0,0,0,0.18);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.93; filter: brightness(1.06); }\n}\n"
+          },
+          "layout": "vertical",
+          "icon_color": "#4a1534",
+          "grid_options": {
+            "rows": 2,
+            "columns": 1
           }
         },
         {
@@ -60,13 +72,24 @@
               "ecran_id": "mur-carte-meteo-locale"
             }
           },
-          "color": "#0ea5e9",
+          "color": "#0c3d5c",
           "features_position": "bottom",
           "card_mod": {
-            "style": "ha-card {\n  border-radius: 18px;\n  border-left: 5px solid #0ea5e9;\n  background: linear-gradient(145deg, #0ea5e928 0%, #0369a112 45%, var(--card-background-color) 100%);\n  box-shadow: 0 4px 14px #0ea5e922;\n}\n"
+            "style": "ha-card {\n  border-radius: 18px;\n  background: #b8daf5 !important;\n  border: none;\n  box-shadow: 0 6px 16px rgba(0,0,0,0.14);\n  min-height: 118px;\n  padding: 12px 10px 14px;\n  transition: transform 0.12s ease, box-shadow 0.12s ease;\n}\nha-card:active {\n  transform: scale(0.98);\n}\nmushroom-state-info {\n  --primary-text-color: #0c3d5c;\n  --secondary-text-color: #0c3d5ccc;\n  --icon-color: #0c3d5c !important;\n  width: 100%;\n  justify-content: flex-end;\n  align-items: center;\n}\nmushroom-shape-icon {\n  --icon-size: 52px !important;\n  --shape-color: transparent !important;\n  --shape-opacity: 0 !important;\n}\n.container {\n  flex-direction: column !important;\n  align-items: center !important;\n  text-align: center !important;\n  gap: 8px !important;\n  width: 100%;\n}\n.primary {\n  font-weight: 700 !important;\n  font-size: 0.92em !important;\n  line-height: 1.2 !important;\n  text-align: center !important;\n  white-space: normal !important;\n}\n.secondary {\n  font-size: 0.7em !important;\n  text-align: center !important;\n  line-height: 1.15 !important;\n  opacity: 0.92;\n}\n{% if states('input_text.mural_ecran_actif') == 'mur-carte-meteo-locale' %}\nha-card {\n  animation: mur-active-pulse 1.15s ease-in-out infinite;\n  border: 2px solid #0ea5e9 !important;\n  box-shadow: 0 0 22px #0ea5e9aa, 0 6px 16px rgba(0,0,0,0.18);\n}\n{% endif %}\n@keyframes mur-active-pulse {\n  0%, 100% { opacity: 1; filter: brightness(1); }\n  50% { opacity: 0.93; filter: brightness(1.06); }\n}\n"
+          },
+          "layout": "vertical",
+          "icon_color": "#0c3d5c",
+          "grid_options": {
+            "rows": 2,
+            "columns": 1
           }
         }
-      ]
+      ],
+      "columns": 3,
+      "square": false,
+      "card_mod": {
+        "style": "hui-grid-card {\n  --grid-card-gap: 10px;\n  --column-min-width: 30%;\n}\n"
+      }
     },
     {
       "type": "grid",

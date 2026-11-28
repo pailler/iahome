@@ -8,10 +8,12 @@ if (!token) {
   process.exit(1);
 }
 
+/** Tuiles ~carrées (ratio 5:4), texte contenu dans la cellule. */
 const HERO = {
-  minHeight: '118px',
-  iconSize: '52px',
-  radius: '18px',
+  aspectRatio: '5 / 4',
+  iconSize: '40px',
+  radius: '16px',
+  pad: '10px 8px 8px',
 };
 
 /** Couleurs pastel inspirées ecranmural (Caméras / Météo / accent maison). */
@@ -41,46 +43,92 @@ const heroTileStyle = (trackId, bg, text, accent) =>
   `  border-radius: ${HERO.radius};\n` +
   `  background: ${bg} !important;\n` +
   `  border: none;\n` +
-  `  box-shadow: 0 6px 16px rgba(0,0,0,0.14);\n` +
-  `  min-height: ${HERO.minHeight};\n` +
-  `  padding: 12px 10px 14px;\n` +
+  `  box-shadow: 0 4px 12px rgba(0,0,0,0.12);\n` +
+  `  aspect-ratio: ${HERO.aspectRatio};\n` +
+  `  min-height: 0;\n` +
+  `  height: auto;\n` +
+  `  width: 100%;\n` +
+  `  max-width: 100%;\n` +
+  `  padding: ${HERO.pad};\n` +
+  `  overflow: hidden;\n` +
+  `  box-sizing: border-box;\n` +
   `  transition: transform 0.12s ease, box-shadow 0.12s ease;\n` +
   `}\n` +
   `ha-card:active {\n` +
   `  transform: scale(0.98);\n` +
   `}\n` +
+  `:host {\n` +
+  `  min-width: 0 !important;\n` +
+  `  width: 100% !important;\n` +
+  `  display: block !important;\n` +
+  `}\n` +
+  `mushroom-card {\n` +
+  `  height: 100%;\n` +
+  `  width: 100%;\n` +
+  `  min-width: 0;\n` +
+  `}\n` +
   `mushroom-state-info {\n` +
   `  --primary-text-color: ${text};\n` +
-  `  --secondary-text-color: ${text}cc;\n` +
+  `  --secondary-text-color: ${text}bb;\n` +
   `  --icon-color: ${text} !important;\n` +
-  `  width: 100%;\n` +
-  `  justify-content: flex-end;\n` +
-  `  align-items: center;\n` +
+  `  display: flex !important;\n` +
+  `  flex-direction: column !important;\n` +
+  `  align-items: center !important;\n` +
+  `  justify-content: space-between !important;\n` +
+  `  width: 100% !important;\n` +
+  `  height: 100% !important;\n` +
+  `  min-width: 0 !important;\n` +
+  `  box-sizing: border-box;\n` +
+  `  overflow: hidden;\n` +
+  `  gap: 4px;\n` +
+  `  padding: 0;\n` +
   `}\n` +
   `mushroom-shape-icon {\n` +
   `  --icon-size: ${HERO.iconSize} !important;\n` +
   `  --shape-color: transparent !important;\n` +
   `  --shape-opacity: 0 !important;\n` +
+  `  flex: 0 0 auto;\n` +
+  `  margin: 2px 0 4px;\n` +
   `}\n` +
-  `.container {\n` +
+  `.container,\n` +
+  `mushroom-state-info .info {\n` +
   `  flex-direction: column !important;\n` +
   `  align-items: center !important;\n` +
+  `  justify-content: flex-end !important;\n` +
   `  text-align: center !important;\n` +
-  `  gap: 8px !important;\n` +
-  `  width: 100%;\n` +
+  `  width: 100% !important;\n` +
+  `  max-width: 100% !important;\n` +
+  `  min-width: 0 !important;\n` +
+  `  flex: 1 1 auto;\n` +
+  `  overflow: hidden;\n` +
+  `  gap: 2px !important;\n` +
   `}\n` +
   `.primary {\n` +
   `  font-weight: 700 !important;\n` +
-  `  font-size: 0.92em !important;\n` +
-  `  line-height: 1.2 !important;\n` +
+  `  font-size: 0.78em !important;\n` +
+  `  line-height: 1.18 !important;\n` +
   `  text-align: center !important;\n` +
   `  white-space: normal !important;\n` +
+  `  overflow-wrap: anywhere;\n` +
+  `  word-break: break-word;\n` +
+  `  max-width: 100% !important;\n` +
+  `  display: -webkit-box;\n` +
+  `  -webkit-line-clamp: 3;\n` +
+  `  -webkit-box-orient: vertical;\n` +
+  `  overflow: hidden;\n` +
   `}\n` +
   `.secondary {\n` +
-  `  font-size: 0.7em !important;\n` +
+  `  font-size: 0.62em !important;\n` +
   `  text-align: center !important;\n` +
-  `  line-height: 1.15 !important;\n` +
-  `  opacity: 0.92;\n` +
+  `  line-height: 1.12 !important;\n` +
+  `  opacity: 0.9;\n` +
+  `  overflow-wrap: anywhere;\n` +
+  `  word-break: break-word;\n` +
+  `  max-width: 100% !important;\n` +
+  `  display: -webkit-box;\n` +
+  `  -webkit-line-clamp: 2;\n` +
+  `  -webkit-box-orient: vertical;\n` +
+  `  overflow: hidden;\n` +
   `}\n` +
   activeBlinkStyle(trackId, accent);
 
@@ -97,13 +145,14 @@ function patchFavoriCard(card) {
   if (!pal) return card;
   const next = { ...card };
   delete next.icon_color;
+  const patched = { ...next };
+  delete patched.grid_options;
   return {
-    ...next,
+    ...patched,
     layout: 'vertical',
     icon_color: pal.text,
     color: pal.text,
     features_position: 'bottom',
-    grid_options: { rows: 2, columns: 1 },
     card_mod: { style: heroTileStyle(eid, pal.bg, pal.text, pal.accent) },
   };
 }
@@ -130,13 +179,20 @@ function patchPiView(view) {
   header.type = 'grid';
   header.column_span = 4;
   header.columns = 3;
-  header.square = false;
+  header.square = true;
   header.cards = ordered.map(patchFavoriCard);
   header.card_mod = {
     style:
+      ':host {\n' +
+      '  width: 100%;\n' +
+      '}\n' +
       'hui-grid-card {\n' +
-      '  --grid-card-gap: 10px;\n' +
-      '  --column-min-width: 30%;\n' +
+      '  --grid-card-gap: 8px;\n' +
+      '  width: 100%;\n' +
+      '}\n' +
+      'hui-grid-card > * {\n' +
+      '  min-width: 0 !important;\n' +
+      '  max-width: 100% !important;\n' +
       '}\n',
   };
 

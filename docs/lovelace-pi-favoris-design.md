@@ -1,10 +1,10 @@
 # Design — 3 favoris en haut de `/lovelace/pi`
 
-Voir la copie canonique dans le store Project :  
-`docs/lovelace-pi-favoris-design.md` (Project « Controles des appareils »).
+Copie canonique : store Project `docs/lovelace-pi-favoris-design.md`.
 
-## Résumé
+## Résumé (v2 tuiles carrées)
 
 - **Script** : `node scripts/ha-lovelace-fix-pi-favoris-hero-tiles.mjs`
+- **Layout** : grille 3 col. `square: true`, ratio **5:4**, sans `grid_options` sur les cartes
+- **Fix régression** : voir `media/lovelace-pi-favoris-broken.png` (pilules + texte qui se chevauchait)
 - **Backup** : `\\192.168.1.51\config\.storage\lovelace.lovelace.bak-pi-favoris-*`
-- **Référence visuelle** : tuiles ecranmural (sage / rose / bleu ciel), libellés conservés, `script.mural_naviguer_mur` inchangé.
