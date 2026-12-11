@@ -21,11 +21,27 @@ interface ContentItem {
   users?: number;
 }
 
+interface LandingCheckResult {
+  slug: string;
+  name: string;
+  url: string;
+  isValid?: boolean;
+  statusCode?: number;
+  errorMessage?: string;
+  responseTime?: number;
+  isCloudflareError?: boolean;
+}
+
 export default function AdminContent() {
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [activeTab, setActiveTab] = useState<'content' | 'landing'>('content');
+  const [landingResults, setLandingResults] = useState<LandingCheckResult[]>([]);
+  const [landingLoading, setLandingLoading] = useState(false);
+  const [landingChecked, setLandingChecked] = useState(false);
+  const [landingError, setLandingError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadContent = async () => {
@@ -258,6 +274,26 @@ export default function AdminContent() {
     return labels[type as keyof typeof labels] || 'Autre';
   };
 
+  const checkLandingPages = async () => {
+    setLandingLoading(true);
+    setLandingError(null);
+    setLandingChecked(false);
+    try {
+      const res = await fetch('/api/admin/check-landing-pages');
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Erreur lors de la vérification des landing pages');
+      }
+      setLandingResults(data.results || []);
+      setLandingChecked(true);
+    } catch (error: unknown) {
+      const err = error as { message?: string };
+      setLandingError(err.message || 'Erreur inconnue');
+    } finally {
+      setLandingLoading(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       published: { color: 'bg-green-100 text-green-800', text: 'Publié', icon: '✅' },
@@ -312,9 +348,124 @@ export default function AdminContent() {
         <p className="text-gray-600">
           Gérez tous les contenus du site : articles de blog, formations, modules et pages
         </p>
+
+        {/* Onglets */}
+        <div className="mt-4 flex gap-2 border-t border-gray-100 pt-4">
+          <button
+            onClick={() => setActiveTab('content')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === 'content'
+                ? 'bg-red-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            📄 Contenu
+          </button>
+          <button
+            onClick={() => setActiveTab('landing')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === 'landing'
+                ? 'bg-red-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            🌐 Landing pages
+          </button>
+        </div>
       </div>
 
-      {/* Statistiques par type */}
+      {activeTab === 'landing' ? (
+        <div className="space-y-4">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Vérification des landing pages</h2>
+                <p className="text-gray-600 text-sm">
+                  Vérifie que chaque landing page (sous-domaine) répond en HTTP 200.
+                </p>
+              </div>
+              <button
+                onClick={checkLandingPages}
+                disabled={landingLoading}
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
+              >
+                {landingLoading ? 'Vérification…' : '🔄 Vérifier'}
+              </button>
+            </div>
+
+            {landingError && (
+              <div className="mt-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+                ❌ {landingError}
+              </div>
+            )}
+
+            {landingLoading && (
+              <div className="mt-4 flex items-center justify-center h-32">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+              </div>
+            )}
+
+            {landingChecked && !landingLoading && (
+              <>
+                <div className="mt-4 flex items-center gap-4 text-sm">
+                  <span className="px-3 py-1 rounded-full bg-green-100 text-green-800 font-medium">
+                    ✅ {landingResults.filter((r) => r.isValid).length} OK
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-red-100 text-red-800 font-medium">
+                    ❌ {landingResults.filter((r) => !r.isValid).length} échec(s)
+                  </span>
+                </div>
+
+                <div className="mt-4 overflow-hidden rounded-lg border border-gray-200">
+                  <table className="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-2 text-left font-medium text-gray-600">Landing page</th>
+                        <th className="px-4 py-2 text-left font-medium text-gray-600">URL</th>
+                        <th className="px-4 py-2 text-left font-medium text-gray-600">Statut</th>
+                        <th className="px-4 py-2 text-left font-medium text-gray-600">Temps</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {landingResults.map((r) => (
+                        <tr key={r.slug} className="hover:bg-gray-50">
+                          <td className="px-4 py-2 font-medium text-gray-900">{r.name}</td>
+                          <td className="px-4 py-2 text-blue-600 break-all">
+                            <a href={r.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                              {r.url}
+                            </a>
+                          </td>
+                          <td className="px-4 py-2">
+                            {r.isValid ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                ✅ {r.statusCode}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                ❌ {r.statusCode ?? '—'} {r.errorMessage ? `(${r.errorMessage})` : ''}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2 text-gray-500">{r.responseTime} ms</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            {!landingChecked && !landingLoading && (
+              <div className="mt-4 p-8 text-center">
+                <div className="text-gray-400 text-4xl mb-4">🌐</div>
+                <p className="text-gray-500">Cliquez sur « Vérifier » pour tester les landing pages</p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Statistiques par type */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {contentTypes.map((type) => (
           <div 
@@ -458,6 +609,8 @@ export default function AdminContent() {
 
       {/* Actions rapides */}
       <QuickActions />
+        </>
+      )}
     </div>
   );
 }
