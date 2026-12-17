@@ -8,10 +8,15 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 export async function POST(request: NextRequest) {
   try {
-    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+    const apiTokenCandidates = [
+      process.env.CLOUDFLARE_PURGE_API_TOKEN,
+      process.env.CLOUDFLARE_API_TOKEN,
+    ]
+      .map((token) => token?.split(/\s*\(purge\)/i)[0].trim())
+      .filter((token): token is string => Boolean(token));
     const zoneId = process.env.CLOUDFLARE_ZONE_ID;
 
-    if (!apiToken || !zoneId) {
+    if (apiTokenCandidates.length === 0 || !zoneId) {
       return NextResponse.json({
         success: false,
         message: 'Configuration Cloudflare manquante. Veuillez définir CLOUDFLARE_API_TOKEN et CLOUDFLARE_ZONE_ID',
@@ -27,27 +32,30 @@ export async function POST(request: NextRequest) {
     console.log('🧹 Purge du cache Cloudflare...');
     console.log(`   Zone ID: ${zoneId.substring(0, 10)}...`);
 
-    const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        purge_everything: true
-      })
-    });
+    let response: Response | null = null;
+    let data: any = null;
 
-    const data = await response.json();
+    for (const apiToken of apiTokenCandidates) {
+      response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ purge_everything: true }),
+      });
+      data = await response.json();
+      if (response.ok && data?.success) break;
+    }
 
-    if (!response.ok) {
+    if (!response || !response.ok || !data?.success) {
       console.error('❌ Erreur Cloudflare API:', data);
       return NextResponse.json({
         success: false,
         message: 'Erreur lors de la purge du cache Cloudflare',
-        error: data.errors || data,
-        status: response.status
-      }, { status: response.status });
+        error: data?.errors || data,
+        status: response?.status || 401,
+      }, { status: 502 });
     }
 
     console.log('✅ Cache Cloudflare purgé avec succès');

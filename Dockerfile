@@ -38,7 +38,7 @@ COPY env.production.local ./.env.local
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./package.json
 COPY public ./public
-COPY .next ./.next
+COPY --from=builder /app/.next ./.next
 
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs \
