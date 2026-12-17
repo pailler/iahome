@@ -31,8 +31,8 @@ export const APPLIS_BREADCRUMB = {
 /** Libellé du menu principal pour le catalogue. */
 export const APPLIS_NAV_LABEL = 'Applications';
 
-/** Entrée du bouton Applications (header) — hub de choix avant le catalogue. */
-export const APPLIS_NAV_PATH = '/applis/choisir';
+/** Entrée du bouton Applications (header) — catalogue complet. */
+export const APPLIS_NAV_PATH = '/applis';
 export const APPLIS_CHOISIR_PATH = APPLIS_NAV_PATH;
 
 /** Navigation principale — volet Entreprises. */
