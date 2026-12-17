@@ -55,10 +55,8 @@ const nextConfig: NextConfig = {
   // Configuration pour les assets statiques
   // Générer un buildId unique basé sur le timestamp pour éviter les conflits de cache
   generateBuildId: async () => {
-    // BuildId stable pendant tout le build (évite chunks webpack corrompus)
-    if (process.env.BUILD_ID) {
-      return process.env.BUILD_ID;
-    }
+    // Chaque build Docker doit avoir un identifiant nouveau pour invalider
+    // les anciens chunks Next.js et éviter les rendus caches.
     return `build-${Date.now()}`;
   },
   
@@ -508,6 +506,9 @@ const nextConfig: NextConfig = {
       // Catalogue public canonique (nav, e-mails, SEO)
       { source: '/applications', destination: '/applis', permanent: true },
       { source: '/applications/', destination: '/applis', permanent: true },
+      { source: '/applis/choisir', destination: '/applis', permanent: true },
+      { source: '/applis/choisir/', destination: '/applis', permanent: true },
+      { source: '/applis/choisir/:path*', destination: '/applis', permanent: true },
       { source: '/formations', destination: '/formation', permanent: true },
       { source: '/formations/', destination: '/formation', permanent: true },
       { source: '/formations/:path*', destination: '/formation/:path*', permanent: true },      { source: '/entreprises/former', destination: '/formation', permanent: true },

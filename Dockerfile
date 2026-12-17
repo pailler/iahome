@@ -17,7 +17,7 @@ COPY env.production.local ./.env.production
 COPY env.production.local ./.env.local
 
 ENV NODE_ENV=production
-RUN npm run build && test -f .next/BUILD_ID
+RUN rm -rf .next && npm run build && test -f .next/BUILD_ID
 
 FROM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat curl
@@ -38,7 +38,7 @@ COPY env.production.local ./.env.local
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./package.json
 COPY public ./public
-COPY --from=builder /app/.next ./.next
+COPY .next ./.next
 
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs \
