@@ -5,9 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from 'next/navigation';
 import { useCustomAuth } from '../../hooks/useCustomAuth';
 import ModuleCard from '../../components/ModuleCard';
-import EcosystemValueBlock from '../../components/marketing/EcosystemValueBlock';
-import FrenchTrustBlock from '../../components/marketing/FrenchTrustBlock';
-import AudienceSegmentsBlock from '../../components/marketing/AudienceSegmentsBlock';
 import {
   AUDIENCE_SEGMENTS,
   getEssentialAudienceSegment,
@@ -326,81 +323,24 @@ export default function Essentiels() {
 
   return (
     <div className="min-h-screen bg-blue-50 font-sans">
-      <section className="bg-gradient-to-br from-yellow-100 via-green-50 to-green-200 py-16 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-10 left-10 w-2 h-2 bg-yellow-400/30 rounded-full animate-pulse"></div>
-          <div className="absolute top-20 right-20 w-1 h-1 bg-green-400/25 rounded-full animate-bounce"></div>
-          <div className="absolute bottom-10 left-1/4 w-1.5 h-1.5 bg-yellow-500/20 rounded-full animate-pulse"></div>
-          <div className="absolute bottom-20 right-1/3 w-1 h-1 bg-green-500/30 rounded-full animate-bounce"></div>
-          <div className="absolute top-1/2 left-1/3 w-1 h-1 bg-yellow-600/15 rounded-full animate-pulse"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="flex-1 max-w-2xl">
-              <EcosystemValueBlock
-                variant="essentiels"
-                layout="hero"
-                showPillars={false}
-                showAudiences={false}
-                showProof={true}
-              />
-
-              <div className="flex flex-col sm:flex-row gap-4 max-w-lg">
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    placeholder="Outils essentiels"
-                    className="w-full px-6 py-4 pl-12 pr-16 rounded-xl border-2 border-green-200 bg-white/80 backdrop-blur-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-200 transition-all"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                  <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-500">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                    </svg>
-                  </div>
-                  <button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-yellow-500 to-green-600 text-white px-4 py-2 rounded-lg hover:from-yellow-600 hover:to-green-700 transition-all font-medium">
-                    Rechercher
-                  </button>
-                </div>
-
-                {user && (
-                  <Link
-                    href="/account"
-                    className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-800 font-semibold px-6 py-4 rounded-xl hover:from-yellow-500 hover:to-yellow-600 transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105 min-w-[160px]"
-                  >
-                    <span className="text-lg">📱</span>
-                    <span className="hidden sm:inline">Mes applications</span>
-                    <span className="sm:hidden">Mes applications</span>
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="flex-1 flex justify-center">
-              <div className="relative w-80 h-64">
-                <div className="absolute top-0 left-0 w-24 h-24 bg-red-400 rounded-full opacity-60 animate-pulse"></div>
-                <div className="absolute top-16 right-0 w-20 h-20 bg-yellow-400 rounded-lg opacity-60 animate-bounce"></div>
-                <div className="absolute bottom-0 left-16 w-20 h-20 bg-green-400 transform rotate-45 opacity-60 animate-pulse"></div>
-                <div className="absolute bottom-16 right-16 w-16 h-16 bg-blue-400 rounded-full opacity-60 animate-bounce"></div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-left">
-                    <div className="text-4xl font-bold bg-gradient-to-r from-yellow-600 to-green-700 bg-clip-text text-transparent mb-3">IAHome</div>
-                    <div className="text-xs text-gray-600">Intelligence Artificielle</div>
-                  </div>
-                </div>
-              </div>
+      <section className="border-b border-gray-200 bg-white py-5">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="relative max-w-lg">
+            <input
+              type="text"
+              placeholder="Outils essentiels"
+              className="w-full rounded-xl border-2 border-green-200 bg-white px-6 py-3 pl-12 pr-4 text-gray-900 placeholder-gray-500 focus:border-green-500 focus:outline-none focus:ring-4 focus:ring-green-200"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-5 w-5 text-gray-500">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
             </div>
           </div>
         </div>
       </section>
-
-      <EcosystemValueBlock variant="essentiels" useCasesOnly />
-
-      <AudienceSegmentsBlock highlight="evenementiel" />
-
-      <FrenchTrustBlock variant="compact" density="band" showCta={false} />
 
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-6">
