@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { APPLIS_CATALOGUE_PATH, APPLIS_IA_SECTION, APPLIS_OUTILS_SECTION } from '@/utils/siteNavigation';
+import { APPLIS_CATALOGUE_PATH, APPLIS_IA_SECTION, ESSENTIELS_PATH } from '@/utils/siteNavigation';
 
 type ApplisCatalogHubProps = {
   variant?: 'inline' | 'landing';
@@ -24,8 +24,8 @@ const HUB_CARD_DEFS = [
     title: 'Autres applis & outils',
     description:
       'PDF, transfert de fichiers, QR codes, photobooth, vote en direct, Home Assistant… outils du quotidien sans IA lourde.',
-    inlineHref: APPLIS_OUTILS_SECTION,
-    landingHref: `${APPLIS_CATALOGUE_PATH}#applis-outils`,
+    inlineHref: ESSENTIELS_PATH,
+    landingHref: ESSENTIELS_PATH,
     accent: 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-950',
     cta: 'Voir les outils essentiels →',
   },
