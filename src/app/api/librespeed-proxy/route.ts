@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const LIBRESPEED_SERVICE_URL = process.env.LIBRESPEED_SERVICE_URL || 'https://librespeed.iahome.fr';
+const LIBRESPEED_SERVICE_URL = process.env.LIBRESPEED_INTERNAL_URL || 'http://librespeed-iahome:80';
 
 export async function GET(request: NextRequest) {
   try {
