@@ -23,8 +23,8 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
   const librespeedModule = {
     id: 'librespeed',
     title: 'LibreSpeed',
-    subtitle: 'Test de vitesse internet complet — accès gratuit et illimité',
-    description: 'Test de vitesse internet rapide et précis. Mesurez votre débit de téléchargement et d\'upload avec précision. Accès gratuit et illimité pour les utilisateurs connectés.',
+    subtitle: 'LibreSpeed v6.3.3 — test moderne, stabilité réseau et résultats détaillés',
+    description: 'Testez précisément votre débit, votre latence et votre stabilité réseau avec la nouvelle interface moderne de LibreSpeed v6.3.3. Accès gratuit et illimité pour les utilisateurs connectés.',
     category: 'WEB TOOLS',
     price: 'Gratuit',
     image: '/images/librespeed.jpg',
@@ -113,7 +113,7 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
                 {(librespeedModule?.category || 'WEB TOOLS').toUpperCase()}
               </span>
               <p className="text-xl text-blue-100 mb-6">
-                Testez votre débit internet avec LibreSpeed : mesure précise du téléchargement, upload et latence. Test de vitesse internet gratuit, open-source, sans publicité et respectueux de la vie privée.
+                Testez votre débit internet avec LibreSpeed v6.3.3 : téléchargement, upload, latence, jitter et stabilité réseau. Interface moderne, open-source, gratuite et respectueuse de la vie privée.
               </p>
               
               {/* Badges de fonctionnalités */}
@@ -122,10 +122,10 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
                   ⚡ Test de vitesse
                 </span>
                 <span className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm">
-                  📊 Statistiques détaillées
+                  📊 Graphiques et stabilité réseau
                 </span>
                 <span className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm">
-                  🔒 Sécurisé et privé
+                  🧪 Test Stability intégré
                 </span>
               </div>
             </div>
@@ -172,8 +172,10 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
               <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
                 <p className="font-semibold text-blue-900 mb-2">✨ Fonctionnalités :</p>
                 <ul className="list-disc list-inside text-blue-800 space-y-1">
-                  <li>Test de vitesse précis</li>
-                  <li>Interface moderne et intuitive</li>
+                  <li>Test de vitesse précis en Mbit/s</li>
+                  <li>Interface moderne v6.3.3</li>
+                  <li>Test Stability avec graphique en temps réel</li>
+                  <li>Alertes de seuil et export CSV</li>
                   <li>Résultats détaillés</li>
                   <li>Compatible tous navigateurs</li>
                   <li>Utilisez l'application aussi longtemps que vous souhaitez</li>
@@ -358,8 +360,9 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
                     LibreSpeed est un outil de test de vitesse internet qui permet de mesurer précisément les performances de votre connexion. Il vous aide à comprendre la qualité réelle de votre bande passante et à diagnostiquer les problèmes de connexion.
                   </p>
                   <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li className="text-lg"><strong>Test de vitesse internet :</strong> Mesurez votre débit de téléchargement (download) et d'upload avec précision</li>
-                    <li className="text-lg"><strong>Test de latence :</strong> Découvrez votre ping pour évaluer la réactivité de votre connexion</li>
+                    <li className="text-lg"><strong>Test de vitesse internet v6.3.3 :</strong> Mesurez votre débit de téléchargement et d'upload en Mbit/s</li>
+                    <li className="text-lg"><strong>Test de latence et jitter :</strong> Découvrez votre ping et les variations de réponse réseau</li>
+                    <li className="text-lg"><strong>Test Stability :</strong> Suivez ping, perte de paquets, seuils et exportez les échantillons en CSV</li>
                     <li className="text-lg"><strong>Diagnostic réseau :</strong> Identifiez les problèmes de connexion et vérifiez que votre FAI respecte ses engagements</li>
                     <li className="text-lg"><strong>Optimisation :</strong> Comprenez vos performances pour optimiser votre configuration réseau</li>
                   </ul>
@@ -389,16 +392,16 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
                   </div>
                   
                   <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-2xl border border-purple-200">
-                    <h3 className="text-2xl font-bold text-purple-900 mb-4">Statistiques détaillées</h3>
+                    <h3 className="text-2xl font-bold text-purple-900 mb-4">Stability Test</h3>
                     <p className="text-gray-700 leading-relaxed">
-                      Analysez vos performances réseau avec des statistiques complètes et des graphiques en temps réel. Comprenez les variations de votre connexion au fil du temps.
+                      Surveillez ping, jitter, perte de paquets et variations sur une durée choisie. Consultez le graphique en temps réel, définissez des seuils d’alerte et exportez les résultats en CSV.
                     </p>
                   </div>
                   
                   <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-2xl border border-indigo-200">
-                    <h3 className="text-2xl font-bold text-indigo-900 mb-4">Interface moderne</h3>
+                    <h3 className="text-2xl font-bold text-indigo-900 mb-4">Interface moderne v6.3.3</h3>
                     <p className="text-gray-700 leading-relaxed">
-                      Une interface intuitive et moderne qui s'adapte à tous les appareils, des smartphones aux écrans 4K. Graphiques en temps réel et animations fluides pour une expérience agréable.
+                      Utilisez la nouvelle interface responsive de LibreSpeed v6.3.3 sur mobile ou ordinateur, avec des résultats en Mbit/s, graphiques en temps réel et compatibilité multi-serveurs.
                     </p>
                   </div>
                 </div>
@@ -414,7 +417,7 @@ export default function LibreSpeedCardPage({ initialModule }: CardInteractivePro
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">Accéder à LibreSpeed</h3>
                         <p className="text-gray-700 leading-relaxed">
-                          Accédez à LibreSpeed avec 10 crédits. L'accès est immédiat, le service est accessible depuis vos applications.
+                          Accédez à LibreSpeed gratuitement et sans limite. L'accès est immédiat depuis vos applications.
                         </p>
                       </div>
                     </div>
