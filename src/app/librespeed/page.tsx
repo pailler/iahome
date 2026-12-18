@@ -52,7 +52,7 @@ export default function LibreSpeedPage() {
   return (
     <iframe
       title="LibreSpeed"
-      src="/api/librespeed-proxy"
+      src="/api/librespeed-proxy/stability.html"
       className="fixed inset-0 z-[9999] h-screen w-screen border-0 bg-white"
       allow="fullscreen"
     />
