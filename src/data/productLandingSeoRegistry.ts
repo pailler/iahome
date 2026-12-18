@@ -5,7 +5,9 @@ import { codeLearningLandingSeo } from '@/data/code-learning-landing-seo';
 import { detecteurIaLandingSeo } from '@/data/detecteur-ia-landing-seo';
 import { favorisLandingSeo } from '@/data/favoris-landing-seo';
 import { florence2LandingSeo } from '@/data/florence2-landing-seo';
+import { homeassistantLandingSeo } from '@/data/homeassistant-landing-seo';
 import { metubeLandingSeo } from '@/data/metube-landing-seo';
+import { qrcodesLandingSeo } from '@/data/qrcodes-landing-seo';
 import { pdfLandingSeo } from '@/data/pdf-landing-seo';
 import { photoboothLandingSeo } from '@/data/photobooth-landing-seo';
 import { psitransferLandingSeo } from '@/data/psitransfer-landing-seo';
@@ -35,6 +37,8 @@ const SUBDOMAIN_TOOL_SLUG: Record<SubdomainLandingKey, string> = {
   administration: 'administration',
   birefnet: 'birefnet',
   florence2: 'florence-2',
+  homeassistant: 'home-assistant',
+  qrcodes: 'qrcodes',
 };
 
 const LANDING_SEO_BY_KEY: Record<SubdomainLandingKey, AppSeoLandingInput> = {
@@ -54,6 +58,8 @@ const LANDING_SEO_BY_KEY: Record<SubdomainLandingKey, AppSeoLandingInput> = {
   administration: administrationLandingSeo,
   birefnet: birefnetLandingSeo,
   florence2: florence2LandingSeo,
+  homeassistant: homeassistantLandingSeo,
+  qrcodes: qrcodesLandingSeo,
 };
 
 /** Données SEO landing enrichies (FAQ, image OG) pour un sous-domaine *.iahome.fr. */

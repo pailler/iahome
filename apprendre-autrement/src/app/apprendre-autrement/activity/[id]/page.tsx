@@ -1393,8 +1393,24 @@ function FamilyAlbumActivity({
     nature: ['🌳', '🌲', '🌴', '🌵', '🌷', '🌹', '🌺', '🌸', '🌼', '🌻', '☀️', '🌙', '⭐', '🌟', '🌈', '☁️', '⛄', '❄️', '🌊', '🌍']
   };
 
-  // État pour les photos uploadées (URL blob temporaires)
+  // Photos persistées en base64 dans localStorage (un blob ne survit pas au rechargement)
   const [uploadedPhotos, setUploadedPhotos] = useState<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    try {
+      const savedPhotos = localStorage.getItem('apprendre-autrement-family-photos');
+      if (savedPhotos) {
+        setUploadedPhotos(new Map(Object.entries(JSON.parse(savedPhotos))));
+      }
+      const savedMembers = localStorage.getItem('apprendre-autrement-family-members');
+      if (savedMembers) {
+        setFamilyMembers(JSON.parse(savedMembers));
+      }
+    } catch (error) {
+      console.warn('Chargement album famille impossible:', error);
+    }
+  }, []);
+
   // État pour le placement des photos (phase de jeu)
   const [photoPlacements, setPhotoPlacements] = useState<Map<string, string>>(new Map()); // Map<memberId, photoUrl>
   const [draggedPhoto, setDraggedPhoto] = useState<{ url: string; memberId: string | null } | null>(null);
@@ -1421,18 +1437,24 @@ function FamilyAlbumActivity({
   }, []);
 
   const handlePhotoUpload = (memberId: string, file: File) => {
-    // Créer une URL blob temporaire
-    const blobUrl = URL.createObjectURL(file);
-    setUploadedPhotos(prev => {
-      const newMap = new Map(prev);
-      // Révoquer l'ancienne URL si elle existe
-      const oldUrl = newMap.get(memberId);
-      if (oldUrl && oldUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(oldUrl);
-      }
-      newMap.set(memberId, blobUrl);
-      return newMap;
-    });
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      setUploadedPhotos(prev => {
+        const newMap = new Map(prev);
+        newMap.set(memberId, dataUrl);
+        try {
+          localStorage.setItem(
+            'apprendre-autrement-family-photos',
+            JSON.stringify(Object.fromEntries(newMap.entries()))
+          );
+        } catch (error) {
+          console.warn('Sauvegarde photo famille impossible:', error);
+        }
+        return newMap;
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleEditMember = (memberId: string) => {
@@ -1445,9 +1467,17 @@ function FamilyAlbumActivity({
 
   const handleSaveEdit = () => {
     if (editingMemberId && editingName.trim()) {
-      setFamilyMembers(prev => prev.map(m => 
-        m.id === editingMemberId ? { ...m, name: editingName.trim() } : m
-      ));
+      setFamilyMembers(prev => {
+        const updated = prev.map(m =>
+          m.id === editingMemberId ? { ...m, name: editingName.trim() } : m
+        );
+        try {
+          localStorage.setItem('apprendre-autrement-family-members', JSON.stringify(updated));
+        } catch (error) {
+          console.warn('Sauvegarde membres famille impossible:', error);
+        }
+        return updated;
+      });
       setEditingMemberId(null);
       setEditingName('');
     }
@@ -2288,6 +2318,18 @@ function RoutineBuilderActivity({
   const [showSuccess, setShowSuccess] = useState(false);
   // Photos pour chaque action dans chaque routine : Map<routineId-actionId, photoUrl[]>
   const [actionPhotos, setActionPhotos] = useState<Map<string, string[]>>(new Map());
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('apprendre-autrement-routine-photos');
+      if (saved) {
+        setActionPhotos(new Map(Object.entries(JSON.parse(saved))));
+      }
+    } catch (error) {
+      console.warn('Chargement photos routines impossible:', error);
+    }
+  }, []);
+
   const { encourage, speak } = useVoiceEncouragement({ 
     enabled: accessibilitySettings.soundEnabled,
     volume: accessibilitySettings.voiceVolume || 1.0,
@@ -2365,15 +2407,26 @@ function RoutineBuilderActivity({
   }, []);
 
   const handlePhotoUpload = (routineId: string, actionId: string, file: File) => {
-    const blobUrl = URL.createObjectURL(file);
     const photoKey = `${routineId}-${actionId}`;
-    
-    setActionPhotos(prev => {
-      const newMap = new Map(prev);
-      const existingPhotos = newMap.get(photoKey) || [];
-      newMap.set(photoKey, [...existingPhotos, blobUrl]);
-      return newMap;
-    });
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      setActionPhotos(prev => {
+        const newMap = new Map(prev);
+        const existingPhotos = newMap.get(photoKey) || [];
+        newMap.set(photoKey, [...existingPhotos, dataUrl]);
+        try {
+          localStorage.setItem(
+            'apprendre-autrement-routine-photos',
+            JSON.stringify(Object.fromEntries(newMap.entries()))
+          );
+        } catch (error) {
+          console.warn('Sauvegarde photos routines impossible:', error);
+        }
+        return newMap;
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
   const handlePhotoRemove = (routineId: string, actionId: string, photoIndex: number) => {
@@ -2392,6 +2445,14 @@ function RoutineBuilderActivity({
         newMap.delete(photoKey);
       } else {
         newMap.set(photoKey, updatedPhotos);
+      }
+      try {
+        localStorage.setItem(
+          'apprendre-autrement-routine-photos',
+          JSON.stringify(Object.fromEntries(newMap.entries()))
+        );
+      } catch (error) {
+        console.warn('Sauvegarde photos routines impossible:', error);
       }
       return newMap;
     });

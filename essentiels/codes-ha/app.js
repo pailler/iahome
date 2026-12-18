@@ -143,7 +143,8 @@ const categoryColors = {
     'hyper-design': { primary: '#9333ea', light: '#f3e8ff', border: '#7c3aed' },
     'gauge-card-pro': { primary: '#ff6b35', light: '#ffe5de', border: '#e55a2b' },
     'picture-entity-plus': { primary: '#00bcd4', light: '#e0f7fa', border: '#0097a7' },
-    'hacs-populaires': { primary: '#ff9800', light: '#fff3e0', border: '#f57c00' }
+    'hacs-populaires': { primary: '#ff9800', light: '#fff3e0', border: '#f57c00' },
+    'nouveautes-fin-2026': { primary: '#ef4444', light: '#fff1f2', border: '#dc2626' }
 };
 
 // Mapping des icônes par catégorie
@@ -163,7 +164,8 @@ const categoryIcons = {
     'hyper-design': '💎',
     'gauge-card-pro': '📊',
     'picture-entity-plus': '🖼️',
-    'hacs-populaires': '⭐'
+    'hacs-populaires': '⭐',
+    'nouveautes-fin-2026': '🆕'
 };
 
 // Charger les données
@@ -321,7 +323,10 @@ function setupCategoryFilters() {
         const categoryTitle = document.createElement('h3');
         categoryTitle.className = 'category-title';
         const icon = categoryIcons[category.id] || '📦';
-        categoryTitle.innerHTML = `${icon} ${category.name}`;
+        const categoryNewBadge = category.isNew
+            ? ' <span class="badge-nouveau" title="Nouveauté après août 2026">Nouveau</span>'
+            : '';
+        categoryTitle.innerHTML = `${icon} ${category.name}${categoryNewBadge}`;
         
         // Créer le bouton toggle
         const toggleBtn = document.createElement('button');
@@ -638,6 +643,8 @@ function createCodeCard(code) {
     // Badge "Communautaire" pour les codes de la catégorie communaute
     const communityBadge = categoryId === 'communaute' ? 
         `<span class="community-badge" title="Code de la communauté Home Assistant">🌐 Communautaire</span>` : '';
+    const newBadge = code.isNew ?
+        `<span class="badge-nouveau" title="Nouveauté après août 2026">Nouveau</span>` : '';
     
     return `
         <div class="code-card" data-code-id="${code.id}" data-category="${categoryId}" 
@@ -647,6 +654,7 @@ function createCodeCard(code) {
                 <div>
                     <div class="code-card-title-row">
                         <div class="code-card-title" style="color: ${accentColor};">${code.name}</div>
+                        ${newBadge}
                         ${communityBadge}
                     </div>
                     <div class="code-card-category" style="color: ${accentColor}; opacity: 0.8; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-top: 4px;">
@@ -912,6 +920,41 @@ const cardTypeSources = {
         name: 'Picture Elements',
         url: 'https://www.home-assistant.io/dashboards/picture-elements/',
         official: true
+    },
+    'custom:neonplan3d-card': {
+        name: 'NeonPlan3D',
+        url: 'https://github.com/Mastershort/neonplan3d',
+        hacs: 'neonplan3d'
+    },
+    'custom:appliance-washer-card': {
+        name: 'HA Appliance Cards',
+        url: 'https://github.com/skyrotter/ha-appliance-electromenager-cards',
+        hacs: 'ha-appliance-electromenager-cards'
+    },
+    'custom:heatpump-flow-card': {
+        name: 'Heatpump Hydraulic Card',
+        url: 'https://github.com/Sturmi77/heatpump-hydraulic-card',
+        hacs: 'heatpump-hydraulic-card'
+    },
+    'custom:map-history-card': {
+        name: 'Map History Card',
+        url: 'https://github.com/Coollision/map-history-card',
+        hacs: 'map-history-card'
+    },
+    'custom:holm-climate-card': {
+        name: 'Holm Climate Card',
+        url: 'https://github.com/kaaribou/climate-card-holm',
+        hacs: 'climate-card-holm'
+    },
+    'custom:home-calendar-card': {
+        name: 'Home Calendar Card',
+        url: 'https://github.com/mimikm/Home-Calendar-Card',
+        hacs: 'Home-Calendar-Card'
+    },
+    'custom:animated-weather-card': {
+        name: 'Animated Weather Card',
+        url: 'https://github.com/alexsto1an/ha-ani-weather-card',
+        hacs: 'ha-ani-weather-card'
     }
 };
 
@@ -1012,12 +1055,14 @@ function showCodeModal(codeId) {
     const codeSourceLink = document.getElementById('codeSourceLink');
     const sourceLink = document.getElementById('sourceLink');
 
-    // Ajouter le badge communautaire si nécessaire
+    // Ajouter le badge communautaire / nouveau si nécessaire
     const categoryId = code.categoryId || 'other';
     const communityBadge = categoryId === 'communaute' ? 
         '<span class="community-badge" title="Code de la communauté Home Assistant">🌐 Communautaire</span>' : '';
+    const newBadge = code.isNew ?
+        '<span class="badge-nouveau" title="Nouveauté après août 2026">Nouveau</span>' : '';
     
-    modalTitle.innerHTML = `${code.name} ${communityBadge}`;
+    modalTitle.innerHTML = `${code.name} ${newBadge} ${communityBadge}`;
     modalDescription.textContent = code.description;
     
     modalTags.innerHTML = code.tags.map(tag => 
@@ -1026,7 +1071,9 @@ function showCodeModal(codeId) {
 
     // Détecter le type de carte et générer le lien source
     const cardType = detectCardType(code.code);
-    const sourceInfo = getCardSourceLink(cardType);
+    const sourceInfo = code.sourceUrl
+        ? { url: code.sourceUrl, name: code.sourceName || code.name, official: Boolean(code.sourceOfficial) }
+        : getCardSourceLink(cardType);
     
     if (sourceInfo && sourceInfo.url) {
         sourceLink.href = sourceInfo.url;

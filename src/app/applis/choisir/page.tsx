@@ -1,1 +1,5 @@
-export { default, metadata } from '../../applications/choisir/page';
+import { redirect } from 'next/navigation';
+
+export default function ApplisChoisirRedirect() {
+  redirect('/applis');
+}

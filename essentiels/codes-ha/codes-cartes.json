@@ -1,6 +1,152 @@
 {
   "categories": [
     {
+      "id": "nouveautes-fin-2026",
+      "name": "Nouveautés Fin 2026 (2026.9–2026.12)",
+      "description": "Nouvelles cartes GitHub (sept.–déc. 2026) et fonctionnalités Home Assistant 2026.9 à 2026.12",
+      "isNew": true,
+      "codes": [
+        {
+          "id": "neonplan3d-2026-9",
+          "name": "NeonPlan3D — Plan 3D interactif (Sept. 2026)",
+          "description": "Plan 3D interactif avec éditeur intégré pour visualiser et piloter lumières et pièces en temps réel (GitHub Mastershort/neonplan3d).",
+          "tags": [
+            "3d",
+            "floorplan",
+            "nouveau-2026",
+            "hacs"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/Mastershort/neonplan3d",
+          "sourceName": "Mastershort/neonplan3d",
+          "code": "type: custom:neonplan3d-card\ntemplate: salon_principal\nplan: rez_de_chaussee\nrooms:\n  - room_salon\n  - room_cuisine\nheight: 420\nquality: auto"
+        },
+        {
+          "id": "appliance-washer-2026-10",
+          "name": "HA Appliance Cards — Lave-linge & énergie (Oct. 2026)",
+          "description": "Suite de 141 cartes animées pour appareils électroménagers, puissance instantanée et coût journalier (GitHub skyrotter).",
+          "tags": [
+            "electromenager",
+            "energie",
+            "nouveau-2026",
+            "hacs"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/skyrotter/ha-appliance-electromenager-cards",
+          "sourceName": "skyrotter/ha-appliance-electromenager-cards",
+          "code": "type: custom:appliance-washer-card\nentity: input_boolean.lave_linge_en_cours\npower: sensor.prise_lave_linge_power\nenergy: sensor.prise_lave_linge_energy_today\ncost: sensor.lave_linge_cout_jour"
+        },
+        {
+          "id": "heatpump-flow-2026-10",
+          "name": "Heatpump Hydraulic Card — Schéma PAC (Oct. 2026)",
+          "description": "Schéma hydraulique animé pour pompe à chaleur : départ/retour, vanne 3 voies, ECS et puissance (GitHub Sturmi77).",
+          "tags": [
+            "chauffage",
+            "pac",
+            "energie",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/Sturmi77/heatpump-hydraulic-card",
+          "sourceName": "Sturmi77/heatpump-hydraulic-card",
+          "code": "type: custom:heatpump-flow-card\ntitle: Pompe à chaleur\nentities:\n  mode: sensor.pac_mode_fonctionnement\n  flow: sensor.pac_temperature_depart\n  return: sensor.pac_temperature_retour\n  power: sensor.pac_puissance\n  dhw_top: sensor.ecs_temperature\n  outdoor: sensor.temperature_exterieure\n  hc_pump: binary_sensor.circulateur_chauffage\nmode_map:\n  Heating: heating\n  Hot water: dhw\n  Defrost: defrost\n  Standby: idle"
+        },
+        {
+          "id": "map-history-2026-10",
+          "name": "Map History Card — Carte vectorielle (Oct. 2026)",
+          "description": "Historique des trajets de personnes et traceurs sur la carte vectorielle Home Assistant 2026.10 (GitHub Coollision).",
+          "tags": [
+            "carte",
+            "gps",
+            "2026.10",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/Coollision/map-history-card",
+          "sourceName": "Coollision/map-history-card",
+          "code": "type: custom:map-history-card\npick_entities:\n  - person.alice\n  - person.bob\n  - device_tracker.voiture\n  - zone.home\n  - zone.travail"
+        },
+        {
+          "id": "holm-climate-2026-9",
+          "name": "Holm Climate Card — Climat compact (Sept. 2026)",
+          "description": "Carte thermostat/climatisation compacte et animée avec roue de consigne, modes et ventilation (GitHub kaaribou).",
+          "tags": [
+            "climat",
+            "thermostat",
+            "nouveau-2026",
+            "hacs"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/kaaribou/climate-card-holm",
+          "sourceName": "kaaribou/climate-card-holm",
+          "code": "type: custom:holm-climate-card\nentity: climate.salon"
+        },
+        {
+          "id": "home-calendar-2026-10",
+          "name": "Home Calendar Card — Agenda & météo (Oct. 2026)",
+          "description": "Calendrier familial multi-agendas avec intégration météo pour tableau de bord mural (GitHub mimikm).",
+          "tags": [
+            "calendrier",
+            "meteo",
+            "nouveau-2026",
+            "hacs"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/mimikm/Home-Calendar-Card",
+          "sourceName": "mimikm/Home-Calendar-Card",
+          "code": "type: custom:home-calendar-card\ncalendars:\n  - calendar.famille\n  - calendar.travail\nweather_entity: weather.maison"
+        },
+        {
+          "id": "vector-map-2026-10",
+          "name": "Carte Vectorielle OpenStreetMap (HA 2026.10)",
+          "description": "Nouvelle carte vectorielle native introduite dans Home Assistant 2026.10 avec mode sombre automatique et zoom fluide.",
+          "tags": [
+            "carte",
+            "natif",
+            "2026.10",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/10/07/release-202610/",
+          "sourceName": "Release Notes HA 2026.10",
+          "sourceOfficial": true,
+          "code": "type: map\nentities:\n  - entity: person.famille\n  - entity: zone.home\n  - entity: device_tracker.voiture\nhours_to_show: 24\ndefault_zoom: 14\ntheme_mode: auto"
+        },
+        {
+          "id": "cover-tile-2026-12",
+          "name": "Tuile Volets & Porte de Garage (HA 2026.12)",
+          "description": "Carte Tile pour volets/garage exploitant le nouveau dialogue graphique tactile introduit dans Home Assistant 2026.12.",
+          "tags": [
+            "volets",
+            "garage",
+            "2026.12",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/12/02/release-202612/",
+          "sourceName": "Release Notes HA 2026.12",
+          "sourceOfficial": true,
+          "code": "type: tile\nentity: cover.porte_garage\nfeatures:\n  - type: cover-open-close\n  - type: cover-position\ncolor: indigo"
+        },
+        {
+          "id": "conditional-visibility-2026-10",
+          "name": "Carte à visibilité conditionnelle (HA 2026.10)",
+          "description": "N'affiche la tuile d'alerte sécurité/fenêtre ouverte que lorsque les conditions métier sont réunies (Sections + 2026.10).",
+          "tags": [
+            "conditionnel",
+            "securite",
+            "2026.10",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/10/07/release-202610/",
+          "sourceName": "Release Notes HA 2026.10",
+          "sourceOfficial": true,
+          "code": "type: tile\nentity: binary_sensor.fenetre_salon\nname: Fenêtre salon ouverte\ncolor: red\nvisibility:\n  - condition: state\n    entity: binary_sensor.fenetre_salon\n    state: \"on\"\n  - condition: state\n    entity: group.famille\n    state: not_home"
+        }
+      ]
+    },
+    {
       "id": "banner",
       "name": "Cartes Bannière",
       "description": "Cartes bannière avec images de fond",
@@ -970,6 +1116,85 @@
       "name": "Templates & Automatisations",
       "description": "Templates de capteurs et automations pour récupérer des données",
       "codes": [
+        {
+          "id": "automation-target-exclusion-2026-11",
+          "name": "Extinction zone avec exclusion ciblée (HA 2026.11)",
+          "description": "Éteint toutes les lumières du rez-de-chaussée tout en excluant une lampe précise (nouvelles exclusions de cible 2026.11).",
+          "tags": [
+            "lumieres",
+            "2026.11",
+            "nouveau-2026",
+            "automatisation"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/11/04/release-202611/",
+          "sourceName": "Release Notes HA 2026.11",
+          "sourceOfficial": true,
+          "code": "alias: Extinction RDC sauf veilleuse (2026.11)\ndescription: Utilise les exclusions de cible natives introduites en 2026.11\ntriggers:\n  - trigger: state\n    entity_id: input_boolean.mode_nuit\n    to: \"on\"\nactions:\n  - action: light.turn_off\n    target:\n      area_id:\n        - salon\n        - cuisine\n      excluded:\n        entity_id:\n          - light.veilleuse_couloir"
+        },
+        {
+          "id": "automation-trigger-id-ui-2026-10",
+          "name": "Entrée intelligente par Trigger ID (HA 2026.10)",
+          "description": "Allumage/extinction coordonnés via Trigger IDs simplifiés dans l'éditeur Home Assistant 2026.10.",
+          "tags": [
+            "trigger-id",
+            "presence",
+            "2026.10",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/10/07/release-202610/",
+          "sourceName": "Release Notes HA 2026.10",
+          "sourceOfficial": true,
+          "code": "alias: Éclairage entrée multi-déclencheurs (2026.10)\ntriggers:\n  - trigger: state\n    entity_id: binary_sensor.mouvement_entree\n    to: \"on\"\n    id: entree_active\n  - trigger: state\n    entity_id: binary_sensor.mouvement_entree\n    to: \"off\"\n    for:\n      minutes: 3\n    id: entree_calme\nactions:\n  - choose:\n      - conditions:\n          - condition: trigger\n            id: entree_active\n        sequence:\n          - action: light.turn_on\n            target:\n              entity_id: light.entree\n      - conditions:\n          - condition: trigger\n            id: entree_calme\n        sequence:\n          - action: light.turn_off\n            target:\n              entity_id: light.entree"
+        },
+        {
+          "id": "automation-multi-press-2026-12",
+          "name": "Télécommande multi-appuis universelle (HA 2026.12)",
+          "description": "Gère appui simple, double appui et appui long sur un bouton sans règles séparées (actions unifiées 2026.12).",
+          "tags": [
+            "bouton",
+            "telecommande",
+            "2026.12",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/12/02/release-202612/",
+          "sourceName": "Release Notes HA 2026.12",
+          "sourceOfficial": true,
+          "code": "alias: Bouton salon multi-actions (2026.12)\ntriggers:\n  - trigger: state\n    entity_id: event.bouton_salon_action\nactions:\n  - choose:\n      - conditions:\n          - condition: template\n            value_template: \"{{ trigger.to_state.attributes.event_type == 'single_press' }}\"\n        sequence:\n          - action: light.toggle\n            target:\n              entity_id: light.salon\n      - conditions:\n          - condition: template\n            value_template: \"{{ trigger.to_state.attributes.event_type == 'double_press' }}\"\n        sequence:\n          - action: scene.turn_on\n            target:\n              entity_id: scene.cinema\n      - conditions:\n          - condition: template\n            value_template: \"{{ trigger.to_state.attributes.event_type == 'hold' }}\"\n        sequence:\n          - action: light.turn_off\n            target:\n              area_id: salon"
+        },
+        {
+          "id": "automation-db-storage-2026-12",
+          "name": "Alerte taille base de données HA (HA 2026.12)",
+          "description": "Surveille le volume de la base Recorder (outils de diagnostic stockage 2026.12) et prévient avant saturation.",
+          "tags": [
+            "base-de-donnees",
+            "diagnostic",
+            "2026.12",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://www.home-assistant.io/blog/2026/12/02/release-202612/",
+          "sourceName": "Release Notes HA 2026.12",
+          "sourceOfficial": true,
+          "code": "alias: Alerte stockage base Home Assistant (2026.12)\ntriggers:\n  - trigger: numeric_state\n    entity_id: sensor.home_assistant_v2_db_size\n    above: 2048\nactions:\n  - action: persistent_notification.create\n    data:\n      title: Base Home Assistant volumineuse\n      message: >\n        La base dépasse {{ states('sensor.home_assistant_v2_db_size') }} Mo.\n        Consultez Paramètres > Système > Stockage pour identifier les entités verbeuses."
+        },
+        {
+          "id": "automation-temperate-climate-2026-10",
+          "name": "Planning confort climat automatique (Oct. 2026)",
+          "description": "Active ou coupe les plages chauffage/clim selon l'horaire hebdomadaire (GitHub xman2000/temperate-card).",
+          "tags": [
+            "chauffage",
+            "planning",
+            "blueprint",
+            "nouveau-2026"
+          ],
+          "isNew": true,
+          "sourceUrl": "https://github.com/xman2000/temperate-card",
+          "sourceName": "xman2000/temperate-card",
+          "code": "alias: Plage horaire climat RDC (Temperate 2026)\ntriggers:\n  - trigger: state\n    entity_id: schedule.plage_climat_rdc\n    to:\n      - \"on\"\n      - \"off\"\nactions:\n  - action: \"input_boolean.turn_{{ trigger.to_state.state }}\"\n    target:\n      entity_id:\n        - input_boolean.chauffage_rdc_autorise\n        - input_boolean.clim_rdc_autorisee"
+        },
         {
           "id": "template-rayonnement",
           "name": "Template Sensor - Rayonnement Normalisé",

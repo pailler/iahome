@@ -1,9 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRequestUserId } from '@/utils/qrRequestAuth';
 
-const QR_CODE_SERVICE_URL = process.env.QR_CODE_SERVICE_URL || 'http://localhost:7006';
+const QR_CODE_SERVICE_URL =
+  process.env.QRCODES_INTERNAL_URL ||
+  process.env.QR_CODE_SERVICE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'http://qrcodes-iahome:7006'
+    : 'http://localhost:7006');
 
 export async function POST(request: NextRequest) {
   try {
+    if (!getRequestUserId(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Accès QR Codes requis. Ouvrez l’application depuis votre compte IAHome.' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     
     // Construire l'URL de destination

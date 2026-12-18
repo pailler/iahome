@@ -42,6 +42,9 @@ const HOSTS_SKIP_DOCUMENT_TOKEN = new Set([
   'www.detecteur-ia.iahome.fr',
   'homeassistant.iahome.fr',
   'www.homeassistant.iahome.fr',
+  // Portail principal
+  'portail.iahome.fr',
+  'www.portail.iahome.fr',
 ]);
 
 /** Infra / hors apps utilisateur — laisser passer. */

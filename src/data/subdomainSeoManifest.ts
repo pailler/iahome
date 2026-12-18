@@ -7,7 +7,9 @@ import {
   DETECTEUR_IA_PUBLIC_ORIGIN,
   FAVORIS_PUBLIC_ORIGIN,
   FLORENCE2_PUBLIC_ORIGIN,
+  HOMEASSISTANT_PUBLIC_ORIGIN,
   METUBE_PUBLIC_ORIGIN,
+  QRCODES_PUBLIC_ORIGIN,
   PDF_PUBLIC_ORIGIN,
   PHOTOBOOTH_PUBLIC_ORIGIN,
   PSITRANSFER_PUBLIC_ORIGIN,
@@ -37,6 +39,8 @@ export const SUBDOMAIN_LANDING_KEYS = [
   'administration',
   'birefnet',
   'florence2',
+  'homeassistant',
+  'qrcodes',
 ] as const;
 
 export type SubdomainLandingKey = (typeof SUBDOMAIN_LANDING_KEYS)[number];
@@ -144,6 +148,18 @@ const SUBDOMAIN_SEO_CONFIG: Record<SubdomainLandingKey, SubdomainSeoConfig> = {
     publicOrigin: FLORENCE2_PUBLIC_ORIGIN,
     siteName: 'Florence-2 IAHome',
     extraKeywords: ['florence2.iahome.fr', 'vision language Microsoft'],
+  },
+  homeassistant: {
+    toolSlug: 'home-assistant',
+    publicOrigin: HOMEASSISTANT_PUBLIC_ORIGIN,
+    siteName: 'Home Assistant IAHome',
+    extraKeywords: ['homeassistant.iahome.fr', 'domotique open-source'],
+  },
+  qrcodes: {
+    toolSlug: 'qrcodes',
+    publicOrigin: QRCODES_PUBLIC_ORIGIN,
+    siteName: 'QR Codes IAHome',
+    extraKeywords: ['qrcodes.iahome.fr', 'qr code dynamique modifiable'],
   },
 };
 

@@ -22,6 +22,16 @@ export const PHOTOBOOTH_PUBLIC_HOSTS = [
 
 
 
+/** Portail principal — landing page publique (comme photobooth / metube) */
+export const PORTAL_PUBLIC_HOSTS = [
+
+  'portail.iahome.fr',
+
+  'www.portail.iahome.fr',
+
+] as const;
+
+
 export const PSITRANSFER_PUBLIC_HOSTS = [
 
   'psitransfer.iahome.fr',

@@ -35,6 +35,7 @@ function fix(u){
   if(u.indexOf("data:")===0||u.indexOf("blob:")===0)return u;
   if(already(u))return u;
   if(u.indexOf("/_next/")===0)return r+u;
+  if(u.indexOf("/images/")===0||u.indexOf("/sounds/")===0)return r+u;
   if(u==="/apprendre-autrement"||u.indexOf("/apprendre-autrement/")===0||u.indexOf("/apprendre-autrement?")===0){
     if(u.indexOf("/apprendre-autrement/embed")===0)return u;
     return r+u;
@@ -74,6 +75,8 @@ try{
   );
   out = out.replace(/"\/(?!apprendre-autrement\/embed\/)_next\//g, `"${root}/_next/`);
   out = out.replace(/"\/apprendre-autrement(?!\/embed)/g, `"${root}/apprendre-autrement`);
+  out = out.replace(/(\s(?:src|href)=["'])\/((?:images|sounds)\/)/gi, `$1${root}/$2`);
+  out = out.replace(/"\/((?:images|sounds)\/)/g, `"${root}/$1`);
 
   out = out.replace(/<base\s+[^>]*>/gi, '');
   if (/<head[^>]*>/i.test(out)) {

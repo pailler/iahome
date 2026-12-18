@@ -4604,3 +4604,82 @@ body {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
+
+/* Estampille "Nouveau" (ressources d'après août 2026) */
+.badge-nouveau {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    margin-left: 6px;
+    background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.3;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.55px;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.28);
+    white-space: nowrap;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.badge-nouveau::before {
+    content: "★";
+    font-size: 0.65rem;
+}
+
+.configs-card--nouveau {
+    border-left: 4px solid #ef4444;
+}
+
+.configs-card-author {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.configs-card-author .badge-nouveau,
+.category-title .badge-nouveau {
+    margin-left: 4px;
+}
+
+.section-news-callout {
+    margin-top: 22px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff7ed 0%, #fff1f2 100%);
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #ef4444;
+}
+
+.section-news-callout h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.05rem;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.section-news-callout ul {
+    margin: 8px 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.section-news-callout a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.section-news-callout a:hover {
+    text-decoration: underline;
+}
