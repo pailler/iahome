@@ -36,7 +36,11 @@ load_dotenv('config.env')
 
 # Configuration Supabase
 SUPABASE_URL = os.getenv('SUPABASE_URL')
-SUPABASE_KEY = os.getenv('SUPABASE_ANON_KEY')
+SUPABASE_KEY = (
+    os.getenv('SUPABASE_SERVICE_ROLE_KEY')
+    or os.getenv('SUPABASE_ANON_KEY')
+    or os.getenv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+)
 
 # Configuration du port
 PORT = int(os.getenv('PORT', 7006))
@@ -216,6 +220,7 @@ def get_supabase_client():
         return None
 
 @app.route('/')
+@app.route('/template.html')
 def index():
     """Page d'accueil - Interface QR codes"""
     try:

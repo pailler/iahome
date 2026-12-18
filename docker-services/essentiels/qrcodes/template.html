@@ -950,6 +950,12 @@
                         <h3>Gérer</h3>
                         <p>Modifiez votre QR code dynamique</p>
                     </div>
+
+                    <div class="action-card" id="myQrCodesActionCard">
+                        <div class="action-icon">📚</div>
+                        <h3>Mes QR Codes</h3>
+                        <p>Retrouvez et modifiez vos QR codes</p>
+                    </div>
                     
                     <div class="action-card" id="newActionCard">
                         <div class="action-icon">➕</div>
@@ -957,6 +963,8 @@
                         <p>Créez un autre QR code</p>
                     </div>
                 </div>
+
+                <div id="my-qr-codes-list" style="display:none; margin:30px 0;"></div>
 
                 <div class="qr-summary" id="qr-summary" style="display: none;">
                     <h3>📋 Résumé de votre QR Code</h3>
@@ -1137,6 +1145,11 @@
             const manageActionCard = document.getElementById('manageActionCard');
             if (manageActionCard) {
                 manageActionCard.addEventListener('click', manageQRCode);
+            }
+
+            const myQrCodesActionCard = document.getElementById('myQrCodesActionCard');
+            if (myQrCodesActionCard) {
+                myQrCodesActionCard.addEventListener('click', loadMyQrCodes);
             }
 
             const newActionCard = document.getElementById('newActionCard');
@@ -1876,6 +1889,43 @@
         // Variables globales pour stocker les données du QR code généré
         let currentQRCodeData = null;
         let currentQRCodeId = null;
+
+        async function loadMyQrCodes() {
+            const listElement = document.getElementById('my-qr-codes-list');
+            if (!listElement) return;
+
+            listElement.style.display = 'block';
+            listElement.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">Chargement de vos QR Codes…</p>';
+
+            try {
+                const accessToken = new URLSearchParams(window.location.search).get('token') || '';
+                const response = await fetch('/api/qr/list', {
+                    method: 'GET',
+                    headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || 'Impossible de récupérer vos QR Codes');
+                }
+
+                const qrCodes = result.qr_codes || [];
+                if (qrCodes.length === 0) {
+                    listElement.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">Aucun QR Code lié à votre compte pour le moment.</p>';
+                    return;
+                }
+
+                listElement.innerHTML = '<div style="display:grid;gap:12px;">' + qrCodes.map((qr) => {
+                    const name = qr.name || 'QR Code dynamique';
+                    const url = qr.url || '';
+                    const scans = Number(qr.scans || 0);
+                    const managementUrl = qr.management_url || '';
+                    return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);"><strong>${name}</strong><div style="font-size:13px;color:#64748b;margin:6px 0;word-break:break-all;">${url}</div><div style="font-size:12px;color:#64748b;margin-bottom:10px;">${scans} scan(s)</div>${managementUrl ? `<a href="${managementUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 14px;background:#667eea;color:white;text-decoration:none;border-radius:8px;font-weight:600;">Modifier / gérer</a>` : ''}</div>`;
+                }).join('') + '</div>';
+            } catch (error) {
+                listElement.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;">${error instanceof Error ? error.message : 'Erreur inconnue'}</p>`;
+            }
+        }
         let currentManagementToken = null;
         let currentManagementUrl = null;
         let currentRedirectUrl = null;

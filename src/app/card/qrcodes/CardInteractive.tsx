@@ -46,6 +46,10 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
   const [quickAccessAttempted, setQuickAccessAttempted] = useState(false);
   const [alreadyActivatedModules, setAlreadyActivatedModules] = useState<string[]>([]);
   const [checkingActivation, setCheckingActivation] = useState(false);
+  const [showMyQrCodes, setShowMyQrCodes] = useState(false);
+  const [myQrCodes, setMyQrCodes] = useState<any[]>([]);
+  const [myQrCodesLoading, setMyQrCodesLoading] = useState(false);
+  const [myQrCodesError, setMyQrCodesError] = useState<string | null>(null);
 
   // Vérifier si c'est un module gratuit
   const isFreeModule = true; // QR Codes est gratuit
@@ -55,7 +59,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
     if (!user?.id || !moduleId) return false;
     
     try {
-      const response = await fetch('/api/check-module-activation', {
+      const response = await fetch('/api/check-module-accès', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -109,14 +113,36 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
         throw new Error('Token d\'accès manquant');
       }
 
-      const baseUrl = typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:7006' : 'https://qrcodes.iahome.fr';
-      const accessUrl = `${baseUrl}?token=${encodeURIComponent(tokenData.token)}`;
-      console.log('🔗 qrcodes: Accès direct tokenisé');
-      window.open(accessUrl, '_blank', 'noopener,noreferrer');
+      const accessUrl = new URL('/qrcodes', window.location.origin);
+      accessUrl.searchParams.set('token', tokenData.token);
+      console.log('QR Codes: accès via la passerelle IAHome tokenisée');
+      window.open(accessUrl.toString(), '_blank', 'noopener,noreferrer');
     } catch (error) {
       alert(`Erreur lors de l'accès: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }, [user?.email, user?.id]);
+
+  const fetchMyQrCodes = useCallback(async () => {
+    setMyQrCodesLoading(true);
+    setMyQrCodesError(null);
+    try {
+      const authToken = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+      const response = await fetch('/api/qr/list', {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Impossible de récupérer vos QR Codes');
+      }
+      setMyQrCodes(result.qr_codes || []);
+      setShowMyQrCodes(true);
+    } catch (error) {
+      setMyQrCodesError(error instanceof Error ? error.message : 'Erreur inconnue');
+      setShowMyQrCodes(true);
+    } finally {
+      setMyQrCodesLoading(false);
+    }
+  }, []);
 
   // Utilisation du hook useCustomAuth pour la gestion de l'authentification
 
@@ -236,7 +262,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
             price: 100,
             features: [
               'QR codes dynamiques : modifiez l\'URL sans recréer le code',
-              'Modification après création avec code de gestion',
+              'Modification après création avec token de gestion',
               'QR codes statiques et dynamiques',
               'Personnalisation avancée (couleurs, logo)',
               'Analytics en temps réel',
@@ -246,7 +272,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
             requirements: [
               'Connexion internet',
               'Navigateur moderne',
-              '100 crédits par accès. Utilisez l\'application aussi longtemps que vous souhaitez'
+              '100 tokens par accès. Utilisez l\'application aussi longtemps que vous souhaitez'
             ],
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString()
@@ -274,7 +300,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
           price: 100,
           features: [
             'QR codes dynamiques : modifiez l\'URL sans recréer le code',
-            'Modification après création avec code de gestion',
+            'Modification après création avec token de gestion',
             'QR codes statiques et dynamiques',
             'Personnalisation avancée (couleurs, logo)',
             'Analytics en temps réel',
@@ -284,7 +310,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
           requirements: [
             'Connexion internet',
             'Navigateur moderne',
-            '100 crédits par accès. Utilisez l\'application aussi longtemps que vous souhaitez'
+            '100 tokens par accès. Utilisez l\'application aussi longtemps que vous souhaitez'
           ],
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
@@ -450,7 +476,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 mr-3"></div>
                   <span>Vérification de l'accès...</span>
                 </div>
-              ) : card && !alreadyActivatedModules.includes(card.id) && !alreadyActivatedModules.includes('qrcodes') ? (
+              ) : card ? (
                 <button
                   onClick={async () => {
                     if (!isAuthenticated || !user) {
@@ -459,40 +485,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                       return;
                     }
 
-                    try {
-                      console.log('🔄 accès QR Codes pour:', user.email);
-                      
-                      const response = await fetch('/api/activate-qrcodes', {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                          userId: user.id,
-                          email: user.email
-                        }),
-                      });
-
-                      const result = await response.json();
-
-                      if (result.success) {
-                        console.log('✅ QR Codes accessible avec succès');
-                        setAlreadyActivatedModules(prev => {
-                          const updated = [...prev];
-                          if (!updated.includes('qrcodes')) updated.push('qrcodes');
-                          if (card?.id && !updated.includes(card.id)) updated.push(card.id);
-                          return updated;
-                        });
-                        alert('QR Codes accessible avec succès ! Vous pouvez maintenant y accéder depuis vos applications. Les crédits seront consommés lors de l\'utilisation.');
-                        await accessModuleWithJWT('QR Codes', 'qrcodes');
-                      } else {
-                        console.error('❌ Erreur accès QR Codes:', result.error);
-                        alert(`Erreur lors de l'accès: ${result.error}`);
-                      }
-                    } catch (error) {
-                      console.error('❌ Erreur accès QR Codes:', error);
-                      alert(`Erreur lors de l'accès: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
-                    }
+                    await accessModuleWithJWT('QR Codes', 'qrcodes');
                   }}
                   className="w-3/4 font-semibold py-6 px-8 rounded-2xl transition-all duration-300 flex flex-col items-center justify-center gap-2 bg-[#16a34a] hover:bg-[#15803d] text-white shadow-lg hover:shadow-xl transform hover:-translate-y-1"
                 >
@@ -502,12 +495,23 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                     <line x1="15" y1="12" x2="3" y2="12" />
                   </svg>
                   <span className="font-bold text-base sm:text-lg md:text-xl text-center drop-shadow-sm">{isAuthenticated && user ? 'Accéder à QR Codes' : 'Connectez-vous pour accéder'}</span>
-                  <span className="text-sm sm:text-base font-normal text-white/95 text-center drop-shadow-sm">10 crédits par accès</span>
+                  <span className="text-sm sm:text-base font-normal text-white/95 text-center drop-shadow-sm">100 tokens par accès</span>
                 </button>
               ) : (
                 <div className="w-3/4 text-center py-4 px-6 text-gray-600">
                   <p>QR Codes déjà accessible</p>
                 </div>
+              )}
+
+              {isAuthenticated && user && (
+                <button
+                  type="button"
+                  onClick={() => void fetchMyQrCodes()}
+                  disabled={myQrCodesLoading}
+                  className="w-3/4 rounded-xl border-2 border-green-600 bg-white px-6 py-4 text-center font-semibold text-green-700 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {myQrCodesLoading ? 'Chargement de vos QR Codes…' : 'Mes QR Codes'}
+                </button>
               )}
 
               {/* Message de debug temporaire */}
@@ -526,6 +530,50 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
           </div>
         </div>
       </div>
+
+      {showMyQrCodes && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[80vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-900">Mes QR Codes</h2>
+              <button
+                type="button"
+                onClick={() => setShowMyQrCodes(false)}
+                className="rounded-lg px-3 py-2 text-gray-600 hover:bg-gray-100"
+                aria-label="Fermer"
+              >
+                Fermer
+              </button>
+            </div>
+
+            {myQrCodesLoading && <p className="py-6 text-center text-gray-500">Chargement…</p>}
+            {myQrCodesError && <p className="py-6 text-center text-red-600">{myQrCodesError}</p>}
+            {!myQrCodesLoading && !myQrCodesError && myQrCodes.length === 0 && (
+              <p className="py-6 text-center text-gray-500">Aucun QR Code lié à votre compte.</p>
+            )}
+
+            <div className="space-y-3">
+              {myQrCodes.map((qr) => (
+                <div key={qr.qr_id} className="rounded-xl border border-gray-200 p-4">
+                  <p className="font-semibold text-gray-900">{qr.name || 'QR Code dynamique'}</p>
+                  <p className="mt-1 break-all text-sm text-gray-600">{qr.url}</p>
+                  <p className="mt-1 text-xs text-gray-500">{qr.scans || 0} scan(s)</p>
+                  {qr.management_url && (
+                    <a
+                      href={qr.management_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700"
+                    >
+                      Modifier / gérer
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Section SEO optimisée - Contenu structuré */}
       <section className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-8 w-full relative overflow-hidden">
@@ -613,7 +661,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">Accéder au service QR codes</h3>
                         <p className="text-gray-700 leading-relaxed">
-                          Accédez au service QR codes dynamiques avec 100 crédits. L'accès est immédiat, le service est accessible depuis vos applications.
+                          Accédez au service QR codes dynamiques avec 100 tokens. L'accès est immédiat, le service est accessible depuis vos applications.
                         </p>
                       </div>
                     </div>
@@ -625,7 +673,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">Créer votre QR code</h3>
                         <p className="text-gray-700 leading-relaxed">
-                          Entrez l'URL de destination, personnalisez les couleurs et le logo si souhaité, puis générez le code. Vous recevrez un code de gestion et une URL de gestion pour modifier le QR code ultérieurement.
+                          Entrez l'URL de destination, personnalisez les couleurs et le logo si souhaité, puis générez le code. Vous recevrez un token de gestion et une URL de gestion pour modifier le QR code ultérieurement.
                         </p>
                       </div>
                     </div>
@@ -649,7 +697,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">Modifier et optimiser</h3>
                         <p className="text-gray-700 leading-relaxed">
-                          Utilisez le code de gestion et l'URL de gestion pour modifier l'URL de destination, les couleurs, ou le logo à tout moment. Consultez les analytics pour optimiser vos campagnes.
+                          Utilisez le token de gestion et l'URL de gestion pour modifier l'URL de destination, les couleurs, ou le logo à tout moment. Consultez les analytics pour optimiser vos campagnes.
                         </p>
                       </div>
                     </div>
@@ -723,7 +771,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                         </tr>
                         <tr className="bg-white">
                           <td className="border border-gray-300 p-4 font-semibold">Coût</td>
-                          <td className="border border-gray-300 p-4 text-center">100 crédits</td>
+                          <td className="border border-gray-300 p-4 text-center">100 tokens</td>
                           <td className="border border-gray-300 p-4 text-center">Gratuit</td>
                         </tr>
                       </tbody>
@@ -749,14 +797,14 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                   <div className="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-2xl border-l-4 border-indigo-500">
                     <h3 className="text-xl font-bold text-gray-900 mb-3">Comment créer un QR code dynamique ?</h3>
                     <p className="text-gray-700 leading-relaxed">
-                      Pour créer un QR code dynamique, accédez directement au service avec 100 crédits. L'accès est immédiat, accédez à l'interface de génération, entrez l'URL de destination, personnalisez les couleurs et le logo si souhaité, puis générez le code. Vous recevrez un code de gestion et une URL de gestion pour modifier le QR code ultérieurement.
+                      Pour créer un QR code dynamique, accédez directement au service avec 100 tokens. L'accès est immédiat, accédez à l'interface de génération, entrez l'URL de destination, personnalisez les couleurs et le logo si souhaité, puis générez le code. Vous recevrez un token de gestion et une URL de gestion pour modifier le QR code ultérieurement.
                     </p>
                   </div>
                   
                   <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-2xl border-l-4 border-purple-500">
                     <h3 className="text-xl font-bold text-gray-900 mb-3">Puis-je modifier un QR code après l'avoir créé ?</h3>
                     <p className="text-gray-700 leading-relaxed">
-                      Oui, avec les QR codes dynamiques, vous pouvez modifier l'URL de destination, les couleurs, le logo et d'autres paramètres à tout moment après la création. Utilisez le code de gestion et l'URL de gestion fournis lors de la création pour accéder à la fonction de modification. Les modifications sont appliquées instantanément.
+                      Oui, avec les QR codes dynamiques, vous pouvez modifier l'URL de destination, les couleurs, le logo et d'autres paramètres à tout moment après la création. Utilisez le token de gestion et l'URL de gestion fournis lors de la création pour accéder à la fonction de modification. Les modifications sont appliquées instantanément.
                     </p>
                   </div>
                   
@@ -770,7 +818,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                   <div className="bg-gradient-to-r from-red-50 to-orange-50 p-6 rounded-2xl border-l-4 border-red-500">
                     <h3 className="text-xl font-bold text-gray-900 mb-3">Les QR codes dynamiques sont-ils gratuits ?</h3>
                     <p className="text-gray-700 leading-relaxed">
-                      L'accès du service QR codes dynamiques coûte 100 crédits par accès. Utilisez l'application aussi longtemps que vous souhaitez. L'accès est immédiat, vous pouvez créer et gérer vos QR codes. Il n'y a pas de frais supplémentaires pour la création ou la modification des codes.
+                      L'accès du service QR codes dynamiques coûte 100 tokens par accès. Utilisez l'application aussi longtemps que vous souhaitez. L'accès est immédiat, vous pouvez créer et gérer vos QR codes. Il n'y a pas de frais supplémentaires pour la création ou la modification des codes.
                     </p>
                   </div>
                   
@@ -876,8 +924,8 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                           <div className="flex items-start space-x-3">
                             <span className="text-emerald-600 font-bold text-xl mt-1">✓</span>
                             <p className="flex-1">
-                              <strong>Code de gestion sécurisé :</strong> Chaque QR code dynamique génère un code unique 
-                              qui vous permet de le modifier ultérieurement. Conservez ce code en lieu sûr pour accéder à 
+                              <strong>Token de gestion sécurisé :</strong> Chaque QR code dynamique génère un token unique
+                              qui vous permet de le modifier ultérieurement. Conservez ce token en lieu sûr pour accéder à
                               la fonction de modification.
                             </p>
                           </div>
@@ -971,9 +1019,9 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
 
                       <div className="bg-emerald-100/80 p-4 rounded-lg border border-emerald-300">
                         <p className="text-sm text-emerald-900">
-                          <strong>💾 Important :</strong> Lors de la création d'un QR code dynamique, vous recevrez un 
-                          <strong> code de gestion</strong> et une <strong>URL de gestion</strong>. Conservez ces informations 
-                          précieusement pour pouvoir modifier votre QR code ultérieurement. Sans ce code, vous ne pourrez 
+                          <strong>💾 Important :</strong> Lors de la création d'un QR code dynamique, vous recevrez un
+                          <strong> token de gestion</strong> et une <strong>URL de gestion</strong>. Conservez ces informations
+                          précieusement pour pouvoir modifier votre QR code ultérieurement. Sans ce token, vous ne pourrez
                           pas modifier le QR code après sa création.
                         </p>
                       </div>
@@ -1107,7 +1155,7 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                       <div>
                         <h5 className="font-semibold text-gray-900">Prix</h5>
                         <p className="text-gray-600 text-sm">
-                          100 crédits par accès. Utilisez l'application aussi longtemps que vous souhaitez
+                          100 tokens par accès. Utilisez l'application aussi longtemps que vous souhaitez
                         </p>
                       </div>
                     </div>
@@ -1202,18 +1250,11 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
       <CardPageActivationSection
         moduleId="qrcodes"
         moduleName="QR Codes Dynamiques"
-        tokenCost={10}
+        tokenCost={100}
         tokenUnit="par accès"
-        apiEndpoint="/api/activate-qrcodes"
         gradientColors="from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
         icon="📱"
-        isModuleActivated={card ? alreadyActivatedModules.includes(card.id) || alreadyActivatedModules.includes('qrcodes') : false}
-        onActivationSuccess={() => {
-          const updated = [...alreadyActivatedModules];
-          if (!updated.includes('qrcodes')) updated.push('qrcodes');
-          if (card?.id && !updated.includes(card.id)) updated.push(card.id);
-          setAlreadyActivatedModules(updated);
-        }}
+        accessUrl="https://iahome.fr/qrcodes"
       />
     </div>
   );

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:7006 https://qrcodes.iahome.fr;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:7006 http://localhost:3000 https://qrcodes.iahome.fr https://iahome.fr;">
     <title>Générateur de QR Codes Dynamiques - IAHome</title>
     <style>
         * {
@@ -603,81 +603,87 @@
     <div class="container">
         <div class="header">
             <h1>🎯 Générateur de QR Codes Dynamiques</h1>
-            <p>Créez, convertissez et gérez vos QR codes avec IAHome</p>
+            <p>Créez des QR codes personnalisés avec IAHome</p>
         </div>
 
-        <div class="workflow-container">
+        <!-- Page d'accueil : un seul parcours, le QR code dynamique -->
+        <div class="workflow-container" id="home-page">
+            <div class="workflow-content active" style="padding: 60px 40px; text-align: center;">
+                <h2 class="step-title" style="font-size: 2.5rem; margin-bottom: 40px;">Créez votre QR code dynamique</h2>
+                
+                <div style="display: grid; grid-template-columns: minmax(280px, 520px); gap: 30px; justify-content: center; margin: 0 auto;">
+                    <!-- Parcours unique : QR Code Dynamique -->
+                    <div class="action-card" id="action-dynamic" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 40px 30px; border-radius: 16px; cursor: pointer; transition: all 0.3s; box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3); color: white;">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🔄</div>
+                        <h3 style="font-size: 1.8rem; margin-bottom: 15px; color: white;">QR Code Dynamique</h3>
+                        <p style="color: rgba(255,255,255,0.9); margin-bottom: 25px; line-height: 1.6;">
+                            Créez un QR code avec gestion avancée. Modifiez l'URL à tout moment et consultez les statistiques de scan.
+                        </p>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                            <ul style="text-align: left; list-style: none; padding: 0; margin: 0;">
+                                <li style="margin: 8px 0;">✓ Modification du contenu</li>
+                                <li style="margin: 8px 0;">✓ Statistiques de scan</li>
+                                <li style="margin: 8px 0;">✓ Token de gestion</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Section de Création (cachée par défaut) -->
+        <div class="workflow-container" id="creation-workflow" style="display: none;">
             <!-- Progress Indicators -->
             <div class="progress-indicators">
-                <div class="progress-step" data-step="1">
-                    <div class="step-circle">1</div>
-                    <div class="step-label">Style</div>
-                        </div>
                 <div class="progress-step" data-step="2">
-                    <div class="step-circle">2</div>
+                    <div class="step-circle">1</div>
                     <div class="step-label">Contenu</div>
                         </div>
                 <div class="progress-step" data-step="3">
-                    <div class="step-circle">3</div>
+                    <div class="step-circle">2</div>
                     <div class="step-label">Taille</div>
                         </div>
                 <div class="progress-step" data-step="4">
-                    <div class="step-circle">4</div>
+                    <div class="step-circle">3</div>
                     <div class="step-label">Couleurs</div>
                         </div>
                 <div class="progress-step" data-step="5">
-                    <div class="step-circle">5</div>
+                    <div class="step-circle">4</div>
                     <div class="step-label">Logo</div>
                         </div>
                 <div class="progress-step" data-step="6">
-                    <div class="step-circle">6</div>
+                    <div class="step-circle">5</div>
                     <div class="step-label">Personnalisation</div>
                         </div>
                 <div class="progress-step" data-step="7">
-                    <div class="step-circle">7</div>
+                    <div class="step-circle">6</div>
                     <div class="step-label">Configuration</div>
                         </div>
                 <div class="progress-step" data-step="8">
-                    <div class="step-circle">8</div>
+                    <div class="step-circle">7</div>
                     <div class="step-label">QR Dynamique</div>
                     </div>
                 <div class="progress-step" data-step="9">
-                    <div class="step-circle">9</div>
+                    <div class="step-circle">8</div>
                     <div class="step-label">Final</div>
                     </div>
                 </div>
 
             <!-- Step 1: Style Selection -->
             <div class="workflow-content active" id="step-1">
-                <h2 class="step-title">1. Choisissez le style de votre QR code</h2>
-                <p class="step-description">Sélectionnez le type de QR code que vous souhaitez créer</p>
+                <h2 class="step-title">1. Type de QR code</h2>
+                <p class="step-description">Seul le QR code dynamique modifiable est disponible</p>
                 
                     <div class="form-group">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
-                        <div class="style-card" data-style="static">
-                            <h3>QR Code Statique</h3>
-                            <p>QR code simple avec contenu fixe</p>
-                            <ul>
-                                <li>URL, texte, email</li>
-                                <li>Personnalisation visuelle</li>
-                            </ul>
-                    </div>
-                        <div class="style-card" data-style="dynamic">
+                    <div style="display: grid; grid-template-columns: minmax(200px, 420px); gap: 20px; justify-content: center;">
+                        <div class="style-card selected" data-style="dynamic">
                             <h3>QR Code Dynamique</h3>
                             <p>QR code avec gestion et statistiques</p>
                             <ul>
                                 <li>Modification du contenu</li>
                                 <li>Statistiques de scan</li>
                                 <li>Token de gestion</li>
-                            </ul>
-                </div>
-                        <div class="style-card" data-style="conversion">
-                            <h3>Conversion Statique → Dynamique</h3>
-                            <p>Transformez un QR code existant</p>
-                            <ul>
-                                <li>Importez votre QR statique</li>
-                                <li>Décodage automatique</li>
-                                <li>Statistiques et gestion avancée</li>
                             </ul>
                 </div>
                     </div>
@@ -692,33 +698,9 @@
 
             <!-- Step 2: Content Input -->
             <div class="workflow-content" id="step-2">
-                <h2 class="step-title" id="step-2-title">2. Saisissez le contenu</h2>
-                <p class="step-description" id="step-2-description">Entrez le contenu que vous souhaitez encoder dans le QR code</p>
+                <h2 class="step-title">2. Saisissez le contenu</h2>
+                <p class="step-description">Entrez le contenu que vous souhaitez encoder dans le QR code</p>
                 
-                <div id="conversion-section" style="display: none;">
-                    <div class="form-group">
-                        <div class="logo-upload" id="conversion-upload">
-                            <p>📷 Importez votre QR code statique</p>
-                            <p style="font-size: 0.9rem; color: #64748b;">Glissez-déposez ou cliquez pour sélectionner (PNG, JPG, WEBP — max 5 Mo)</p>
-                            <input type="file" id="conversion-input" accept="image/*" style="display: none;">
-                        </div>
-                        <div id="conversion-preview" style="display: none; text-align: center; margin-top: 20px;">
-                            <img id="conversion-preview-img" style="max-width: 250px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" alt="QR importé">
-                            <button id="removeConversionBtn" style="display: block; margin: 15px auto 0; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer;">Changer d'image</button>
-                        </div>
-                    </div>
-                    <div id="decode-result" class="dynamic-options" style="display: none;">
-                        <h3>✅ Contenu décodé</h3>
-                        <p><strong>Destination détectée :</strong></p>
-                        <div class="url" id="decoded-destination"></div>
-                        <p id="decode-warning" style="margin-top: 12px; color: #b45309; display: none;"></p>
-                    </div>
-                    <div id="decode-loading" style="display: none; text-align: center; padding: 20px; color: #64748b;">
-                        <p>🔍 Décodage en cours...</p>
-                    </div>
-                </div>
-
-                <div id="manual-content-section">
                     <div class="form-group">
                     <label for="content-type">Type de contenu :</label>
                     <select id="content-type">
@@ -737,7 +719,6 @@
                     <label for="content-input">Contenu :</label>
                     <textarea id="content-input" placeholder="Entrez votre contenu ici..."></textarea>
                     </div>
-                </div>
 
                 <!-- Navigation -->
                 <div class="navigation">
@@ -860,21 +841,13 @@
                     <ul>
                         <li>Modifier le contenu à tout moment</li>
                         <li>Consulter les statistiques de scan</li>
-                    <li>Gérer votre QR code avec un code de gestion unique</li>
+                    <li>Gérer votre QR code avec un token unique</li>
                 </ul>
-                </div>
 
-                <div id="conversion-options" class="dynamic-options" style="display: none;">
-                    <h3>🔄 Conversion en QR Dynamique</h3>
-                    <p>Votre nouveau QR code conservera la même destination initiale et vous pourrez :</p>
-                    <ul>
-                        <li>Modifier la cible sans réimprimer le QR code</li>
-                        <li>Suivre les statistiques de scan en temps réel</li>
-                        <li>Gérer votre QR code avec un code de gestion unique</li>
-                    </ul>
-                    <div class="form-group" style="margin-top: 20px;">
-                        <label>Destination décodée :</label>
-                        <div class="url" id="conversion-destination-preview"></div>
+                    <div class="form-group">
+                        <label for="user-email">📧 Votre email (pour recevoir le lien secret de gestion) :</label>
+                        <input type="email" id="user-email" placeholder="vous@exemple.fr">
+                        <small style="display:block;color:#666;margin-top:6px;font-size:13px;">Une fois validé, vous recevrez un email contenant votre <strong>lien secret de gestion</strong> (modification du lien de destination, nombre de clics…).</small>
                     </div>
                 </div>
 
@@ -885,38 +858,67 @@
                 </div>
             </div>
 
-            <!-- QR Code Preview sera affiché à l'étape 8 -->
-
-            <!-- Step 8: Dynamic QR Code -->
+            <!-- Step 8: Dynamic QR Code / Modification -->
             <div class="workflow-content" id="step-8">
-                <h2 class="step-title">8. QR Code Dynamique</h2>
-                <p class="step-description">Créez votre QR code dynamique avec gestion avancée</p>
-                
-                <div class="form-group">
-                    <div class="qr-preview">
-                        <div class="qr-preview-placeholder" id="qr-preview-placeholder">
-                            Votre QR code dynamique apparaîtra ici
+                <!-- Mode Création (affiché par défaut pour les QR codes dynamiques en création) -->
+                <div id="step-8-create-mode">
+                    <h2 class="step-title">8. Génération du QR Code Dynamique</h2>
+                    <p class="step-description">Créez votre QR code dynamique avec gestion avancée</p>
+                    
+                    <div class="form-group">
+                        <div class="qr-preview" style="text-align: center; padding: 40px;">
+                            <div class="qr-preview-placeholder" id="qr-preview-placeholder">
+                                <p style="color: #64748b; font-size: 16px;">⏳ Génération du QR code en cours...</p>
+                            </div>
+                            <img id="qr-preview-img" style="display: none; max-width: 400px; margin: 20px auto;" alt="QR Code Preview">
                         </div>
-                        <img id="qr-preview-img" style="display: none;" alt="QR Code Preview">
+                    </div>
+
+                    <div id="management-info" class="management-info" style="display: none; margin-top: 30px;">
+                        <!-- Confirmation d'envoi de l'email avec le lien secret -->
+                        <div id="email-sent-note" style="display:none; margin-bottom: 20px; padding: 15px; background: #e8f5e9; border: 1px solid #66bb6a; border-radius: 8px; color: #2e7d32; font-size: 14px; line-height: 1.6;">
+                            📧 Un email avec votre qrcode et votre <strong>lien secret de gestion</strong> vient d'être envoyé à <strong id="email-sent-addr"></strong>.<br>
+                            Il vous permet de modifier le lien de destination de votre QR code et de suivre le nombre de clics.
+                        </div>
+                        <!-- Section Lien de gestion -->
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 12px; margin-bottom: 30px; color: white;">
+                            <h2 style="color: white; font-size: 20px; margin-bottom: 15px; font-weight: 600;">🔑 Lien de gestion</h2>
+                            <p style="color: rgba(255,255,255,0.95); font-size: 14px; line-height: 1.7; margin-bottom: 15px;">
+                                Conservez ce lien pour modifier l'URL de destination de votre QR code à tout moment. Ce lien contient votre token de gestion unique et confidentiel.
+                            </p>
+                            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+                                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all; color: white; border: 1px solid rgba(255,255,255,0.3);" id="management-url-display"></div>
+                                <button id="copy-management-url-btn-step8" style="background: white; color: #667eea; padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s;">
+                                    📋 Copier le lien
+                                </button>
+                            </div>
+                            <div style="margin-top: 15px; padding: 12px; background: rgba(255,193,7,0.2); border-left: 4px solid #ffc107; border-radius: 6px; font-size: 13px; color: rgba(255,255,255,0.95);">
+                                ⚠️ Ne partagez pas ce lien - il donne accès à la gestion de votre QR code.
+                            </div>
+                        </div>
+                        
+                        <!-- Section URL actuelle dans Supabase -->
+                        <div style="margin-bottom: 25px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #667eea;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 14px;">URL actuelle dans Supabase:</label>
+                            <div id="current-url-display-step8" style="font-family: 'Courier New', monospace; font-size: 14px; color: #667eea; word-break: break-all; padding: 10px; background: white; border-radius: 6px; border: 1px solid #e0e0e0;"></div>
+                        </div>
+                        
+                        <!-- Informations supplémentaires -->
+                        <div style="margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 8px;">
+                            <p style="margin: 5px 0;"><strong>Token de gestion :</strong></p>
+                            <div class="token" id="management-token" style="font-family: 'Courier New', monospace; color: #667eea;"></div>
+                            <p style="margin: 15px 0 5px 0;"><strong>URL de redirection :</strong></p>
+                            <div class="url" id="redirect-url" style="font-family: 'Courier New', monospace; color: #667eea; word-break: break-all;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="navigation">
+                        <button id="prevBtn" class="nav-btn prev">← Précédent</button>
+                        <button id="nextBtn" class="nav-btn next">Suivant →</button>
                     </div>
                 </div>
 
-                <div id="management-info" class="management-info" style="display: none;">
-                    <h3>🔑 Informations de gestion</h3>
-                    <p><strong>Token de gestion :</strong></p>
-                    <div class="token" id="management-token"></div>
-                    <p><strong>URL de gestion :</strong></p>
-                    <div class="url" id="management-url"></div>
-                    <p><strong>URL de redirection :</strong></p>
-                    <div class="url" id="redirect-url"></div>
-                    </div>
-                </div>
-
-                <!-- Navigation -->
-                <div class="navigation">
-                    <button id="prevBtn" class="nav-btn prev">← Précédent</button>
-                    <button id="nextBtn" class="nav-btn next">Suivant →</button>
-                </div>
             </div>
 
             <!-- Step 9: Final Step -->
@@ -950,11 +952,60 @@
                         <h3>Gérer</h3>
                         <p>Modifiez votre QR code dynamique</p>
                     </div>
+
+                    <div class="action-card" id="myQrCodesActionCard">
+                        <div class="action-icon">📚</div>
+                        <h3>Mes QR Codes</h3>
+                        <p>Retrouvez et modifiez vos QR codes</p>
+                    </div>
                     
                     <div class="action-card" id="newActionCard">
                         <div class="action-icon">➕</div>
                         <h3>Nouveau QR Code</h3>
                         <p>Créez un autre QR code</p>
+                    </div>
+                </div>
+
+                <div id="my-qr-codes-list" style="display:none; margin:30px 0;"></div>
+
+                <!-- Informations de gestion pour QR codes dynamiques -->
+                <div id="management-section" style="display: none; margin: 30px 0;">
+                    <div class="management-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                        <h3 style="margin-top: 0; color: white; font-size: 20px;">🔑 Lien de Gestion</h3>
+                        
+                        <div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 8px; margin: 15px 0; backdrop-filter: blur(10px);">
+                            <p style="margin: 0 0 10px 0; font-weight: 600; color: #ffd700;">⚠️ IMPORTANT : Sauvegardez bien ce lien !</p>
+                            <p style="margin: 0 0 15px 0; font-size: 14px; opacity: 0.9;">
+                                Ce lien vous permet de modifier à tout moment le contenu de votre QR code dynamique. 
+                                Sans ce lien, vous ne pourrez plus modifier votre QR code.
+                            </p>
+                            <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="text" id="management-url-input" readonly 
+                                           style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: white; color: #333; font-size: 14px; font-family: monospace;">
+                                    <button id="copy-management-url-btn" 
+                                            style="padding: 10px 20px; background: white; color: #667eea; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                                        📋 Copier
+                                    </button>
+                                </div>
+                            </div>
+                            <button id="open-management-url-btn" 
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.25); color: white; border: 2px solid white; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px;">
+                                🔗 Ouvrir la page de gestion
+                            </button>
+                        </div>
+                        
+                        <div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 8px; margin-top: 15px; backdrop-filter: blur(10px);">
+                            <p style="margin: 0 0 10px 0; font-weight: 600;">🌐 Lien de redirection (URL publique)</p>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="text" id="redirect-url-input" readonly 
+                                       style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: white; color: #333; font-size: 14px; font-family: monospace;">
+                                <button id="copy-redirect-url-btn" 
+                                        style="padding: 10px 20px; background: white; color: #667eea; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                                    📋 Copier
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -965,10 +1016,6 @@
                         <p><strong>Contenu :</strong> <span id="summary-content"></span></p>
                         <p><strong>Taille :</strong> <span id="summary-size"></span>px</p>
                         <p><strong>Couleurs :</strong> <span id="summary-colors"></span></p>
-                        <div id="summary-management" style="display: none;">
-                            <p><strong>URL de gestion :</strong> <span id="summary-management-url"></span></p>
-                            <p><strong>URL de redirection :</strong> <span id="summary-redirect-url"></span></p>
-                        </div>
                     </div>
                 </div>
 
@@ -978,12 +1025,14 @@
                     <button id="finishBtn" class="nav-btn finish">Terminer</button>
                 </div>
             </div>
+        </div>
+        </div>
 
     <script>
         // État du workflow
-        let currentStep = 1;
+        let currentStep = 2;
         let workflowState = {
-            style: null,
+            style: 'dynamic',
             content: '',
             contentType: 'url',
             size: 300,
@@ -993,26 +1042,95 @@
             errorCorrection: 'M',
             margin: 4,
             name: '',
-            isDynamic: false,
-            isConversion: false,
-            decodedContent: '',
-            destinationUrl: '',
-            uploadedImage: null
+            isDynamic: true
         };
 
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
+            // ========== GESTION DE L'ARRIVÉE DEPUIS /manage ==========
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrIdFromUrl = urlParams.get('qr_id');
+            const tokenFromUrl = urlParams.get('token');
+            const action = urlParams.get('action');
+            
+            // Si on arrive depuis la page de gestion avec qr_id et token, ouvrir directement l'étape 8 en mode modification
+            if (qrIdFromUrl && tokenFromUrl && action === 'manage') {
+                // Cacher la page d'accueil
+                const homePage = document.getElementById('home-page');
+                if (homePage) homePage.style.display = 'none';
+                
+                // Afficher le workflow de création
+                const creationWorkflow = document.getElementById('creation-workflow');
+                if (creationWorkflow) {
+                    creationWorkflow.style.display = 'block';
+                }
+            }
+            
+            // ========== FIN GESTION DE L'ARRIVÉE DEPUIS /manage ==========
+            
+            // ========== GESTION DES BOUTONS D'ACCUEIL ==========
+            const homePage = document.getElementById('home-page');
+            const creationWorkflow = document.getElementById('creation-workflow');
+            const actionDynamic = document.getElementById('action-dynamic');
+            
+            // Effet hover sur la carte d'action
+            [actionDynamic].forEach(card => {
+                if (card) {
+                    card.addEventListener('mouseenter', function() {
+                        this.style.transform = 'translateY(-5px)';
+                        this.style.boxShadow = this.style.boxShadow.replace(/rgba\([^\)]+\)/, (match) => {
+                            return match.replace(/0\.3\)/, '0.5)');
+                        });
+                    });
+                    card.addEventListener('mouseleave', function() {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = this.style.boxShadow.replace(/rgba\([^\)]+\)/, (match) => {
+                            return match.replace(/0\.5\)/, '0.3)');
+                        });
+                    });
+                }
+            });
+            
+            // Parcours unique : créer un QR code dynamique
+            if (actionDynamic) {
+                actionDynamic.addEventListener('click', function() {
+                    // Cacher la page d'accueil
+                    if (homePage) homePage.style.display = 'none';
+                    // Afficher le workflow de création
+                    if (creationWorkflow) {
+                        creationWorkflow.style.display = 'block';
+                        // Définir le style comme dynamique
+                        workflowState.style = 'dynamic';
+                        workflowState.isDynamic = true;
+                        // S'assurer que step-8 est en mode création
+                        const step8CreateMode = document.getElementById('step-8-create-mode');
+                        if (step8CreateMode) step8CreateMode.style.display = 'block';
+                        // Aller directement à l'étape « Contenu » (étape 1 supprimée)
+                        currentStep = 2;
+                        showStep(2);
+                        updateProgressIndicators();
+                        updateNavigation();
+                        // Scroll vers le workflow
+                        creationWorkflow.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+            
+            // (Accès « Modifier un QR Code » retiré de l'accueil : le lien de gestion est envoyé par email.)
+            
+            // ========== FIN GESTION DES BOUTONS D'ACCUEIL ==========
+            
             // Cacher toutes les navigations sauf celle du step 1
             document.querySelectorAll('.navigation').forEach(nav => {
                 nav.style.display = 'none'; // Cacher toutes par défaut
             });
             
-            // Afficher uniquement la navigation du step 1
-            const step1 = document.getElementById('step-1');
-            if (step1) {
-                const step1Navigation = step1.querySelector('.navigation');
-                if (step1Navigation) {
-                    step1Navigation.style.display = 'flex';
+            // Afficher uniquement la navigation de la 1re étape affichée (Contenu = step-2)
+            const firstStep = document.getElementById('step-2');
+            if (firstStep) {
+                const firstStepNavigation = firstStep.querySelector('.navigation');
+                if (firstStepNavigation) {
+                    firstStepNavigation.style.display = 'flex';
                 }
             }
             
@@ -1024,29 +1142,17 @@
         });
 
         function initializeWorkflow() {
-            // Style cards
+            // Style : seul le QR code dynamique modifiable est proposé
             document.querySelectorAll('.style-card').forEach(card => {
                 card.addEventListener('click', function() {
                     document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
                     this.classList.add('selected');
-                    workflowState.style = this.dataset.style;
-                    workflowState.isDynamic = this.dataset.style === 'dynamic' || this.dataset.style === 'conversion';
-                    workflowState.isConversion = this.dataset.style === 'conversion';
-                    
-                    // Afficher/masquer les options dynamiques
-                    const dynamicOptions = document.getElementById('dynamic-options');
-                    const conversionOptions = document.getElementById('conversion-options');
-                    if (workflowState.isDynamic && !workflowState.isConversion) {
-                        dynamicOptions.style.display = 'block';
-                        conversionOptions.style.display = 'none';
-                    } else {
-                        dynamicOptions.style.display = 'none';
-                    }
-                    if (workflowState.isConversion) {
-                        conversionOptions.style.display = 'none';
-                    }
                 });
             });
+            workflowState.style = 'dynamic';
+            workflowState.isDynamic = true;
+            const dynamicOptionsInit = document.getElementById('dynamic-options');
+            if (dynamicOptionsInit) dynamicOptionsInit.style.display = 'block';
 
             // Size buttons
             document.querySelectorAll('.size-btn').forEach(btn => {
@@ -1093,7 +1199,13 @@
                 workflowState.name = this.value;
             });
 
-            // Email supprimé - plus nécessaire
+            // Email du destinataire du lien secret de gestion
+            const userEmailInput = document.getElementById('user-email');
+            if (userEmailInput) {
+                userEmailInput.addEventListener('input', function() {
+                    workflowState.email = this.value;
+                });
+            }
         }
 
         function setupEventListeners() {
@@ -1124,9 +1236,59 @@
             }
 
             // Action cards
+            // Gestion des actions à l'étape 9
             const downloadActionCard = document.getElementById('downloadActionCard');
             if (downloadActionCard) {
                 downloadActionCard.addEventListener('click', downloadCurrentQRCode);
+            }
+            
+            // Bouton de copie du lien de gestion
+            const copyManagementUrlBtn = document.getElementById('copy-management-url-btn');
+            if (copyManagementUrlBtn) {
+                copyManagementUrlBtn.addEventListener('click', function() {
+                    const input = document.getElementById('management-url-input');
+                    if (input && input.value) {
+                        input.select();
+                        document.execCommand('copy');
+                        navigator.clipboard.writeText(input.value).then(() => {
+                            showSuccess('Lien de gestion copié dans le presse-papiers !');
+                            this.textContent = '✅ Copié !';
+                            setTimeout(() => {
+                                this.textContent = '📋 Copier';
+                            }, 2000);
+                        }).catch(() => {
+                            showSuccess('Lien copié !');
+                        });
+                    }
+                });
+            }
+            
+            // Bouton d'ouverture de la page de gestion
+            const openManagementUrlBtn = document.getElementById('open-management-url-btn');
+            if (openManagementUrlBtn) {
+                openManagementUrlBtn.addEventListener('click', function() {
+                    manageQRCode();
+                });
+            }
+            
+            // Bouton de copie du lien de redirection
+            const copyRedirectUrlBtn = document.getElementById('copy-redirect-url-btn');
+            if (copyRedirectUrlBtn) {
+                copyRedirectUrlBtn.addEventListener('click', function() {
+                    const input = document.getElementById('redirect-url-input');
+                    if (input && input.value) {
+                        input.select();
+                        navigator.clipboard.writeText(input.value).then(() => {
+                            showSuccess('Lien de redirection copié dans le presse-papiers !');
+                            this.textContent = '✅ Copié !';
+                            setTimeout(() => {
+                                this.textContent = '📋 Copier';
+                            }, 2000);
+                        }).catch(() => {
+                            showSuccess('Lien copié !');
+                        });
+                    }
+                });
             }
 
             const shareActionCard = document.getElementById('shareActionCard');
@@ -1139,125 +1301,15 @@
                 manageActionCard.addEventListener('click', manageQRCode);
             }
 
+            const myQrCodesActionCard = document.getElementById('myQrCodesActionCard');
+            if (myQrCodesActionCard) {
+                myQrCodesActionCard.addEventListener('click', loadMyQrCodes);
+            }
+
             const newActionCard = document.getElementById('newActionCard');
             if (newActionCard) {
                 newActionCard.addEventListener('click', createNewQRCode);
             }
-
-            // Conversion upload
-            const conversionUpload = document.getElementById('conversion-upload');
-            const conversionInput = document.getElementById('conversion-input');
-            if (conversionUpload && conversionInput) {
-                conversionUpload.addEventListener('click', () => conversionInput.click());
-                conversionUpload.addEventListener('dragover', handleConversionDragOver);
-                conversionUpload.addEventListener('drop', handleConversionDrop);
-                conversionInput.addEventListener('change', handleConversionUpload);
-            }
-
-            const removeConversionBtn = document.getElementById('removeConversionBtn');
-            if (removeConversionBtn) {
-                removeConversionBtn.addEventListener('click', resetConversionUpload);
-            }
-        }
-
-        function handleConversionDragOver(e) {
-            e.preventDefault();
-            e.currentTarget.classList.add('dragover');
-        }
-
-        function handleConversionDrop(e) {
-            e.preventDefault();
-            e.currentTarget.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleConversionFile(files[0]);
-            }
-        }
-
-        function handleConversionUpload(e) {
-            const file = e.target.files[0];
-            if (file) {
-                handleConversionFile(file);
-            }
-        }
-
-        async function handleConversionFile(file) {
-            if (file.size > 5 * 1024 * 1024) {
-                showError('Le fichier est trop volumineux (max 5 Mo)');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                workflowState.uploadedImage = e.target.result;
-                document.getElementById('conversion-preview-img').src = e.target.result;
-                document.getElementById('conversion-preview').style.display = 'block';
-                document.getElementById('conversion-upload').style.display = 'none';
-                await decodeUploadedQR(e.target.result);
-            };
-            reader.readAsDataURL(file);
-        }
-
-        async function decodeUploadedQR(imageData) {
-            const decodeLoading = document.getElementById('decode-loading');
-            const decodeResult = document.getElementById('decode-result');
-            const decodeWarning = document.getElementById('decode-warning');
-
-            decodeLoading.style.display = 'block';
-            decodeResult.style.display = 'none';
-            decodeWarning.style.display = 'none';
-
-            try {
-                const response = await fetch('/api/qr/decode', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: imageData })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    workflowState.decodedContent = result.decoded_content;
-                    workflowState.destinationUrl = result.destination_url;
-                    workflowState.content = result.destination_url;
-                    workflowState.contentType = result.content_type || 'url';
-
-                    document.getElementById('decoded-destination').textContent = result.destination_url;
-                    decodeResult.style.display = 'block';
-
-                    if (result.was_dynamic) {
-                        decodeWarning.textContent = 'ℹ️ Ce QR code pointait déjà vers un QR dynamique IAHome. La destination finale a été récupérée automatiquement.';
-                        decodeWarning.style.display = 'block';
-                    } else if (!result.is_url) {
-                        decodeWarning.textContent = 'ℹ️ Le contenu décodé n\'est pas une URL web classique. La conversion créera tout de même un QR dynamique avec cette destination.';
-                        decodeWarning.style.display = 'block';
-                    }
-
-                    showSuccess('QR code décodé avec succès !');
-                } else {
-                    showError('Erreur de décodage : ' + result.error);
-                    resetConversionUpload();
-                }
-            } catch (error) {
-                console.error('Erreur décodage:', error);
-                showError('Impossible de décoder le QR code. Vérifiez que l\'image est nette et contient un QR code valide.');
-                resetConversionUpload();
-            } finally {
-                decodeLoading.style.display = 'none';
-            }
-        }
-
-        function resetConversionUpload() {
-            workflowState.uploadedImage = null;
-            workflowState.decodedContent = '';
-            workflowState.destinationUrl = '';
-            workflowState.content = '';
-
-            document.getElementById('conversion-preview').style.display = 'none';
-            document.getElementById('conversion-upload').style.display = 'block';
-            document.getElementById('decode-result').style.display = 'none';
-            document.getElementById('decode-loading').style.display = 'none';
-            document.getElementById('conversion-input').value = '';
         }
 
         function handleDragOver(e) {
@@ -1309,48 +1361,7 @@
                 return;
             }
             
-            // Si on est à l'étape 7 pour un QR statique, générer directement
-            if (currentStep === 7 && !workflowState.isDynamic) {
-                console.log('Etape 7 - Generation QR statique...');
-                const activeStep = document.querySelector('.workflow-content.active');
-                const nextBtn = activeStep ? (activeStep.querySelector('#nextBtn') || activeStep.querySelector('.nav-btn.next')) : null;
-                        if (nextBtn) {
-                            nextBtn.disabled = true;
-                            nextBtn.textContent = 'Génération en cours...';
-                        }
-                        
-                generateStaticQRCode().then(() => {
-                    console.log('QR statique genere, passage a etape 9');
-                    // S'assurer que le QR code est bien généré avant de passer à l'étape 9
-                    if (currentQRCodeData) {
-                                currentStep = 9;
-                                showStep(currentStep);
-                                updateProgressIndicators();
-                                updateNavigation();
-                                showFinalSummary();
-                    } else {
-                        showError('Le QR code n\'a pas pu être généré. Veuillez réessayer.');
-                        const activeStep = document.querySelector('.workflow-content.active');
-                        const retryBtn = activeStep ? (activeStep.querySelector('#nextBtn') || activeStep.querySelector('.nav-btn.next')) : null;
-                        if (retryBtn) {
-                            retryBtn.disabled = false;
-                            retryBtn.textContent = 'Générer →';
-                        }
-                    }
-                            }).catch((error) => {
-                    console.error('Erreur generation QR statique:', error);
-                    showError('Erreur lors de la génération du QR code statique');
-                    const activeStep = document.querySelector('.workflow-content.active');
-                    const retryBtn = activeStep ? (activeStep.querySelector('#nextBtn') || activeStep.querySelector('.nav-btn.next')) : null;
-                    if (retryBtn) {
-                        retryBtn.disabled = false;
-                        retryBtn.textContent = 'Générer →';
-                                }
-                            });
-                return;
-            }
-            
-            // Si on est à l'étape 7 pour un QR dynamique ou conversion, passer à l'étape 8
+            // Si on est à l'étape 7 pour un QR dynamique, passer à l'étape 8
             if (currentStep === 7 && workflowState.isDynamic) {
                 currentStep = 8;
                 showStep(currentStep);
@@ -1366,22 +1377,78 @@
                     nextBtn.textContent = 'Génération en cours...';
                 }
                 
-                const generateFn = workflowState.isConversion ? generateConversionQRCode : generateDynamicQRCode;
-                generateFn().then(() => {
-                    console.log('QR dynamique genere, verification avant passage a etape 9');
+                generateDynamicQRCode().then(() => {
+                    console.log('QR dynamique genere, affichage direct a etape 8');
                     console.log('currentQRCodeData existe:', !!currentQRCodeData);
                     console.log('currentQRCodeData longueur:', currentQRCodeData ? currentQRCodeData.length : 0);
                     
                     // Attendre un peu pour s'assurer que les données sont bien stockées
                     setTimeout(() => {
-                        // S'assurer que le QR code est bien généré avant de passer à l'étape 9
+                        // S'assurer que le QR code est bien généré et afficher directement à l'étape 8
                         if (currentQRCodeData && currentQRCodeData.length > 0) {
-                            console.log('Passage à l\'étape 9...');
-                                currentStep = 9;
-                                showStep(currentStep);
-                                updateProgressIndicators();
-                                updateNavigation();
-                                showFinalSummary();
+                            console.log('Affichage des informations à l\'étape 8...');
+                            
+                            // Afficher le QR code directement à l'étape 8
+                            const placeholder = document.getElementById('qr-preview-placeholder');
+                            const qrImg = document.getElementById('qr-preview-img');
+                            
+                            if (placeholder) {
+                                placeholder.style.display = 'none';
+                            }
+                            if (qrImg) {
+                                qrImg.src = 'data:image/png;base64,' + currentQRCodeData;
+                                qrImg.style.display = 'block';
+                            }
+                            
+                            // Afficher les informations de gestion dans l'étape 8
+                            const managementInfo = document.getElementById('management-info');
+                            if (managementInfo && currentManagementUrl && currentRedirectUrl) {
+                                managementInfo.style.display = 'block';
+                                
+                                // Remplir les nouvelles sections intégrées dans step-8
+                                const managementUrlDisplay = document.getElementById('management-url-display');
+                                const currentUrlDisplay = document.getElementById('current-url-display-step8');
+                                const tokenDiv = document.getElementById('management-token');
+                                const redirectDiv = document.getElementById('redirect-url');
+                                
+                                if (managementUrlDisplay) managementUrlDisplay.textContent = currentManagementUrl;
+                                if (currentUrlDisplay) currentUrlDisplay.textContent = currentRedirectUrl;
+                                if (tokenDiv && currentManagementToken) tokenDiv.textContent = currentManagementToken;
+                                if (redirectDiv) redirectDiv.textContent = currentRedirectUrl;
+                                
+                                // Configurer le bouton "Copier le lien" pour step-8
+                                const copyBtnStep8 = document.getElementById('copy-management-url-btn-step8');
+                                if (copyBtnStep8 && currentManagementUrl) {
+                                    copyBtnStep8.onclick = function() {
+                                        navigator.clipboard.writeText(currentManagementUrl).then(() => {
+                                            copyBtnStep8.textContent = '✅ Copié !';
+                                            copyBtnStep8.style.background = '#28a745';
+                                            copyBtnStep8.style.color = 'white';
+                                            setTimeout(() => {
+                                                copyBtnStep8.textContent = '📋 Copier le lien';
+                                                copyBtnStep8.style.background = 'white';
+                                                copyBtnStep8.style.color = '#667eea';
+                                            }, 2000);
+                                        }).catch(err => {
+                                            console.error('Erreur copie:', err);
+                                            alert('Erreur lors de la copie. Veuillez copier manuellement: ' + currentManagementUrl);
+                                        });
+                                    };
+                                }
+                            }
+                            
+                            // Mettre à jour la navigation (pas de bouton « Gérer » : le lien de gestion est envoyé par email)
+                            updateProgressIndicators();
+                            updateNavigation();
+                            setTimeout(() => {
+                                const nextBtn = document.querySelector('#nextBtn');
+                                if (nextBtn) {
+                                    nextBtn.style.display = 'none';
+                                    nextBtn.onclick = null;
+                                }
+                            }, 100);
+                            
+                            showSuccess('QR code dynamique créé avec succès ! Votre lien de gestion vous a été envoyé par email.');
                         } else {
                             console.error('currentQRCodeData est vide ou invalide');
                             showError('Le QR code n\'a pas pu être généré. Veuillez réessayer.');
@@ -1407,22 +1474,25 @@
                     }
             
             // Navigation normale pour les autres étapes
+            // À l'étape 8 avec QR dynamique, le bouton "Suivant" redirige vers la page de gestion
+            // Ne pas permettre de passer à l'étape 9 si on est à l'étape 8 avec QR dynamique
+            if (currentStep === 8 && workflowState.isDynamic && currentQRCodeData && currentQRCodeData.length > 0) {
+                // Le bouton "Suivant" est déjà configuré pour rediriger vers la gestion dans updateNavigation()
+                // Ne pas faire de navigation normale, mais permettre la redirection via manageQRCode()
+                console.log('Étape 8 terminée - QR dynamique généré, le bouton "Suivant" redirige vers la gestion');
+                return;
+            }
+            
             if (currentStep < 9) {
                 currentStep++;
                 showStep(currentStep);
                 updateProgressIndicators();
                 updateNavigation();
-                
-                    // Si on arrive à l'étape 9, afficher le résumé final
-                    if (currentStep === 9) {
-                        console.log('Etape 9 atteinte, affichage du resume final');
-                        showFinalSummary();
-                }
             }
         }
 
         function prevStep() {
-            if (currentStep > 1) {
+            if (currentStep > 2) {
                 currentStep--;
                 showStep(currentStep);
                 updateProgressIndicators();
@@ -1455,61 +1525,7 @@
                     if (navigation) {
                         navigation.style.display = 'flex';
                     }
-
-                    updateStepContent(stepNumber);
                 }
-            }
-        }
-
-        function updateStepContent(stepNumber) {
-            const conversionSection = document.getElementById('conversion-section');
-            const manualSection = document.getElementById('manual-content-section');
-            const step2Title = document.getElementById('step-2-title');
-            const step2Description = document.getElementById('step-2-description');
-            const dynamicOptions = document.getElementById('dynamic-options');
-            const conversionOptions = document.getElementById('conversion-options');
-            const conversionDestPreview = document.getElementById('conversion-destination-preview');
-
-            if (stepNumber === 2) {
-                if (workflowState.isConversion) {
-                    conversionSection.style.display = 'block';
-                    manualSection.style.display = 'none';
-                    if (step2Title) step2Title.textContent = '2. Importez votre QR code statique';
-                    if (step2Description) step2Description.textContent = 'IAHome décodera automatiquement votre QR code et récupérera la destination';
-                } else {
-                    conversionSection.style.display = 'none';
-                    manualSection.style.display = 'block';
-                    if (step2Title) step2Title.textContent = '2. Saisissez le contenu';
-                    if (step2Description) step2Description.textContent = 'Entrez le contenu que vous souhaitez encoder dans le QR code';
-                }
-            }
-
-            if (stepNumber === 7) {
-                if (workflowState.isConversion) {
-                    dynamicOptions.style.display = 'none';
-                    conversionOptions.style.display = 'block';
-                    if (conversionDestPreview) {
-                        conversionDestPreview.textContent = workflowState.destinationUrl || workflowState.content;
-                    }
-                } else if (workflowState.isDynamic) {
-                    conversionOptions.style.display = 'none';
-                    dynamicOptions.style.display = 'block';
-                } else {
-                    dynamicOptions.style.display = 'none';
-                    conversionOptions.style.display = 'none';
-                }
-            }
-
-            if (stepNumber === 8 && workflowState.isConversion) {
-                const step8Title = document.querySelector('#step-8 .step-title');
-                const step8Desc = document.querySelector('#step-8 .step-description');
-                if (step8Title) step8Title.textContent = '8. Votre QR code dynamique converti';
-                if (step8Desc) step8Desc.textContent = 'Votre QR statique a été converti en QR dynamique avec les mêmes avantages de gestion';
-            } else if (stepNumber === 8) {
-                const step8Title = document.querySelector('#step-8 .step-title');
-                const step8Desc = document.querySelector('#step-8 .step-description');
-                if (step8Title) step8Title.textContent = '8. QR Code Dynamique';
-                if (step8Desc) step8Desc.textContent = 'Créez votre QR code dynamique avec gestion avancée';
             }
         }
 
@@ -1537,9 +1553,9 @@
             
             if (!prevBtn || !nextBtn) return;
             
-            prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+            prevBtn.style.display = currentStep > 2 ? 'block' : 'none';
             
-            // Cacher le bouton suivant à l'étape 9 (dernière étape)
+            // Ne plus afficher l'étape 9 - on reste à l'étape 8 pour les QR dynamiques
                 if (currentStep >= 9) {
                     nextBtn.style.display = 'none';
                 return;
@@ -1549,22 +1565,14 @@
                 // QR Code Dynamique
                     nextBtn.style.display = 'block';
                     if (currentStep === 7) {
-                    nextBtn.textContent = 'Générer le QR Code →';
+                    nextBtn.textContent = 'Valider le QR Code Dynamique';
                         nextBtn.className = 'nav-btn next finalize';
                 } else if (currentStep === 8) {
-                    nextBtn.style.display = 'none'; // Pas de bouton, génération automatique
+                    // À l'étape 8 : aucun bouton de navigation (le lien de gestion est envoyé par email)
+                    nextBtn.style.display = 'none';
+                    nextBtn.onclick = null;
                     } else {
                     nextBtn.textContent = 'Suivant →';
-                        nextBtn.className = 'nav-btn next';
-                }
-            } else {
-                // QR Code Statique
-                    nextBtn.style.display = 'block';
-                    if (currentStep === 7) {
-                    nextBtn.textContent = 'Générer →';
-                        nextBtn.className = 'nav-btn next finalize';
-                    } else {
-                        nextBtn.textContent = 'Suivant →';
                         nextBtn.className = 'nav-btn next';
                 }
             }
@@ -1579,12 +1587,7 @@
                     }
                     break;
                 case 2:
-                    if (workflowState.isConversion) {
-                        if (!workflowState.decodedContent) {
-                            showError('Veuillez importer et décoder un QR code statique');
-                            return false;
-                        }
-                    } else if (!workflowState.content.trim()) {
+                    if (!workflowState.content.trim()) {
                         showError('Veuillez saisir le contenu du QR code');
                         return false;
                     }
@@ -1605,14 +1608,21 @@
                     // Pas de validation spéciale pour la personnalisation
                     break;
                 case 7:
-                    // Configuration finale - valider le nom pour les QR dynamiques
+                    // Configuration finale - valider le nom + email pour les QR dynamiques
                     if (workflowState.isDynamic && !workflowState.name.trim()) {
                         showError('Veuillez saisir un nom pour votre QR code dynamique');
                         return false;
                     }
-                    if (workflowState.isConversion && !workflowState.destinationUrl) {
-                        showError('Aucune destination décodée. Veuillez réimporter votre QR code.');
-                        return false;
+                    if (workflowState.isDynamic) {
+                        const destEmail = (workflowState.email || '').trim();
+                        if (!destEmail) {
+                            showError('Veuillez saisir votre email pour recevoir le lien secret de gestion');
+                            return false;
+                        }
+                        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destEmail)) {
+                            showError('Adresse email invalide. Vérifiez le format (ex. vous@exemple.fr)');
+                            return false;
+                        }
                     }
                     break;
                 case 8:
@@ -1654,59 +1664,6 @@
             }, 5000);
         }
 
-        async function generateStaticQRCode() {
-            try {
-                // Formater le contenu selon le type choisi
-                const formattedContent = formatContentForQR(workflowState.content, workflowState.contentType);
-                
-                // Utiliser toujours l'URL relative (fonctionne en production et développement)
-                const response = await fetch('/api/qr/static', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        content: formattedContent,
-                        size: workflowState.size,
-                        qr_color: workflowState.foregroundColor,
-                        bg_color: workflowState.backgroundColor,
-                        error_correction: workflowState.errorCorrection,
-                        margin: workflowState.margin,
-                        logo: workflowState.logo
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    // Stocker les données globalement
-                    currentQRCodeData = result.qr_code;
-                    currentQRCodeId = 'static-qr';
-                    currentManagementToken = null;
-                    currentManagementUrl = null;
-                    currentRedirectUrl = null;
-                    
-                    // Afficher le QR code
-                    document.getElementById('qr-preview-placeholder').style.display = 'none';
-                    document.getElementById('qr-preview-img').src = 'data:image/png;base64,' + result.qr_code;
-                    document.getElementById('qr-preview-img').style.display = 'block';
-
-                    // Ajouter un bouton de téléchargement
-                    addDownloadButton(result.qr_code, 'static-qr');
-
-                    showSuccess('QR code statique créé avec succès !');
-                    return Promise.resolve();
-                } else {
-                    showError('Erreur lors de la création du QR code : ' + result.error);
-                    return Promise.reject(new Error(result.error));
-                }
-            } catch (error) {
-                console.error('Erreur:', error);
-                showError('Erreur lors de la création du QR code');
-                return Promise.reject(error);
-            }
-        }
-
         async function generateDynamicQRCode() {
             try {
                 console.log('=== GENERATION QR DYNAMIQUE ===');
@@ -1720,6 +1677,7 @@
                     content: formattedContent,
                     url: formattedContent,
                     name: workflowState.name || 'Mon QR Code',
+                    email: (workflowState.email || '').trim(),
                     size: workflowState.size,
                     qr_color: workflowState.foregroundColor,
                     bg_color: workflowState.backgroundColor,
@@ -1729,12 +1687,20 @@
                 };
                 console.log('Donnees envoyees:', requestData);
                 
-                // Utiliser toujours l'URL relative (fonctionne en production et développement)
-                const response = await fetch('/api/dynamic/qr', {
+                const isLocalDev = window.location.hostname === 'localhost' ||
+                    window.location.hostname === '127.0.0.1';
+                const accessToken = new URLSearchParams(window.location.search).get('token');
+                const apiUrl = isLocalDev
+                    ? 'http://localhost:3000/api/dynamic/qr'
+                    : '/api/dynamic/qr';
+                
+                const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken || ''}`,
                     },
+                    credentials: 'same-origin',
                     body: JSON.stringify(requestData)
                 });
 
@@ -1746,27 +1712,79 @@
                     console.log('QR code généré avec succès:', result);
                     console.log('Longueur du QR code base64:', result.qr_code ? result.qr_code.length : 0);
                     
-                    // Vérifier si le workflow doit être réinitialisé (fin d'utilisation)
-                    if (result.shouldResetWorkflow) {
-                        console.log('⚠️ Quota atteint, réinitialisation du workflow...');
-                        setTimeout(() => {
-                            resetWorkflow();
-                            showError('Votre quota d\'utilisation est atteint. Le workflow a été réinitialisé.');
-                        }, 2000);
-                        return Promise.resolve();
-                    }
-                    
                     // Stocker les données globalement
                     currentQRCodeData = result.qr_code;
                     currentQRCodeId = result.qr_id;
                     currentManagementToken = result.management_token;
                     currentManagementUrl = result.management_url;
                     currentRedirectUrl = result.redirect_url;
-                    
+
+                    // Afficher la confirmation d'envoi de l'email (lien secret de gestion)
+                    if (result.email_sent) {
+                        const emailNote = document.getElementById('email-sent-note');
+                        if (emailNote) {
+                            const addr = document.getElementById('email-sent-addr');
+                            if (addr) addr.textContent = (workflowState.email || '').trim();
+                            emailNote.style.display = 'block';
+                        }
+                    }
+
                     console.log('QR code généré et stocké. Longueur:', currentQRCodeData ? currentQRCodeData.length : 0);
-                    console.log('Passage automatique à l\'étape 9...');
+                    console.log('QR code dynamique généré et prêt - affichage à l\'étape 8');
                     
-                    // Ne pas afficher ici, on va passer à l'étape 9 qui l'affichera
+                    // Remplir automatiquement les informations de gestion dans l'étape 8
+                    setTimeout(() => {
+                        const managementInfo = document.getElementById('management-info');
+                        if (managementInfo && currentManagementUrl && currentRedirectUrl) {
+                            // Afficher la section de gestion
+                            managementInfo.style.display = 'block';
+                            
+                            // Remplir le lien de gestion
+                            const managementUrlDisplay = document.getElementById('management-url-display');
+                            if (managementUrlDisplay && currentManagementUrl) {
+                                managementUrlDisplay.textContent = currentManagementUrl;
+                            }
+                            
+                            // Remplir l'URL actuelle dans Supabase
+                            const currentUrlDisplay = document.getElementById('current-url-display-step8');
+                            if (currentUrlDisplay && currentRedirectUrl) {
+                                currentUrlDisplay.textContent = currentRedirectUrl;
+                            }
+                            
+                            // Remplir le token de gestion
+                            const tokenDiv = document.getElementById('management-token');
+                            if (tokenDiv && currentManagementToken) {
+                                tokenDiv.textContent = currentManagementToken;
+                            }
+                            
+                            // Remplir l'URL de redirection
+                            const redirectDiv = document.getElementById('redirect-url');
+                            if (redirectDiv && currentRedirectUrl) {
+                                redirectDiv.textContent = currentRedirectUrl;
+                            }
+                            
+                            // Configurer le bouton "Copier le lien"
+                            const copyBtnStep8 = document.getElementById('copy-management-url-btn-step8');
+                            if (copyBtnStep8 && currentManagementUrl) {
+                                copyBtnStep8.onclick = function() {
+                                    navigator.clipboard.writeText(currentManagementUrl).then(() => {
+                                        copyBtnStep8.textContent = '✅ Copié !';
+                                        copyBtnStep8.style.background = '#28a745';
+                                        copyBtnStep8.style.color = 'white';
+                                        setTimeout(() => {
+                                            copyBtnStep8.textContent = '📋 Copier le lien';
+                                            copyBtnStep8.style.background = 'white';
+                                            copyBtnStep8.style.color = '#667eea';
+                                        }, 2000);
+                                    }).catch(err => {
+                                        console.error('Erreur copie:', err);
+                                        alert('Erreur lors de la copie. Veuillez copier manuellement: ' + currentManagementUrl);
+                                    });
+                                };
+                            }
+                        }
+                    }, 500);
+                    
                     return Promise.resolve();
                 } else {
                     showError('Erreur lors de la création du QR code : ' + result.error);
@@ -1775,70 +1793,6 @@
             } catch (error) {
                 console.error('Erreur:', error);
                 showError('Erreur lors de la création du QR code');
-                return Promise.reject(error);
-            }
-        }
-
-        async function generateConversionQRCode() {
-            try {
-                console.log('=== CONVERSION QR STATIQUE → DYNAMIQUE ===');
-
-                const requestData = {
-                    decoded_content: workflowState.decodedContent,
-                    url: workflowState.destinationUrl,
-                    name: workflowState.name || 'QR Code converti',
-                    size: workflowState.size,
-                    qr_color: workflowState.foregroundColor,
-                    bg_color: workflowState.backgroundColor,
-                    error_correction: workflowState.errorCorrection,
-                    margin: workflowState.margin,
-                    logo: workflowState.logo
-                };
-
-                const response = await fetch('/api/qr/convert', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestData)
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    if (result.shouldResetWorkflow) {
-                        setTimeout(() => {
-                            resetWorkflow();
-                            showError('Votre quota d\'utilisation est atteint. Le workflow a été réinitialisé.');
-                        }, 2000);
-                        return Promise.resolve();
-                    }
-
-                    currentQRCodeData = result.qr_code;
-                    currentQRCodeId = result.qr_id;
-                    currentManagementToken = result.management_token;
-                    currentManagementUrl = result.management_url;
-                    currentRedirectUrl = result.redirect_url;
-
-                    document.getElementById('qr-preview-placeholder').style.display = 'none';
-                    document.getElementById('qr-preview-img').src = 'data:image/png;base64,' + result.qr_code;
-                    document.getElementById('qr-preview-img').style.display = 'block';
-
-                    const managementInfo = document.getElementById('management-info');
-                    if (managementInfo) {
-                        managementInfo.style.display = 'block';
-                        document.getElementById('management-token').textContent = result.management_token;
-                        document.getElementById('management-url').textContent = result.management_url;
-                        document.getElementById('redirect-url').textContent = result.redirect_url;
-                    }
-
-                    showSuccess('QR code converti avec succès ! Téléchargez-le et remplacez votre ancien QR statique.');
-                    return Promise.resolve();
-                } else {
-                    showError('Erreur lors de la conversion : ' + result.error);
-                    return Promise.reject(new Error(result.error));
-                }
-            } catch (error) {
-                console.error('Erreur conversion:', error);
-                showError('Erreur lors de la conversion du QR code');
                 return Promise.reject(error);
             }
         }
@@ -1866,8 +1820,7 @@
         function downloadQRCode(qrCodeBase64, qrId) {
             const link = document.createElement('a');
             link.href = 'data:image/png;base64,' + qrCodeBase64;
-            const typeLabel = workflowState.isConversion ? 'converti' : (workflowState.isDynamic ? 'dynamique' : 'statique');
-            link.download = `qr-code-${typeLabel}-${qrId}.png`;
+            link.download = `qr-code-${workflowState.isDynamic ? 'dynamique' : 'statique'}-${qrId}.png`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1879,6 +1832,47 @@
         let currentManagementToken = null;
         let currentManagementUrl = null;
         let currentRedirectUrl = null;
+
+        async function loadMyQrCodes() {
+            const listElement = document.getElementById('my-qr-codes-list');
+            if (!listElement) return;
+
+            listElement.style.display = 'block';
+            listElement.innerHTML = '<p style="text-align:center; color:#64748b; padding:20px;">Chargement de vos QR Codes…</p>';
+
+            try {
+                const accessToken = new URLSearchParams(window.location.search).get('token') || '';
+                const response = await fetch('/api/qr/list', {
+                    method: 'GET',
+                    headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || 'Impossible de récupérer vos QR Codes');
+                }
+
+                const qrCodes = result.qr_codes || [];
+                if (qrCodes.length === 0) {
+                    listElement.innerHTML = '<p style="text-align:center; color:#64748b; padding:20px;">Aucun QR Code lié à votre compte pour le moment.</p>';
+                    return;
+                }
+
+                listElement.innerHTML = '<div style="display:grid; gap:12px;">' + qrCodes.map((qr) => {
+                    const name = qr.name || 'QR Code dynamique';
+                    const url = qr.url || '';
+                    const scans = Number(qr.scans || 0);
+                    const managementUrl = qr.management_url || '';
+                    return `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.06);">`
+                        + `<strong>${name}</strong><div style="font-size:13px;color:#64748b;margin:6px 0;word-break:break-all;">${url}</div>`
+                        + `<div style="font-size:12px;color:#64748b;margin-bottom:10px;">${scans} scan(s)</div>`
+                        + (managementUrl ? `<a href="${managementUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 14px;background:#667eea;color:white;text-decoration:none;border-radius:8px;font-weight:600;">Modifier / gérer</a>` : '')
+                        + `</div>`;
+                }).join('') + '</div>';
+            } catch (error) {
+                listElement.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;">${error instanceof Error ? error.message : 'Erreur inconnue'}</p>`;
+            }
+        }
 
         function formatContentForQR(content, contentType) {
             if (!content || !contentType) {
@@ -2008,29 +2002,37 @@ END:VCARD`;
                 const summarySize = document.getElementById('summary-size');
                 const summaryColors = document.getElementById('summary-colors');
                 
-                if (summaryType) {
-                    summaryType.textContent = workflowState.isConversion
-                        ? 'QR Code Dynamique (Conversion)'
-                        : (workflowState.isDynamic ? 'QR Code Dynamique' : 'QR Code Statique');
-                }
-                if (summaryContent) {
-                    summaryContent.textContent = workflowState.isConversion
-                        ? workflowState.destinationUrl
-                        : workflowState.content;
-                }
+                if (summaryType) summaryType.textContent = workflowState.isDynamic ? 'QR Code Dynamique' : 'QR Code Statique';
+                if (summaryContent) summaryContent.textContent = workflowState.content;
                 if (summarySize) summarySize.textContent = workflowState.size;
                 if (summaryColors) summaryColors.textContent = `${workflowState.foregroundColor} sur ${workflowState.backgroundColor}`;
+            }
             
-            // Afficher les informations de gestion pour les QR codes dynamiques
+            // Afficher la section de gestion pour les QR codes dynamiques
+            const managementSection = document.getElementById('management-section');
             if (workflowState.isDynamic && currentManagementUrl && currentRedirectUrl) {
-                const managementDiv = document.getElementById('summary-management');
-                    if (managementDiv) {
-                managementDiv.style.display = 'block';
-                        const mgmtUrlEl = document.getElementById('summary-management-url');
-                        const redirectUrlEl = document.getElementById('summary-redirect-url');
-                        if (mgmtUrlEl) mgmtUrlEl.textContent = currentManagementUrl;
-                        if (redirectUrlEl) redirectUrlEl.textContent = currentRedirectUrl;
+                if (managementSection) {
+                    managementSection.style.display = 'block';
+                    
+                    // Remplir les champs de gestion
+                    const managementUrlInput = document.getElementById('management-url-input');
+                    const redirectUrlInput = document.getElementById('redirect-url-input');
+                    
+                    if (managementUrlInput) {
+                        managementUrlInput.value = currentManagementUrl;
                     }
+                    if (redirectUrlInput) {
+                        redirectUrlInput.value = currentRedirectUrl;
+                    }
+                    
+                    console.log('Section de gestion affichée avec les URLs:', {
+                        management: currentManagementUrl,
+                        redirect: currentRedirectUrl
+                    });
+                }
+            } else {
+                if (managementSection) {
+                    managementSection.style.display = 'none';
                 }
             }
         }
@@ -2057,7 +2059,8 @@ END:VCARD`;
 
         function manageQRCode() {
             if (workflowState.isDynamic && currentManagementUrl) {
-                window.open(currentManagementUrl, '_blank');
+                // Rediriger vers la page de gestion dans la même fenêtre (pas de nouvelle page)
+                window.location.href = currentManagementUrl;
             } else {
                 showError('La gestion n\'est disponible que pour les QR codes dynamiques');
             }
@@ -2065,7 +2068,7 @@ END:VCARD`;
 
         function createNewQRCode() {
             resetWorkflow();
-            showStep(1);
+            showStep(2);
             updateProgressIndicators();
             updateNavigation();
         }
@@ -2081,9 +2084,9 @@ END:VCARD`;
         }
 
         function resetWorkflow() {
-            currentStep = 1;
+            currentStep = 2;
             workflowState = {
-                style: null,
+                style: 'dynamic',
                 content: '',
                 contentType: 'url',
                 size: 300,
@@ -2093,11 +2096,8 @@ END:VCARD`;
                 errorCorrection: 'M',
                 margin: 4,
                 name: '',
-                isDynamic: false,
-                isConversion: false,
-                decodedContent: '',
-                destinationUrl: '',
-                uploadedImage: null
+                email: '',
+                isDynamic: true
             };
             
             // Réinitialiser les variables globales
@@ -2147,15 +2147,8 @@ END:VCARD`;
             
             const qrPreviewPlaceholder = document.getElementById('qr-preview-placeholder');
             if (qrPreviewPlaceholder) qrPreviewPlaceholder.style.display = 'flex';
-
-            resetConversionUpload();
-
-            const dynamicOptions = document.getElementById('dynamic-options');
-            const conversionOptions = document.getElementById('conversion-options');
-            if (dynamicOptions) dynamicOptions.style.display = 'none';
-            if (conversionOptions) conversionOptions.style.display = 'none';
             
-            showStep(1);
+            showStep(2);
             updateProgressIndicators();
             updateNavigation();
         }
