@@ -93,50 +93,35 @@ export async function POST(request: NextRequest) {
       result.management_url = `https://iahome.fr/qrcodes/manage/${result.qr_id}?token=${encodeURIComponent(result.management_token)}`;
     }
 
-    // Lier le QR code au compte de l'utilisateur connecté (user_metadata.qr_codes)
-    // → permet de lister/modifier ses QR codes sans recoller l'ID et le token.
+    // Ces opérations secondaires ne doivent pas retarder l'affichage du QR code.
     if (userId && result && result.success && result.qr_id) {
-      try {
-        const admin = createClient(getSupabaseUrl(), getSupabaseServiceRoleKey());
-        const { data: userData } = await admin.auth.admin.getUserById(userId);
-        const meta = (userData?.user?.user_metadata || {}) as Record<string, unknown>;
-        const list: string[] = Array.isArray(meta.qr_codes) ? (meta.qr_codes as string[]) : [];
-        if (!list.includes(result.qr_id)) {
-          list.push(result.qr_id);
-          await admin.auth.admin.updateUserById(userId, {
-            user_metadata: { ...meta, qr_codes: list },
-          });
-        }
-      } catch (linkError) {
-        console.warn('⚠️ QR: impossible de lier le QR code au compte (non bloquant):', linkError);
-      }
-    }
-    
-    // Incrémenter l'utilisation si l'utilisateur est authentifié
-    let shouldResetWorkflow = false;
-    if (userId && result.success) {
-      try {
-        const incrementResponse = await fetch(`${request.nextUrl.origin}/api/increment-qrcodes-access`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ userId })
-        });
-        
-        if (incrementResponse.ok) {
-          const incrementResult = await incrementResponse.json();
-          if (incrementResult.shouldResetWorkflow) {
-            shouldResetWorkflow = true;
+      void (async () => {
+        try {
+          const admin = createClient(getSupabaseUrl(), getSupabaseServiceRoleKey());
+          const { data: userData } = await admin.auth.admin.getUserById(userId);
+          const meta = (userData?.user?.user_metadata || {}) as Record<string, unknown>;
+          const list: string[] = Array.isArray(meta.qr_codes) ? (meta.qr_codes as string[]) : [];
+          if (!list.includes(result.qr_id)) {
+            list.push(result.qr_id);
+            await admin.auth.admin.updateUserById(userId, {
+              user_metadata: { ...meta, qr_codes: list },
+            });
           }
+        } catch (linkError) {
+          console.warn('⚠️ QR: impossible de lier le QR code au compte (non bloquant):', linkError);
         }
-      } catch (incrementError) {
+      })();
+
+      void fetch(`${request.nextUrl.origin}/api/increment-qrcodes-access`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      }).catch((incrementError) => {
         console.warn('⚠️ QR Dynamic: Erreur lors de l\'incrémentation (non bloquant):', incrementError);
-      }
+      });
     }
-    
-    // Ajouter le flag de réinitialisation du workflow
-    result.shouldResetWorkflow = shouldResetWorkflow;
+
+    result.shouldResetWorkflow = false;
     
     // Retourner avec les en-têtes CORS
     const nextResponse = NextResponse.json(result);
