@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js';
+import { getSupabaseUrl, getSupabaseServiceRoleKey } from '@/utils/supabaseConfig';
+import { getRequestUserId } from '@/utils/qrRequestAuth';
 
 // Fonction pour obtenir l'origine autorisée
 function getAllowedOrigin(origin: string | null): string {
@@ -47,25 +48,24 @@ export async function POST(request: NextRequest) {
     
     const body = await request.json();
     
-    console.log(`🔍 QR Dynamic: Redirection vers service Python`);
     
-    // Récupérer l'utilisateur depuis les cookies pour enregistrer l'utilisation
-    const supabase = createRouteHandlerClient({ cookies });
-    let userId: string | null = null;
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user?.id) {
-        userId = session.user.id;
-        console.log('✅ QR Dynamic: Utilisateur authentifié:', userId);
-      }
-    } catch (authError) {
-      console.warn('⚠️ QR Dynamic: Impossible de récupérer l\'utilisateur (génération possible sans auth):', authError);
-      // Continuer même sans authentification pour permettre la génération
+    // Identifier l'utilisateur : Authorization Bearer (auth custom: access_token en localStorage) OU cookies.
+    const userId: string | null = await getRequestUserId(request);
+    if (!userId) {
+      const response = NextResponse.json(
+        { success: false, error: 'Accès QR Codes requis. Ouvrez l’application depuis votre compte IAHome.' },
+        { status: 401 }
+      );
+      response.headers.set('Access-Control-Allow-Origin', allowedOrigin);
+      response.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      response.headers.set('Access-Control-Allow-Credentials', 'true');
+      return response;
     }
     
     // Rediriger vers le service Python
-    const pythonServiceUrl = process.env.NODE_ENV === 'production' 
-      ? 'https://qrcodes.iahome.fr' 
+    const pythonServiceUrl = process.env.NODE_ENV === 'production'
+      ? (process.env.QRCODES_INTERNAL_URL || 'http://qrcodes-iahome:7006')
       : 'http://localhost:7006';
     
     const pythonResponse = await fetch(`${pythonServiceUrl}/api/dynamic/qr`, {
@@ -89,6 +89,28 @@ export async function POST(request: NextRequest) {
       result.redirect_url = result.redirect_url.replace('http://localhost:7006', 'https://qrcodes.iahome.fr');
       result.redirect_url = result.redirect_url.replace('/redirect/', '/r/');
     }
+    if (result.management_url && result.qr_id && result.management_token) {
+      result.management_url = `https://iahome.fr/qrcodes/manage/${result.qr_id}?token=${encodeURIComponent(result.management_token)}`;
+    }
+
+    // Lier le QR code au compte de l'utilisateur connecté (user_metadata.qr_codes)
+    // → permet de lister/modifier ses QR codes sans recoller l'ID et le token.
+    if (userId && result && result.success && result.qr_id) {
+      try {
+        const admin = createClient(getSupabaseUrl(), getSupabaseServiceRoleKey());
+        const { data: userData } = await admin.auth.admin.getUserById(userId);
+        const meta = (userData?.user?.user_metadata || {}) as Record<string, unknown>;
+        const list: string[] = Array.isArray(meta.qr_codes) ? (meta.qr_codes as string[]) : [];
+        if (!list.includes(result.qr_id)) {
+          list.push(result.qr_id);
+          await admin.auth.admin.updateUserById(userId, {
+            user_metadata: { ...meta, qr_codes: list },
+          });
+        }
+      } catch (linkError) {
+        console.warn('⚠️ QR: impossible de lier le QR code au compte (non bloquant):', linkError);
+      }
+    }
     
     // Incrémenter l'utilisation si l'utilisateur est authentifié
     let shouldResetWorkflow = false;
@@ -106,7 +128,6 @@ export async function POST(request: NextRequest) {
           const incrementResult = await incrementResponse.json();
           if (incrementResult.shouldResetWorkflow) {
             shouldResetWorkflow = true;
-            console.log('⚠️ QR Dynamic: Quota atteint, workflow doit être réinitialisé');
           }
         }
       } catch (incrementError) {

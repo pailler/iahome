@@ -1694,18 +1694,35 @@
                     ? 'http://localhost:3000/api/dynamic/qr'
                     : '/api/dynamic/qr';
                 
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${accessToken || ''}`,
-                    },
-                    credentials: 'same-origin',
-                    body: JSON.stringify(requestData)
-                });
+                const controller = new AbortController();
+                const timeoutId = window.setTimeout(() => controller.abort(), 30000);
+
+                let response;
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${accessToken || ''}`,
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(requestData),
+                        signal: controller.signal
+                    });
+                } finally {
+                    window.clearTimeout(timeoutId);
+                }
 
                 console.log('Reponse API dynamique:', response.status, response.statusText);
-                const result = await response.json();
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error(`Réponse invalide du serveur (${response.status})`);
+                }
+                if (!response.ok) {
+                    throw new Error(result.error || `Erreur serveur (${response.status})`);
+                }
                 console.log('Resultat API dynamique:', result);
 
                 if (result.success) {
