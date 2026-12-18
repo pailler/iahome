@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     });
 
     const contentType = response.headers.get('content-type') || 'text/html; charset=utf-8';
-    if (contentType.includes('text/html')) {
+    if (isEmbed && contentType.includes('text/html')) {
       const html = await response.text();
       return new NextResponse(rewriteHomeAssistantHtml(html), {
         status: response.status,
