@@ -325,6 +325,22 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
     const url = request.nextUrl.clone();
+
+    // La page publique homeassistant.iahome.fr charge styles.css/app.js en relatif.
+    // Ils doivent passer par la route proxy embed, sinon Next retourne 404.
+    if (
+      pathname === '/styles.css' ||
+      pathname === '/app.js' ||
+      pathname === '/codes-cartes.json' ||
+      pathname === '/manuel-home-assistant.pdf' ||
+      pathname.startsWith('/screenshots/')
+    ) {
+      url.pathname = `/api/proxy-homeassistant${pathname}`;
+      const headers = new Headers(request.headers);
+      headers.set('x-homeassistant-embed', '1');
+      return NextResponse.rewrite(url, { request: { headers } });
+    }
+
     let upstreamPath = pathname;
     if (upstreamPath === '/' || upstreamPath === '') {
       upstreamPath = '';
