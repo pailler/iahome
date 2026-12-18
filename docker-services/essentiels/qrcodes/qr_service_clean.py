@@ -191,7 +191,7 @@ def create_dynamic_qr_record(data):
         'qr_id': qr_id,
         'qr_code': img_str,
         'management_token': management_token,
-        'management_url': f"https://qrcodes.iahome.fr/manage/{qr_id}?token={management_token}",
+        'management_url': f"https://iahome.fr/qrcodes/manage/{qr_id}?token={management_token}",
         'redirect_url': qr_url,
         'size': size,
         'text': data.get('content', destination_url),

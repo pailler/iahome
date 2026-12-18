@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
 
-const QR_CODE_SERVICE_URL = process.env.QR_CODE_SERVICE_URL || 'http://localhost:7006';
+const QR_CODE_SERVICE_URL = process.env.QR_CODE_SERVICE_URL || 'http://qrcodes-iahome:7006';
 const QR_CODE_JWT_SECRET = process.env.QR_CODE_JWT_SECRET || 'qr-code-secret-key-change-in-production';
 
 // Fonction pour générer un token d'accès
@@ -57,43 +57,31 @@ export async function GET(
   try {
     const pathParams = await params;
     const path = pathParams.path.join('/');
-    const url = new URL(request.url);
-    const searchParams = url.searchParams.toString();
-    
-    // Récupérer l'utilisateur depuis la session
-    const userId = await getCurrentUser(request);
-    
-    // Générer le token d'accès
-    const authToken = generateQRAccessToken(userId);
-    
-    // Construire l'URL de destination
+    const searchParams = request.nextUrl.searchParams.toString();
     const targetUrl = `${QR_CODE_SERVICE_URL}/${path}${searchParams ? `?${searchParams}` : ''}`;
-    
-    console.log(`🔍 Proxy GET: ${targetUrl}`);
-    
-    // Faire la requête vers le service QR
+
     const response = await fetch(targetUrl, {
       method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${authToken}`,
-        'Content-Type': 'application/json',
-      },
+      redirect: 'manual',
+      headers: { 'Accept': request.headers.get('accept') || '*/*' },
+      cache: 'no-store',
     });
-    
-    const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
-    
+
+    const contentType = response.headers.get('content-type') || 'application/octet-stream';
+    const headers = new Headers({
+      'Content-Type': contentType,
+      'Cache-Control': 'no-store, max-age=0',
+      'X-Proxy-By': 'IAHome-QRCodes-Proxy',
+    });
+
+    const location = response.headers.get('location');
+    if (location) headers.set('Location', location);
+
+    const body = await response.arrayBuffer();
+    return new NextResponse(body, { status: response.status, headers });
   } catch (error) {
-    console.error('❌ Erreur proxy QR GET:', error);
-    
-    if (error instanceof Error && error.message.includes('authentification')) {
-      return NextResponse.json({ 
-        error: 'Authentification requise',
-        message: 'Veuillez vous connecter pour accéder à cette ressource'
-      }, { status: 401 });
-    }
-    
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    console.error('Erreur proxy QR GET:', error);
+    return NextResponse.json({ error: 'Service QR Codes indisponible' }, { status: 502 });
   }
 }
 

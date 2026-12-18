@@ -71,6 +71,11 @@ export async function middleware(request: NextRequest) {
       dest.pathname = '/applis';
       return NextResponse.redirect(dest, 308);
     }
+    if (pathname === '/applis/choisir' || pathname === '/applis/choisir/') {
+      const dest = request.nextUrl.clone();
+      dest.pathname = '/applis';
+      return NextResponse.redirect(dest, 308);
+    }
     if (pathname === '/applis' || pathname === '/applis/') {
       const url = request.nextUrl.clone();
       url.pathname = '/applications';
@@ -446,10 +451,23 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/product-landing/qrcodes';
       return NextResponse.rewrite(url);
     }
+    if (pathname === '/qrcodes' || pathname === '/qrcodes/') {
+      const token = request.nextUrl.searchParams.get('token');
+      const dest = new URL('https://iahome.fr/qrcodes');
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
+    }
+    if (pathname.startsWith('/manage/')) {
+      const qrId = pathname.slice('/manage/'.length).replace(/\/$/, '');
+      const token = request.nextUrl.searchParams.get('token');
+      const dest = new URL(`https://iahome.fr/qrcodes/manage/${encodeURIComponent(qrId)}`);
+      if (token) dest.searchParams.set('token', token);
+      return NextResponse.redirect(dest.toString(), 302);
+    }
     // App / redirections QR / API / gestion → service QR Codes
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
-    url.pathname = subPath ? `/api/proxy-qrcodes/${subPath}` : '/api/proxy-qrcodes';
+    url.pathname = subPath ? `/api/qr-proxy/${subPath}` : '/api/qr-proxy';
     return NextResponse.rewrite(url);
   }
 
@@ -748,8 +766,8 @@ export async function middleware(request: NextRequest) {
         ? ''
         : pathname.slice('/qrcodes/embed/'.length);
     url.pathname = subPath
-      ? `/api/proxy-qrcodes/${subPath}`
-      : '/api/proxy-qrcodes';
+      ? `/api/qr-proxy/${subPath}`
+      : '/api/qr-proxy';
     return NextResponse.rewrite(url);
   }
 

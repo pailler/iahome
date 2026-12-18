@@ -1866,7 +1866,7 @@
                     return `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.06);">`
                         + `<strong>${name}</strong><div style="font-size:13px;color:#64748b;margin:6px 0;word-break:break-all;">${url}</div>`
                         + `<div style="font-size:12px;color:#64748b;margin-bottom:10px;">${scans} scan(s)</div>`
-                        + (managementUrl ? `<a href="${managementUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 14px;background:#667eea;color:white;text-decoration:none;border-radius:8px;font-weight:600;">Modifier / gérer</a>` : '')
+                        + (qr.management_token ? `<a href="https://iahome.fr/qrcodes/manage/${encodeURIComponent(qr.qr_id)}?token=${encodeURIComponent(qr.management_token)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 14px;background:#667eea;color:white;text-decoration:none;border-radius:8px;font-weight:600;">Modifier / gérer</a>` : '')
                         + `</div>`;
                 }).join('') + '</div>';
             } catch (error) {

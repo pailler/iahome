@@ -558,9 +558,9 @@ export default function QRCodesPage({ initialModule }: CardInteractiveProps) {
                   <p className="font-semibold text-gray-900">{qr.name || 'QR Code dynamique'}</p>
                   <p className="mt-1 break-all text-sm text-gray-600">{qr.url}</p>
                   <p className="mt-1 text-xs text-gray-500">{qr.scans || 0} scan(s)</p>
-                  {qr.management_url && (
+                  {qr.management_token && (
                     <a
-                      href={qr.management_url}
+                      href={`https://iahome.fr/qrcodes/manage/${encodeURIComponent(qr.qr_id)}?token=${encodeURIComponent(qr.management_token)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-3 inline-flex rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700"

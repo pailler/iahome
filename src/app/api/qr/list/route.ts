@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
 
     const qrCodes = (rows || []).map((row) => ({
       ...row,
-      management_url: `https://qrcodes.iahome.fr/manage/${row.qr_id}?token=${encodeURIComponent(row.management_token)}`,
+      management_url: `https://iahome.fr/qrcodes/manage/${row.qr_id}?token=${encodeURIComponent(row.management_token)}`,
     }));
 
     return NextResponse.json({ success: true, qr_codes: qrCodes });
