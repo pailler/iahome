@@ -857,7 +857,9 @@ export async function middleware(request: NextRequest) {
     url.pathname = subPath
       ? `/api/proxy-homeassistant/${subPath}`
       : '/api/proxy-homeassistant';
-    return NextResponse.rewrite(url);
+    const headers = new Headers(request.headers);
+    headers.set('x-homeassistant-embed', '1');
+    return NextResponse.rewrite(url, { request: { headers } });
   }
 
   // App BiRefNet (proxy interne iframe → Gradio :7882), façon Animagine XL
