@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { buildVoteUpstreamUrl, rewriteVoteHtml } from '@/utils/voteProxy';
+import { buildVoteUpstreamUrl, rewriteVoteHtml, rewriteVotePayload } from '@/utils/voteProxy';
 
 type RouteContext = { params: Promise<{ path?: string[] }> };
 
@@ -57,6 +57,18 @@ async function proxyVote(request: NextRequest, context: RouteContext) {
     return new NextResponse(rewriteVoteHtml(html), {
       status: upstream.status,
       headers: { ...Object.fromEntries(responseHeaders.entries()), 'Content-Type': 'text/html; charset=utf-8' },
+    });
+  }
+
+  if (
+    contentType.includes('javascript') ||
+    contentType.includes('json') ||
+    contentType.includes('text/')
+  ) {
+    const text = await upstream.text();
+    return new NextResponse(rewriteVotePayload(text), {
+      status: upstream.status,
+      headers: { ...Object.fromEntries(responseHeaders.entries()), 'Content-Type': contentType },
     });
   }
 

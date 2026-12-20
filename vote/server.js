@@ -30,9 +30,7 @@ function buildPublicVoteUrl(req, slug) {
   if (publicBase) {
     return `${publicBase}/vote.html?slug=${encodeURIComponent(slug)}`;
   }
-  const proto = req.headers["x-forwarded-proto"] || req.protocol;
-  const host = req.get("host");
-  return `${proto}://${host}/vote.html?slug=${encodeURIComponent(slug)}`;
+  return `https://iahome.fr/vote/embed/vote.html?slug=${encodeURIComponent(slug)}`;
 }
 
 async function generateUniquePin() {

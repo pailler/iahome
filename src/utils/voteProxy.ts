@@ -31,3 +31,11 @@ export function rewriteVoteHtml(html: string): string {
   }
   return out;
 }
+
+export function rewriteVotePayload(payload: string): string {
+  const root = VOTE_EMBED_PREFIX;
+  let out = payload;
+  out = out.replace(/(["'])\/api\//g, `$1${root}/api/`);
+  out = out.replace(/(["'])\/(results\.html|vote\.html|admin\.html)/g, `$1${root}/$2`);
+  return out;
+}

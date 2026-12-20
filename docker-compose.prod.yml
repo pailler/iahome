@@ -196,7 +196,7 @@ services:
     environment:
       - NODE_ENV=production
       - VOTE_PORT=7890
-      - VOTE_PUBLIC_BASE_URL=${VOTE_PUBLIC_BASE_URL:-https://vote.iahome.fr}
+      - VOTE_PUBLIC_BASE_URL=${VOTE_PUBLIC_BASE_URL:-https://iahome.fr/vote/embed}
     ports:
       - "7890:7890"
     networks:
