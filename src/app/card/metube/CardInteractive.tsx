@@ -102,21 +102,6 @@ export default function MeTubePage({ initialModule }: CardInteractiveProps) {
     setOpenAppHandled(true);
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch('/api/activate-metube', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: user.id, email: user.email }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Erreur HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (!data?.success) {
-          throw new Error(data?.error || 'Activation MeTube impossible');
-        }
-
         trackModuleActivation('metube', 'MeTube');
         await accessModuleWithJWT();
       } catch (error) {
@@ -272,33 +257,10 @@ export default function MeTubePage({ initialModule }: CardInteractiveProps) {
               <button
                 onClick={async () => {
                   if (isAuthenticated && user) {
-                    // Utilisateur connecté : Accéder à MeTube via API
+                    // Utilisateur connecté : génération du jeton et ouverture de l'application
                     try {
-                      const response = await fetch('/api/activate-metube', {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                          userId: user.id,
-                          email: user.email
-                        }),
-                      });
-
-                      if (response.ok) {
-                        const data = await response.json();
-                        if (data.success) {
-                          console.log('✅ MeTube accessible avec succès');
-                          trackModuleActivation('metube', 'MeTube');
-                          await accessModuleWithJWT();
-                        } else {
-                          console.error('❌ Erreur accès MeTube:', data.error);
-                          alert('Erreur lors de l\'accès de MeTube: ' + data.error);
-                        }
-                      } else {
-                        console.error('❌ Erreur réponse API:', response.status);
-                        alert('Erreur lors de l\'accès de MeTube');
-                      }
+                      trackModuleActivation('metube', 'MeTube');
+                      await accessModuleWithJWT();
                     } catch (error) {
                       console.error('❌ Erreur lors de l\'accès de MeTube:', error);
                       alert('Erreur lors de l\'accès de MeTube');
