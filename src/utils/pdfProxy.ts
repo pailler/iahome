@@ -17,12 +17,12 @@ export function rewritePdfHtml(html: string): string {
   const root = PDF_EMBED_PREFIX;
   let out = html;
   out = out.replace(/<base\s+href="[^"]*"\s*\/?>/gi, '');
+  out = out.replace(/(["'])\/(api|js|css|assets|static)\//gi, `$1${root}/$2/`);
+  out = out.replace(/(src|href)="\/([^"]+)"/gi, `$1="${root}/$2"`);
   if (/<head[^>]*>/i.test(out)) {
     out = out.replace(/<head([^>]*)>/i, `<head$1><base href="${root}/">`);
   } else {
     out = `<base href="${root}/">` + out;
   }
-  out = out.replace(/(["'])\/(api|js|css|assets|static)\//gi, `$1${root}/$2/`);
-  out = out.replace(/(src|href)="\/([^"]+)"/gi, `$1="${root}/$2"`);
   return out;
 }

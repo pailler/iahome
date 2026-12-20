@@ -41,6 +41,9 @@ async function proxyPdf(request: NextRequest, context: RouteContext) {
         responseHeaders.set(key, value);
       }
     });
+    responseHeaders.delete('x-frame-options');
+    responseHeaders.delete('content-security-policy');
+    responseHeaders.set('X-Frame-Options', 'SAMEORIGIN');
     responseHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     responseHeaders.set('X-Proxy-By', 'IAHome-PDF-Proxy');
 
