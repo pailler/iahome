@@ -354,6 +354,9 @@ export default function AdminContent() {
         <p className="text-gray-600">
           Gérez tous les contenus du site : articles de blog, formations, modules et pages
         </p>
+        <p className="mt-3 text-xs text-gray-400">
+          Interface Admin Landing — version 2026-12-20.15
+        </p>
       </div>
 
       {/* Statistiques par type */}
