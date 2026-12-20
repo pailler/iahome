@@ -41,11 +41,11 @@ export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
   const [card, setCard] = useState<Card | null>(DEFAULT_VOTE);
   const [openAppHandled, setOpenAppHandled] = useState(false);
   /** URL applicative — même valeur SSR / 1er rendu client, puis localhost si besoin */
-  const [voteAccessUrl, setVoteAccessUrl] = useState('https://vote.iahome.fr');
+  const [voteAccessUrl, setVoteAccessUrl] = useState('/vote');
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-      setVoteAccessUrl('http://localhost:7890');
+      setVoteAccessUrl('/vote');
     }
   }, []);
 

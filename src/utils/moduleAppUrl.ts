@@ -23,6 +23,7 @@ export const INTERNAL_MODULE_ROUTES = new Set([
   'administration',
   'ai-detector',
   'sentinelle-numerique',
+  'vote',
 ]);
 
 /** URLs applicatives (Gradio / sous-domaines / routes internes) — dev vs prod. */
@@ -54,7 +55,7 @@ export function getModuleAppUrl(moduleId: string): string {
         cogstudio: 'http://localhost:8080',
         'apprendre-autrement': '/apprendre-autrement',
         photobooth: 'http://localhost:7885',
-        vote: 'http://localhost:7890',
+        vote: '/vote',
         'reveil-intelligent': '/reveil',
         reveil: '/reveil',
         'prompt-generator': 'https://prompt-generator.iahome.fr',
@@ -93,7 +94,7 @@ export function getModuleAppUrl(moduleId: string): string {
         cogstudio: 'https://cogstudio.iahome.fr',
         'apprendre-autrement': '/apprendre-autrement',
         photobooth: '/photobooth',
-        vote: 'https://vote.iahome.fr',
+        vote: '/vote',
         // App via proxy Next → /reveil?token=… (landing = reveil.iahome.fr)
         'reveil-intelligent': '/reveil',
         reveil: '/reveil',

@@ -744,6 +744,22 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // App Vote en ligne (proxy interne iframe → service :7890)
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/vote/embed' || pathname.startsWith('/vote/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/vote/embed'
+        ? ''
+        : pathname.slice('/vote/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-vote-embed/${subPath}`
+      : '/api/proxy-vote-embed';
+    return NextResponse.rewrite(url);
+  }
+
   // App MeTube (proxy interne iframe → service :8081)
   if (
     isIahomeMainHost(host) &&
@@ -1271,6 +1287,9 @@ export const config = {
     '/pdf/embed',
     '/pdf/embed/',
     '/pdf/embed/:path*',
+    '/vote/embed',
+    '/vote/embed/',
+    '/vote/embed/:path*',
     '/metube/embed/:path*',
     '/metube/embedsocket.io/:path*',
     '/qrcodes/embed',

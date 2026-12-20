@@ -33,6 +33,9 @@ const HOSTS_SKIP_DOCUMENT_TOKEN = new Set([
   'www.apprendre-autrement.iahome.fr',
   'reveil.iahome.fr',
   'www.reveil.iahome.fr',
+  // Application Vote : PIN organisateur dans l'app, public pour les votants.
+  'vote.iahome.fr',
+  'www.vote.iahome.fr',
   // Ancien host : Next redirige vers reveil.iahome.fr (pas de gate)
   'reveil-intelligent.iahome.fr',
   'www.reveil-intelligent.iahome.fr',
