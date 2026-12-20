@@ -1,11 +1,17 @@
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js';
+import { getSupabaseUrl, getSupabaseServiceRoleKey } from '@/utils/supabaseConfig';
+import { issueModuleAccessJwtWithDebit } from '@/utils/moduleAccessJwtIssue';
 import { NextResponse } from 'next/server';
+
+const supabaseAdmin = createClient(
+  getSupabaseUrl(),
+  getSupabaseServiceRoleKey()
+);
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { userId } = body;
+    const { userId, email, userEmail } = body;
     
     console.log('🔄 Activation Administration - userId:', userId);
     
@@ -14,120 +20,46 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'User ID is required' }, { status: 400 });
     }
     
-    const supabase = createRouteHandlerClient({ cookies });
-
-    const moduleId = 'administration';
-    const moduleTitle = 'Services de l\'Administration';
-    const moduleCost = 10; // 10 tokens
-    
-    // 1. Vérifier si l'utilisateur a déjà accès au module
-    const { data: existingAccess, error: fetchAccessError } = await supabase
-      .from('user_applications')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('module_id', moduleId)
-      .single();
-    
-    if (fetchAccessError && fetchAccessError.code !== 'PGRST116') {
-      console.error('❌ Erreur vérification accès existant:', fetchAccessError);
+    let resolvedEmail = userEmail || email || '';
+    if (!resolvedEmail) {
+      const { data: profile } = await supabaseAdmin
+        .from('profiles')
+        .select('email')
+        .eq('id', userId)
+        .maybeSingle();
+      resolvedEmail = profile?.email || '';
+    }
+    if (!resolvedEmail) {
+      resolvedEmail = 'utilisateur@iahome.fr';
     }
 
-    if (existingAccess && existingAccess.is_active) {
-      console.log('✅ Administration déjà activé');
-      return NextResponse.json({ 
-        success: true, 
-        message: 'Administration déjà enregistrée pour ce compte.',
-        alreadyActivated: true 
-      });
+    const issued = await issueModuleAccessJwtWithDebit({
+      userId,
+      userEmail: resolvedEmail,
+      moduleId: 'administration',
+    });
+
+    if (!issued.ok || 'error' in issued) {
+      if (!('error' in issued)) {
+        return NextResponse.json({
+          success: false,
+          error: 'Erreur lors de la génération du jeton',
+        }, { status: 500 });
+      }
+      return NextResponse.json({
+        success: false,
+        error: issued.error,
+        code: issued.code,
+      }, { status: issued.code === 'BAD_INPUT' ? 400 : 500 });
     }
-
-    // 2. Vérifier les tokens disponibles
-    const { data: tokenData, error: tokenError } = await supabase
-      .from('user_tokens')
-      .select('tokens')
-      .eq('user_id', userId)
-      .single();
-
-    if (tokenError || !tokenData) {
-      console.error('❌ Erreur récupération tokens:', tokenError);
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Erreur lors de la récupération de vos tokens' 
-      }, { status: 500 });
-    }
-
-    const currentTokens = tokenData.tokens || 0;
-
-    if (currentTokens < moduleCost) {
-      return NextResponse.json({ 
-        success: false, 
-        error: `Crédits insuffisants. Vous avez ${currentTokens} crédits, ${moduleCost} crédits sont requis.` 
-      }, { status: 400 });
-    }
-
-    // 3. Débiter les tokens
-    const newTokenCount = currentTokens - moduleCost;
-    const { error: updateTokenError } = await supabase
-      .from('user_tokens')
-      .update({ tokens: newTokenCount })
-      .eq('user_id', userId);
-
-    if (updateTokenError) {
-      console.error('❌ Erreur mise à jour tokens:', updateTokenError);
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Erreur lors de la mise à jour de vos tokens' 
-      }, { status: 500 });
-    }
-
-    const now = new Date().toISOString();
-    const { data: accessData, error: createAccessError } = await supabase
-      .from('user_applications')
-      .insert([{
-        user_id: userId,
-        module_id: moduleId,
-        module_title: moduleTitle,
-        is_active: true,
-        access_level: 'premium',
-        usage_count: 0,
-        created_at: now,
-        updated_at: now
-      }])
-      .select()
-      .single();
-
-    if (createAccessError) {
-      console.error('❌ Erreur création accès Administration:', createAccessError);
-      console.error('❌ Détails complets de l\'erreur:', JSON.stringify(createAccessError, null, 2));
-      
-      // Restaurer les tokens en cas d'erreur
-      await supabase
-        .from('user_tokens')
-        .update({ tokens: currentTokens })
-        .eq('user_id', userId);
-      
-      const errorMessage = createAccessError.message || createAccessError.details || createAccessError.hint || 'Erreur inconnue lors de la création de l\'accès';
-      
-      return NextResponse.json({ 
-        success: false, 
-        error: `Erreur lors de la création de l'accès Administration: ${errorMessage}`,
-        errorDetails: {
-          code: createAccessError.code,
-          message: createAccessError.message,
-          details: createAccessError.details,
-          hint: createAccessError.hint
-        }
-      }, { status: 500 });
-    }
-
-    console.log('✅ Accès Administration créé avec succès:', accessData.id);
-    console.log(`🪙 Tokens consommés: ${moduleCost}, Restants: ${newTokenCount}`);
 
     return NextResponse.json({
       success: true,
       message: 'Accès Administration ouvert sur le compte',
-      accessId: accessData.id,
-      tokensRemaining: newTokenCount
+      token: issued.token,
+      tokensRemaining: issued.tokensRemaining,
+      moduleId: issued.normalizedModuleId,
+      cost: issued.moduleCost,
     });
 
   } catch (error) {

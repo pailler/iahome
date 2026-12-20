@@ -145,7 +145,7 @@ export default function AdministrationPage() {
 
         if (cancelled) return;
 
-        if (result.success && Array.isArray(result.data)) {
+        if (Array.isArray(result.data) && result.data.length > 0) {
           setAdministrations(result.data);
         } else {
           throw new Error('Format de réponse invalide');

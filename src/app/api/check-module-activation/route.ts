@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { getSupabaseUrl, getSupabaseAnonKey } from '@/utils/supabaseConfig';
+import { getSupabaseUrl, getSupabaseServiceRoleKey } from '@/utils/supabaseConfig';
 
 const supabase = createClient(
   getSupabaseUrl(),
-  getSupabaseAnonKey()
+  getSupabaseServiceRoleKey()
 );
 
 export async function POST(request: NextRequest) {

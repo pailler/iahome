@@ -2,7 +2,7 @@
 import type { CardInteractiveProps, CardModuleData } from '@/types/cardModule';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useCustomAuth } from '../../../hooks/useCustomAuth';
 import CardPageActivationSection from '../../../components/CardPageActivationSection';
@@ -11,10 +11,12 @@ import { getModuleAppUrl, openModuleAppWithToken, openPendingModuleTab, redirect
 
 export default function AdministrationPage({ initialModule }: CardInteractiveProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [loading, setLoading] = useState(false);
   const [alreadyActivatedModules, setAlreadyActivatedModules] = useState<string[]>([]);
   const [checkingActivation, setCheckingActivation] = useState(false);
+  const [openAppHandled, setOpenAppHandled] = useState(false);
 
   const moduleId = 'administration';
   const appUrl = getModuleAppUrl(moduleId);
@@ -64,11 +66,36 @@ export default function AdministrationPage({ initialModule }: CardInteractivePro
 
   const isModuleActivated = alreadyActivatedModules.includes(moduleId);
 
+  useEffect(() => {
+    if (
+      openAppHandled ||
+      authLoading ||
+      !isAuthenticated ||
+      !user ||
+      searchParams.get('openApp') !== '1'
+    ) {
+      return;
+    }
+
+    setOpenAppHandled(true);
+    const timer = window.setTimeout(() => {
+      void openAdministrationWithToken();
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    authLoading,
+    isAuthenticated,
+    openAppHandled,
+    searchParams,
+    user,
+  ]);
+
   const openAdministrationWithToken = async (options?: { manageLoading?: boolean }) => {
     const manageLoading = options?.manageLoading ?? true;
 
     if (!isAuthenticated || !user) {
-      redirectToLogin(`/card/${moduleId}`);
+      redirectToLogin(`/card/${moduleId}?openApp=1`);
       return;
     }
 
@@ -296,45 +323,11 @@ export default function AdministrationPage({ initialModule }: CardInteractivePro
                   <button
                     onClick={async () => {
                       if (isAuthenticated && user) {
-                        // Utilisateur connecté : Accéder à administration via API
-                        try {
-                          setLoading(true);
-                          const response = await fetch('/api/activate-administration', {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-                              userId: user.id,
-                              email: user.email
-                            }),
-                          });
-
-                          if (response.ok) {
-                            const data = await response.json();
-                            if (data.success) {
-                              console.log('✅ Services administratifs accessibles avec succès');
-                              setAlreadyActivatedModules(prev => [...prev, moduleId]);
-                              await openAdministrationWithToken({ manageLoading: false });
-                            } else {
-                              console.error('❌ Erreur accès services administratifs:', data.error);
-                              alert('Erreur lors de l\'accès: ' + (data.error || 'Erreur inconnue'));
-                            }
-                          } else {
-                            const errorData = await response.json().catch(() => ({ error: 'Erreur inconnue' }));
-                            console.error('❌ Erreur réponse API:', response.status, errorData);
-                            alert('Erreur lors de l\'accès: ' + (errorData.error || 'Erreur inconnue'));
-                          }
-                        } catch (error) {
-                          console.error('❌ Erreur lors de l\'accès des services administratifs:', error);
-                          alert('Erreur lors de l\'accès');
-                        } finally {
-                          setLoading(false);
-                        }
+                        await openAdministrationWithToken();
                       } else {
                         // Utilisateur non connecté : aller à la page de connexion puis retour à administration
                         console.log('🔒 Accès services administratifs - Redirection vers connexion');
-                        router.push(`/login?redirect=${encodeURIComponent('/card/administration')}`);
+                        router.push(`/login?redirect=${encodeURIComponent('/card/administration?openApp=1')}`);
                       }
                     }}
                     disabled={loading || checkingActivation}
