@@ -286,7 +286,7 @@ const html = `
 <head><meta charset="utf-8"></head>
 <body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,sans-serif;color:#111827">
   <div style="max-width:920px;margin:auto;background:white;border-radius:12px;padding:24px">
-    <h1 style="margin-top:0">Diagnostic quotidien IAHome</h1>
+    <h1 style="margin-top:0">Diagnostic quotidien des systèmes hébergés chez Régis Pailler</h1>
     <p><strong>Généré le :</strong> ${escapeHtml(parisTime)}</p>
     <h2>Résumé</h2>
     <ul>
