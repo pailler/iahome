@@ -42,7 +42,12 @@ async function proxyPsitransfer(request: NextRequest, context: RouteContext) {
   };
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    init.body = await request.arrayBuffer();
+    const contentType = request.headers.get('content-type') || '';
+    if (contentType.includes('multipart/form-data')) {
+      init.body = await request.arrayBuffer();
+    } else {
+      init.body = await request.text();
+    }
   }
 
   let upstream: Response;
@@ -64,6 +69,26 @@ async function proxyPsitransfer(request: NextRequest, context: RouteContext) {
   responseHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
   responseHeaders.delete('content-encoding');
   responseHeaders.delete('content-length');
+
+  const location = responseHeaders.get('location');
+  if (location) {
+    const root = '/psitransfer/embed';
+    if (location.startsWith('/')) {
+      responseHeaders.set('location', location.startsWith(root)
+        ? location
+        : `${root}${location}`);
+    } else {
+      try {
+        const upstreamLocation = new URL(location);
+        responseHeaders.set(
+          'location',
+          `${root}${upstreamLocation.pathname}${upstreamLocation.search}`
+        );
+      } catch {
+        // Conserver l’en-tête d’origine si ce n’est pas une URL valide.
+      }
+    }
+  }
 
   if (contentType.includes('text/html')) {
     const html = await upstream.text();
