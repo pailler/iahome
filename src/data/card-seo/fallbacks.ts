@@ -61,7 +61,7 @@ export const cardSeoFallbacks: Record<string, CardSeoEntry> = {
       slug: 'sentinelle-numerique',
       name: 'Sentinelle Numérique — IA Home',
       description:
-        "Sentinelle Numérique : analysez vos documents et images pour détecter la proportion de contenu généré par l'IA. Vigilance numérique et détection précise.",
+        'Sentinelle Numérique : contrôlez votre cybersécurité, préparez la transmission de vos données et anticipez les urgences numériques.',
     },
   },
   tts: {

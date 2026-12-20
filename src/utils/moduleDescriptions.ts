@@ -30,7 +30,7 @@ export const MODULE_DESCRIPTIONS: Record<string, string> = {
   cogstudio: 'Génération de vidéos IA professionnelles.',
   tts: 'Synthèse vocale et clonage vocal.',
   photobooth: 'Borne photo connectée pour événements.',
-  'sentinelle-numerique': 'Vigilance numérique et détection de contenu IA.',
+  'sentinelle-numerique': 'Audit cybersécurité, plan de transmission numérique et réaction aux urgences.',
   'resas-system': 'Réservation de matériel et équipements.',
 };
 

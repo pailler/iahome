@@ -1,12 +1,136 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { consumeStashedModuleToken } from '@/utils/moduleAppUrl';
 
 type ProcedureSection = 'audit' | 'transmission' | 'post-event' | null;
 
+const SECURITY_CHECKLIST = [
+  { id: 'password-manager', label: 'Gestionnaire de mots de passe actif', detail: 'Des mots de passe uniques pour chaque compte.' },
+  { id: 'passkeys-mfa', label: 'Passkeys ou double authentification', detail: 'Préférez une clé matérielle ou une appli au SMS.' },
+  { id: 'updates', label: 'Mises à jour automatiques', detail: 'Système, navigateur, applications et routeur.' },
+  { id: 'backup', label: 'Sauvegarde 3-2-1', detail: '3 copies, 2 supports, 1 copie hors domicile.' },
+  { id: 'recovery', label: 'Codes de récupération conservés', detail: 'Stockés hors ligne, hors du téléphone principal.' },
+  { id: 'email', label: 'Adresse de secours vérifiée', detail: 'Accessible et protégée par 2FA.' },
+  { id: 'devices', label: 'Appareils protégés', detail: 'Verrouillage, chiffrement et localisation activés.' },
+  { id: 'social', label: 'Paramètres sociaux revus', detail: 'Visibilité, applications connectées et anciens sessions.' },
+  { id: 'phishing', label: 'Règles anti-arnaque mémorisées', detail: 'Ne jamais valider un paiement ou un code demandé sans vérification.' },
+  { id: 'bank', label: 'Alertes bancaires activées', detail: 'Notifications et limites opérationnelles configurées.' },
+  { id: 'legacy', label: 'Plan numérique nommé', detail: 'Mandataire, données prioritaires et volontés documentées.' },
+  { id: 'annual', label: 'Révision annuelle planifiée', detail: 'Comptes, sauvegardes, clés et personnes de confiance.' },
+] as const;
+
 export default function SentinelleNumeriqueAppPage() {
+  const router = useRouter();
   const [expandedSection, setExpandedSection] = useState<ProcedureSection>(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [accessStatus, setAccessStatus] = useState<'checking' | 'allowed' | 'denied'>('checking');
+  const [accessError, setAccessError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const validateAccess = async () => {
+      const token =
+        consumeStashedModuleToken('sentinelle-numerique') ||
+        new URLSearchParams(window.location.search).get('token');
+
+      if (!token) {
+        setAccessStatus('denied');
+        setAccessError('Accès requis depuis la fiche Sentinelle Numérique.');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/validate-internal-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token,
+            moduleId: 'sentinelle-numerique',
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          setAccessStatus('denied');
+          setAccessError(
+            (data as { error?: string }).error ||
+              'Jeton invalide ou accès expiré.'
+          );
+          return;
+        }
+
+        setAccessStatus('allowed');
+        window.history.replaceState(
+          {},
+          document.title,
+          `${window.location.pathname}?token=${encodeURIComponent(token)}`
+        );
+      } catch {
+        setAccessStatus('denied');
+        setAccessError('Impossible de vérifier l’accès. Veuillez réessayer.');
+      }
+    };
+
+    void validateAccess();
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('sentinelle-security-checklist');
+      if (saved) setChecked(JSON.parse(saved));
+    } catch {
+      // Le checklist reste utilisable sans stockage local.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('sentinelle-security-checklist', JSON.stringify(checked));
+    } catch {
+      // Ignorer les erreurs de stockage privé/restreint.
+    }
+  }, [checked]);
+
+  const toggleCheck = (id: string) => {
+    setChecked((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id]
+    );
+  };
+
+  const score = Math.round((checked.length / SECURITY_CHECKLIST.length) * 100);
+
+  if (accessStatus === 'checking') {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-teal-400 mb-4" />
+          <p>Vérification de l&apos;accès Sentinelle Numérique…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (accessStatus === 'denied') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full rounded-2xl border border-red-200 bg-white p-6 text-center shadow-xl">
+          <p className="text-xl font-bold text-red-800 mb-2">Accès refusé</p>
+          <p className="text-gray-600 mb-5">{accessError}</p>
+          <button
+            type="button"
+            onClick={() => router.push('/card/sentinelle-numerique?openApp=1')}
+            className="px-5 py-3 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700"
+          >
+            Ouvrir depuis la fiche Sentinelle
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-cyan-50/50 py-12 px-4">
@@ -30,7 +154,78 @@ export default function SentinelleNumeriqueAppPage() {
             <span className="text-gray-400">•</span>
             <span>par accès</span>
           </div>
+          <p className="mt-4 text-xs text-gray-500">
+            Données mises à jour le 20 décembre 2026 — vérifiez les liens officiels avant toute démarche.
+          </p>
         </header>
+
+        <section className="mb-16 grid lg:grid-cols-3 gap-6">
+          <article className="lg:col-span-2 bg-white rounded-2xl p-6 md:p-8 shadow-xl border border-teal-100">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">Contrôle express</p>
+                <h2 className="text-2xl font-bold text-gray-900 mt-1">Votre niveau de préparation numérique</h2>
+              </div>
+              <div className="w-24 h-24 rounded-full border-8 border-teal-500 flex items-center justify-center bg-teal-50">
+                <span className="text-2xl font-bold text-teal-800">{score}%</span>
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {SECURITY_CHECKLIST.map((item) => (
+                <label
+                  key={item.id}
+                  className={`rounded-xl border p-4 cursor-pointer transition-colors ${
+                    checked.includes(item.id)
+                      ? 'border-teal-400 bg-teal-50'
+                      : 'border-gray-200 bg-white hover:border-teal-300'
+                  }`}
+                >
+                  <div className="flex gap-3">
+                    <input
+                      type="checkbox"
+                      checked={checked.includes(item.id)}
+                      onChange={() => toggleCheck(item.id)}
+                      className="mt-1 h-4 w-4 accent-teal-600"
+                    />
+                    <span>
+                      <span className="block font-semibold text-gray-800">{item.label}</span>
+                      <span className="block text-sm text-gray-600 mt-1">{item.detail}</span>
+                    </span>
+                  </div>
+                </label>
+              ))}
+            </div>
+            {checked.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setChecked([])}
+                className="mt-5 text-sm font-medium text-teal-700 hover:text-teal-900"
+              >
+                Réinitialiser le contrôle
+              </button>
+            )}
+          </article>
+
+          <aside className="space-y-6">
+            <article className="bg-slate-900 text-white rounded-2xl p-6 shadow-xl">
+              <h2 className="text-xl font-bold mb-3">Premiers réflexes</h2>
+              <ol className="space-y-3 text-sm text-slate-200">
+                <li><strong>1.</strong> Séparez les mots de passe et activez les passkeys ou la 2FA.</li>
+                <li><strong>2.</strong> Sauvegardez vos données selon la règle 3-2-1.</li>
+                <li><strong>3.</strong> Testez la récupération de vos comptes avant un problème.</li>
+              </ol>
+            </article>
+            <article className="bg-amber-50 border border-amber-200 rounded-2xl p-6">
+              <h2 className="text-xl font-bold text-amber-900 mb-3">En cas d’urgence</h2>
+              <ul className="space-y-2 text-sm text-amber-950">
+                <li><a className="underline" href="https://www.cybermalveillance.gouv.fr/diagnostic" target="_blank" rel="noopener noreferrer">Cybermalveillance.gouv.fr</a></li>
+                <li><a className="underline" href="https://www.17cyber.gouv.fr/" target="_blank" rel="noopener noreferrer">17Cyber — assistance cyber</a></li>
+                <li><a className="underline" href="tel:3018">3018 — violences numériques</a></li>
+                <li><a className="underline" href="https://www.cert.ssi.gouv.fr/actualites/" target="_blank" rel="noopener noreferrer">Alertes CERT-FR</a></li>
+              </ul>
+            </article>
+          </aside>
+        </section>
 
         {/* Fonctionnalités principales */}
         <section className="mb-16">
@@ -82,10 +277,11 @@ export default function SentinelleNumeriqueAppPage() {
               <h4 className="font-semibold text-gray-800 mb-3">Procédures à suivre</h4>
               <ol className="list-decimal list-inside space-y-3 text-gray-700">
                 <li><strong>Inventaire des comptes</strong> — Listez vos comptes en ligne (réseaux sociaux, banques, e-commerce, messageries).</li>
-                <li><strong>Analyse des mots de passe</strong> — Vérifiez que vous utilisez des mots de passe uniques et forts, idéalement avec un gestionnaire.</li>
-                <li><strong>Authentification à deux facteurs</strong> — Activez la 2FA partout où c&apos;est possible.</li>
-                <li><strong>Audit des appareils</strong> — Mises à jour, antivirus, sauvegardes sur tous vos appareils.</li>
+                <li><strong>Analyse des mots de passe</strong> — Remplacez les mots de passe réutilisés par des secrets uniques générés par un gestionnaire.</li>
+                <li><strong>Passkeys et authentification forte</strong> — Utilisez les passkeys ou la 2FA avec une clé matérielle / application. Évitez le SMS si une autre option existe.</li>
+                <li><strong>Audit des appareils</strong> — Mises à jour automatiques, chiffrement, blocage, localisation et sauvegardes vérifiées.</li>
                 <li><strong>Protection des données sensibles</strong> — Documents d&apos;identité, contrats, informations familiales : où sont-ils stockés et sont-ils sécurisés ?</li>
+                <li><strong>Risque des communications</strong> — Méfiez-vous des appels vocaux synthétiques, SMS QR et demandes urgentes de code, même si l&apos;identité semble connue.</li>
               </ol>
               <button
                 onClick={() => setExpandedSection(null)}
@@ -110,6 +306,7 @@ export default function SentinelleNumeriqueAppPage() {
                 <li><strong>Données importantes</strong> — Photos, documents administratifs, correspondances : où les retrouver et comment les récupérer.</li>
                 <li><strong>Souhaits spécifiques</strong> — Que faire de votre compte Facebook, messageries, blogs, etc. (suppression, archivage, message posthume).</li>
                 <li><strong>Mandataire désigné</strong> — Indiquez une personne de confiance pour exécuter ces instructions.</li>
+                <li><strong>Sauvegarde indépendante</strong> — Conservez trois copies sur deux types de supports, dont une copie hors du domicile.</li>
                 <li><strong>Révision régulière</strong> — Mettez à jour ce plan au moins une fois par an ou lors de changements importants.</li>
               </ol>
               <button
@@ -145,6 +342,40 @@ export default function SentinelleNumeriqueAppPage() {
               </button>
             </article>
           )}
+        </section>
+
+        <section className="mb-16">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Menaces à surveiller maintenant</h2>
+          <div className="grid md:grid-cols-2 gap-5">
+            {[
+              {
+                icon: '🎭',
+                title: 'Appels ou messages deepfake',
+                text: 'Un proche peut avoir une voix synthétique. Vérifiez avec un mot convenu ou rappelant ce proche sur un autre canal.',
+              },
+              {
+                icon: '📲',
+                title: 'Changement de carte SIM',
+                text: 'Alerte SMS ou absence de réseau inexpliquée ? Contactez immédiatement l’opérateur et vos principales banques.',
+              },
+              {
+                icon: '🔗',
+                title: 'Liens et QR frauduleux',
+                text: 'Ne saisissez pas vos identifiants après un QR ou un lien inattendu. Tapez vous-même l’adresse officielle.',
+              },
+              {
+                icon: '💾',
+                title: 'Fuites et ransomware',
+                text: 'Coupez le réseau de l’appareil concerné, débranchez les disques non nécessaires et consultez CERT-FR ou Cybermalveillance.',
+              },
+            ].map((item) => (
+              <article key={item.title} className="bg-white rounded-2xl p-6 shadow-md border border-cyan-100">
+                <div className="text-3xl mb-3">{item.icon}</div>
+                <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{item.text}</p>
+              </article>
+            ))}
+          </div>
         </section>
 
         {/* Accompagnement personnalisé */}

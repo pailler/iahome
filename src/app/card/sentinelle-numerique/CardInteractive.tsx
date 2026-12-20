@@ -23,8 +23,8 @@ export default function SentinelleNumeriquePage({ initialModule }: CardInteracti
   const sentinelleModule = {
     id: 'sentinelle-numerique',
     title: 'Sentinelle Numérique',
-    subtitle: 'Cybersécurité personnelle et processus de fin de vie numérique',
-    description: 'Cybersécurité personnelle et processus de fin de vie numérique: audit sécurité, plan de transmission et actions post-événement.',
+    subtitle: 'Cybersécurité personnelle, passkeys, sauvegardes et continuité numérique',
+    description: 'Sécurisez vos comptes, préparez la transmission de vos données et anticipez les arnaques, deepfakes et incidents numériques.',
     category: 'VIGILANCE NUMÉRIQUE',
     price: '10 crédits',
     image_url: '/images/sentinelle-numerique.jpg',
@@ -32,8 +32,9 @@ export default function SentinelleNumeriquePage({ initialModule }: CardInteracti
       'Audit de sécurité personnelle',
       'Plan de transmission numérique',
       'Actions post-événement',
-      'Processus de fin de vie numérique',
-      'Cybersécurité et protection des données',
+      'Passkeys et authentification forte',
+      'Sauvegarde 3-2-1',
+      'Réaction aux arnaques et deepfakes',
       'Accompagnement personnalisé'
     ]
   };
@@ -197,6 +198,7 @@ export default function SentinelleNumeriquePage({ initialModule }: CardInteracti
                   accessUrl={typeof window !== 'undefined' && window.location.hostname === 'localhost'
                     ? 'http://localhost:3000/sentinelle-numerique'
                     : 'https://iahome.fr/sentinelle-numerique'}
+                  loginReturnPath="/card/sentinelle-numerique?openApp=1"
                   onAccessSuccess={() => {
                     alert(`✅ Application ${card.title} accessible avec succès !`);
                   }}

@@ -181,7 +181,7 @@ export default function Essentiels() {
               title: 'Sentinelle Numérique',
               subtitle: 'Cybersécurité personnelle et processus de fin de vie numérique',
               description:
-                'Cybersécurité personnelle et processus de fin de vie numérique: audit sécurité, plan de transmission et actions post-événement.',
+                'Audit cybersécurité, plan de transmission numérique, passkeys, sauvegardes et réaction aux urgences.',
               category: 'Cybersécurité',
               price: 10,
               image_url: '/images/sentinelle-numerique.jpg',
