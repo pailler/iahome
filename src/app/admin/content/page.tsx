@@ -21,11 +21,31 @@ interface ContentItem {
   users?: number;
 }
 
+interface LandingResult {
+  slug: string;
+  name: string;
+  url: string;
+  isValid: boolean;
+  statusCode: number;
+  responseTime: number;
+  isCloudflareError: boolean;
+  errorMessage?: string;
+}
+
+interface LandingStatus {
+  okCount: number;
+  failCount: number;
+  results: LandingResult[];
+}
+
 export default function AdminContent() {
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [landingStatus, setLandingStatus] = useState<LandingStatus | null>(null);
+  const [landingLoading, setLandingLoading] = useState(false);
+  const [landingError, setLandingError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadContent = async () => {
@@ -249,6 +269,27 @@ export default function AdminContent() {
     loadContent();
   }, []);
 
+  const refreshLandingStatus = async () => {
+    setLandingLoading(true);
+    setLandingError(null);
+    try {
+      const response = await fetch('/api/admin/check-landing-pages', { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      setLandingStatus(data);
+    } catch (error) {
+      setLandingError(error instanceof Error ? error.message : 'Erreur réseau');
+    } finally {
+      setLandingLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void refreshLandingStatus();
+  }, []);
+
   const getTypeLabel = (type: string) => {
     const labels = {
       'application': 'Application',
@@ -285,6 +326,7 @@ export default function AdminContent() {
     { value: 'application', label: 'Applications', count: contentItems.filter(item => item.type === 'application').length },
     { value: 'essentiel', label: 'Essentiels', count: contentItems.filter(item => item.type === 'essentiel').length },
     { value: 'page', label: 'Pages', count: contentItems.filter(item => item.type === 'page').length },
+    { value: 'landing', label: 'Landing pages', count: landingStatus?.results.length ?? 34 },
   ];
 
   const statusFilters = [
@@ -315,7 +357,7 @@ export default function AdminContent() {
       </div>
 
       {/* Statistiques par type */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {contentTypes.map((type) => (
           <div 
             key={type.value}
@@ -332,6 +374,102 @@ export default function AdminContent() {
         ))}
       </div>
 
+      {typeFilter === 'landing' ? (
+        <div className="space-y-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">État des landing pages</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Vérification directe des fiches IAHome et des domaines publics configurés
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void refreshLandingStatus()}
+                disabled={landingLoading}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-60"
+              >
+                {landingLoading ? 'Vérification...' : 'Actualiser'}
+              </button>
+            </div>
+
+            {landingError && (
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {landingError}
+              </div>
+            )}
+
+            {landingLoading && !landingStatus ? (
+              <div className="mt-6 text-center text-gray-500">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red-600 mb-3"></div>
+                <p>Vérification des landing pages...</p>
+              </div>
+            ) : landingStatus ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                <div className="rounded-xl border border-gray-200 p-4 text-center">
+                  <p className="text-sm text-gray-500">Pages vérifiées</p>
+                  <p className="text-3xl font-bold text-gray-900">{landingStatus.results.length}</p>
+                </div>
+                <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-center">
+                  <p className="text-sm text-green-700">Disponibles</p>
+                  <p className="text-3xl font-bold text-green-800">{landingStatus.okCount}</p>
+                </div>
+                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-center">
+                  <p className="text-sm text-red-700">À vérifier</p>
+                  <p className="text-3xl font-bold text-red-800">{landingStatus.failCount}</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {landingStatus && (
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <div className="divide-y divide-gray-200">
+                {landingStatus.results.map((landing) => (
+                  <div key={landing.slug} className="p-5 hover:bg-gray-50">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="font-semibold text-gray-900">{landing.name}</h3>
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
+                            landing.isValid
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}>
+                            {landing.isValid ? '✅ Disponible' : '❌ Indisponible'}
+                          </span>
+                          {landing.isCloudflareError && (
+                            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-orange-100 text-orange-800">
+                              Cloudflare
+                            </span>
+                          )}
+                        </div>
+                        <a
+                          href={landing.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:underline break-all"
+                        >
+                          {landing.url}
+                        </a>
+                        {landing.errorMessage && (
+                          <p className="mt-2 text-sm text-red-600">{landing.errorMessage}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-gray-600 shrink-0">
+                        <span>HTTP {landing.statusCode || '-'}</span>
+                        <span>{landing.responseTime} ms</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
       {/* Filtres par statut */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Filtrer par statut</h3>
@@ -455,6 +593,9 @@ export default function AdminContent() {
           )}
         </div>
       </div>
+
+        </>
+      )}
 
       {/* Actions rapides */}
       <QuickActions />
