@@ -11,6 +11,7 @@ import {
   isAudienceSegmentId,
   type AudienceSegmentId,
 } from '../../data/audienceSegments';
+import { createRandomOrder } from '../../utils/randomOrder';
 
 const ESSENTIAL_OFFER_NOTES: Record<string, string> = {
   librespeed: 'Lancez le test et interprétez directement le débit et la latence.',
@@ -291,7 +292,7 @@ export default function Essentiels() {
   });
 
   const displayedModules = useMemo(
-    () => [...filteredModules].sort((a, b) => a.title.localeCompare(b.title, 'fr')),
+    () => createRandomOrder(filteredModules),
     [filteredModules.map((m) => m.id).sort().join(',')]
   );
 

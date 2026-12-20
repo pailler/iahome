@@ -17,6 +17,7 @@ import {
   homeHeroAppliPrimaryCta,
   type HomeHeroAppliId,
 } from '@/data/homeHeroApps';
+import { createRandomOrder } from '@/utils/randomOrder';
 
 const AUTO_MS = 8000;
 
@@ -95,12 +96,17 @@ function FormationVisual({ variant }: { variant: HomeHeroFormationVisual }) {
 }
 
 export default function HomeHeroCarousel() {
+  const [orderedSlides, setOrderedSlides] = useState(HOME_HERO_SLIDES);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const goTo = useCallback((index: number) => {
-    setActiveIndex((index + HOME_HERO_SLIDES.length) % HOME_HERO_SLIDES.length);
+  useEffect(() => {
+    setOrderedSlides(createRandomOrder(HOME_HERO_SLIDES));
   }, []);
+
+  const goTo = useCallback((index: number) => {
+    setActiveIndex((index + orderedSlides.length) % orderedSlides.length);
+  }, [orderedSlides.length]);
 
   const next = useCallback(() => {
     goTo(activeIndex + 1);
@@ -116,7 +122,7 @@ export default function HomeHeroCarousel() {
     return () => window.clearInterval(timer);
   }, [next, paused]);
 
-  const slide = HOME_HERO_SLIDES[activeIndex];
+  const slide = orderedSlides[activeIndex] ?? HOME_HERO_SLIDES[0];
 
   return (
     <section
@@ -182,7 +188,7 @@ export default function HomeHeroCarousel() {
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2" role="tablist" aria-label="Slides du diaporama">
-            {HOME_HERO_SLIDES.map((s, i) => (
+            {orderedSlides.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
@@ -207,7 +213,7 @@ export default function HomeHeroCarousel() {
               ‹
             </button>
             <span className="text-sm font-medium text-green-900/80 tabular-nums">
-              {activeIndex + 1} / {HOME_HERO_SLIDES.length}
+              {activeIndex + 1} / {orderedSlides.length}
             </span>
             <button
               type="button"

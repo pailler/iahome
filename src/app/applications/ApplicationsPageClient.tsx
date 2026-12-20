@@ -7,6 +7,7 @@ import { useCustomAuth } from '../../hooks/useCustomAuth';
 import ModuleCard from '../../components/ModuleCard';
 import ApplisCatalogHub from '../../components/marketing/ApplisCatalogHub';
 import { ESSENTIELS_CATALOG_HREF } from '../../utils/siteNavigation';
+import { createRandomOrder } from '../../utils/randomOrder';
 
 type OfferLevel = 'autonome' | 'accompagnement' | 'specialise';
 
@@ -482,9 +483,9 @@ export default function ApplicationsPageClient({ mode = 'default' }: { mode?: Ap
   // Pour rétablir la pagination, remplacer filteredModules par currentModules ci-dessous
   const currentModules = filteredModules; // Afficher toutes les applications
 
-  // Conserver un ordre stable pour rendre les niveaux d'accompagnement lisibles.
+  // Mélanger les applications à chaque chargement de la page.
   const displayedModules = useMemo(
-    () => [...currentModules].sort((a, b) => a.title.localeCompare(b.title, 'fr')),
+    () => createRandomOrder(currentModules),
     [currentModules.map(m => m.id).sort().join(',')]
   );
 
@@ -502,7 +503,7 @@ export default function ApplicationsPageClient({ mode = 'default' }: { mode?: Ap
   );
 
   const essentialCatalogModules = useMemo(() => {
-    return [...modules]
+    const filtered = [...modules]
       .filter((m) => {
         if (isHiddenModule(m) || !isEssentialModule(m)) return false;
         if (!search) return true;
@@ -513,8 +514,8 @@ export default function ApplicationsPageClient({ mode = 'default' }: { mode?: Ap
             cat.toLowerCase().includes(search.toLowerCase())
           )
         );
-      })
-      .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+      });
+    return createRandomOrder(filtered);
   }, [modules, search]);
 
   // Calculer les indices pour la pagination (pour référence future)
