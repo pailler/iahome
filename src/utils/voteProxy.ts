@@ -20,13 +20,14 @@ export function rewriteVoteHtml(html: string): string {
   const fetchPatch = `<script>(function(){var r="${root}";var f=fetch;window.fetch=function(i,n){if(typeof i==="string"&&i.indexOf("/api/")===0)i=r+i;return f.call(this,i,n);};})();</script>`;
 
   let out = html;
+  out = out.replace(/(\s(?:src|href)=["'])\/api\//gi, `$1${root}/api/`);
+  out = out.replace(/(\s(?:src|href)=["'])\/(?!\/)/gi, `$1${root}/`);
+  out = out.replace(/(<meta\s+http-equiv=["']refresh["'][^>]*content=["'][^"']*url=)\/(?!\/)/gi, `$1${root}/`);
+
   if (/<head[^>]*>/i.test(out)) {
     out = out.replace(/<head([^>]*)>/i, `<head$1><base href="${root}/">${fetchPatch}`);
   } else {
     out = fetchPatch + out;
   }
-
-  out = out.replace(/(\s(?:src|href)=["'])\/api\//gi, `$1${root}/api/`);
-  out = out.replace(/(\s(?:src|href)=["'])\/(?!\/)/gi, `$1${root}/`);
   return out;
 }
