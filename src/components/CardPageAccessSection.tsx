@@ -61,7 +61,9 @@ export default function CardPageAccessSection({
   const handleDirectAccess = async () => {
     const resolvedLoginReturnPath =
       loginReturnPath ??
-      `/card/${(moduleId || '').trim().toLowerCase()}?openApp=1`;
+      (moduleId === 'pdf'
+        ? '/card/pdf?openApp=1'
+        : `/card/${(moduleId || '').trim().toLowerCase()}?openApp=1`);
     if (!isAuthenticated || !user) {
       redirectToLogin(resolvedLoginReturnPath);
       return;

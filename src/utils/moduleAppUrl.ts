@@ -22,6 +22,7 @@ export const INTERNAL_MODULE_ROUTES = new Set([
   'reveil',
   'administration',
   'ai-detector',
+  'pdf',
   'sentinelle-numerique',
   'vote',
 ]);
@@ -103,7 +104,7 @@ export function getModuleAppUrl(moduleId: string): string {
         'code-learning': '/code-learning',
         administration: '/administration',
         'ai-detector': '/ai-detector',
-        pdf: 'https://pdf.iahome.fr',
+        pdf: '/pdf',
         tts: 'https://tts.iahome.fr',
         'voice-isolation': 'https://voice-isolation.iahome.fr',
         'resas-system': '/resas-system',

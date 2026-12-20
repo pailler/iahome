@@ -8,9 +8,12 @@ import { useCustomAuth } from '../../../hooks/useCustomAuth';
 import YouTubeEmbed from '../../../components/YouTubeEmbed';
 import CardPageActivationSection from '../../../components/CardPageActivationSection';
 import { FREE_UNLIMITED_ACCESS_LABEL } from '../../../utils/tokenActionService';
+import { useSearchParams } from 'next/navigation';
+import { openModuleAppWithToken, openPendingModuleTab, redirectToLogin } from '@/utils/moduleAppUrl';
 
 export default function PDFPage({ initialModule }: CardInteractiveProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [card, setCard] = useState<CardModuleData | null>(initialModule ?? null);
   const [loading, setLoading] = useState(false);
@@ -73,6 +76,45 @@ export default function PDFPage({ initialModule }: CardInteractiveProps) {
       title: ''
     });
   }, []);
+
+  const openPdfWithToken = useCallback(async () => {
+    if (!isAuthenticated || !user) {
+      redirectToLogin('/card/pdf?openApp=1');
+      return;
+    }
+    const pendingTab = openPendingModuleTab();
+    try {
+      const response = await fetch('/api/generate-access-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          moduleId: 'pdf',
+          userId: user.id,
+          userEmail: user.email,
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Erreur inconnue' }));
+        throw new Error(errorData.error || `Erreur HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (!data?.token) throw new Error('Token d’accès manquant');
+      openModuleAppWithToken('pdf', data.token, '/pdf', pendingTab);
+    } catch (error) {
+      pendingTab?.close();
+      console.error('Erreur accès PDF+:', error);
+      alert(`Erreur lors de l’accès: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+    }
+  }, [isAuthenticated, user]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    if (searchParams.get('openApp') !== '1') return;
+    const timer = window.setTimeout(() => {
+      void openPdfWithToken();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [isAuthenticated, user, searchParams, openPdfWithToken]);
 
   // Timeout de sécurité pour éviter un chargement infini
   useEffect(() => {
@@ -208,55 +250,7 @@ export default function PDFPage({ initialModule }: CardInteractiveProps) {
               <button
                 onClick={async () => {
                   if (isAuthenticated && user) {
-                    // Utilisateur connecté : Accéder à PDF+ via API
-                    try {
-                      const response = await fetch('/api/activate-pdf', {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                          userId: user.id,
-                          email: user.email
-                        }),
-                      });
-
-                      if (response.ok) {
-                        const data = await response.json();
-                        if (data.success) {
-                          console.log('✅ PDF+ accessible avec succès');
-                          const tokenResponse = await fetch('/api/generate-access-token', {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-                              userId: user.id,
-                              userEmail: user.email,
-                              moduleId: 'pdf',
-                            }),
-                          });
-                          if (!tokenResponse.ok) {
-                            const tokenError = await tokenResponse.json().catch(() => ({ error: 'Erreur inconnue' }));
-                            throw new Error(tokenError.error || 'Erreur génération token');
-                          }
-                          const tokenData = await tokenResponse.json();
-                          if (!tokenData?.token) {
-                            throw new Error('Token d\'accès manquant');
-                          }
-                          window.open(`https://pdf.iahome.fr?token=${encodeURIComponent(tokenData.token)}`, '_blank', 'noopener,noreferrer');
-                        } else {
-                          console.error('❌ Erreur accès PDF+:', data.error);
-                          alert('Erreur lors de l\'accès de PDF+: ' + data.error);
-                        }
-                      } else {
-                        console.error('❌ Erreur réponse API:', response.status);
-                        alert('Erreur lors de l\'accès de PDF+');
-                      }
-                    } catch (error) {
-                      console.error('❌ Erreur lors de l\'accès de PDF+:', error);
-                      alert('Erreur lors de l\'accès de PDF+');
-                    }
+                    await openPdfWithToken();
                   } else {
                     // Utilisateur non connecté : aller à la page de connexion puis retour à PDF+
                     console.log('🔒 Accès PDF+ - Redirection vers connexion');
@@ -797,9 +791,9 @@ export default function PDFPage({ initialModule }: CardInteractiveProps) {
         moduleName="PDF Tools"
         tokenCost={0}
         tokenUnit={FREE_UNLIMITED_ACCESS_LABEL}
-        apiEndpoint="/api/activate-pdf"
         gradientColors="from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700"
         icon="📄"
+        loginReturnPath="/card/pdf?openApp=1"
       />
     </div>
   );
