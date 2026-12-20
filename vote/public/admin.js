@@ -64,10 +64,6 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-function getEmbedOriginUrl(path) {
-  return new URL(`/vote/embed${path}`, window.location.origin).toString();
-}
-
 async function refreshDash() {
   if (!activePin) return;
   try {
@@ -78,7 +74,7 @@ async function refreshDash() {
     const ru = new URL("/vote/embed/results.html", window.location.origin);
     ru.searchParams.set("slug", data.poll.public_slug);
     resultsUrlEl.textContent = ru.toString();
-    qrImg.src = `/vote/embed/api/qr.png?url=${encodeURIComponent(data.voteUrl)}`;
+    qrImg.src = new URL(`/api/vote-qr?url=${encodeURIComponent(data.voteUrl)}`, window.location.origin).toString();
     qrImg.classList.remove("hidden");
   } catch (e) {
     showErr(pinErr, String(e.message || e));
@@ -102,7 +98,7 @@ btnLoad.addEventListener("click", async () => {
     const ru = new URL("/vote/embed/results.html", window.location.origin);
     ru.searchParams.set("slug", data.poll.public_slug);
     resultsUrlEl.textContent = ru.toString();
-    qrImg.src = `/vote/embed/api/qr.png?url=${encodeURIComponent(data.voteUrl)}`;
+    qrImg.src = new URL(`/api/vote-qr?url=${encodeURIComponent(data.voteUrl)}`, window.location.origin).toString();
     qrImg.classList.remove("hidden");
     const total = data.options.reduce((a, o) => a + (o.votes || 0), 0);
     renderResults(data.options, total);
@@ -146,7 +142,7 @@ btnCreate.addEventListener("click", async () => {
     const ru = new URL("/vote/embed/results.html", window.location.origin);
     ru.searchParams.set("slug", data.poll.public_slug);
     resultsUrlEl.textContent = ru.toString();
-    qrImg.src = `/vote/embed/api/qr.png?url=${encodeURIComponent(data.voteUrl)}`;
+    qrImg.src = new URL(`/api/vote-qr?url=${encodeURIComponent(data.voteUrl)}`, window.location.origin).toString();
     qrImg.classList.remove("hidden");
     await refreshDash();
     dashPanel.classList.remove("hidden");
