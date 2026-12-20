@@ -2,11 +2,17 @@ import type { CardInteractiveProps, CardModuleData } from '@/types/cardModule';
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import ModuleAccessButton from '@/components/ModuleAccessButton';
 import CardPageActivationSection from '@/components/CardPageActivationSection';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/utils/supabaseClient';
+import { getTokenCostForModuleId } from '@/utils/tokenActionService';
+import {
+  openModuleAppWithToken,
+  openPendingModuleTab,
+} from '@/utils/moduleAppUrl';
 
 interface Card {
   id: string;
@@ -25,13 +31,15 @@ const DEFAULT_VOTE: Card = {
   description:
     'Créez un vote simple : nom du scrutin et liste des participants. Un code PIN à 4 chiffres (comme le Photobooth/Videobooth connecté) protège l’administration ; un lien public et un QR code permettent de voter. Une participation par appareil, données sur Supabase.',
   category: 'OUTILS ÉVÉNEMENT',
-  price: 50,
+  price: 10,
   image_url: '/iahome-logo.svg',
 };
 
 export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
-  const { loading: authLoading } = useCustomAuth();
+  const searchParams = useSearchParams();
+  const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [card, setCard] = useState<Card | null>(DEFAULT_VOTE);
+  const [openAppHandled, setOpenAppHandled] = useState(false);
   /** URL applicative — même valeur SSR / 1er rendu client, puis localhost si besoin */
   const [voteAccessUrl, setVoteAccessUrl] = useState('https://vote.iahome.fr');
 
@@ -63,6 +71,47 @@ export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
     fetchCard();
   }, []);
 
+  useEffect(() => {
+    if (
+      openAppHandled ||
+      authLoading ||
+      !isAuthenticated ||
+      !user ||
+      searchParams.get('openApp') !== '1'
+    ) {
+      return;
+    }
+
+    setOpenAppHandled(true);
+    const timer = window.setTimeout(async () => {
+      const pendingTab = openPendingModuleTab();
+      try {
+        const response = await fetch('/api/generate-access-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            moduleId: 'vote',
+            userId: user.id,
+            userEmail: user.email,
+          }),
+        });
+        if (!response.ok) {
+          throw new Error(`Erreur HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        if (!data?.token) {
+          throw new Error('Token d’accès manquant');
+        }
+        openModuleAppWithToken('vote', data.token, voteAccessUrl, pendingTab);
+      } catch (error) {
+        pendingTab?.close();
+        console.error('Erreur accès Vote après connexion:', error);
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [authLoading, isAuthenticated, openAppHandled, searchParams, user, voteAccessUrl]);
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
@@ -78,7 +127,7 @@ export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
     return null;
   }
 
-  const moduleCost = typeof card.price === 'string' ? parseInt(String(card.price), 10) || 50 : Number(card.price) || 50;
+  const moduleCost = getTokenCostForModuleId('vote');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-indigo-50 to-violet-50">
@@ -189,6 +238,7 @@ export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
                   moduleCost={moduleCost}
                   moduleDescription={card.description}
                   accessUrl={voteAccessUrl}
+                  loginReturnPath="/card/vote?openApp=1"
                   onAccessSuccess={() => {}}
                   onAccessError={(err) => console.error('Vote access:', err)}
                 />
@@ -257,6 +307,7 @@ export default function VoteCardPage({ initialModule }: CardInteractiveProps) {
         moduleTitle={card.title}
         moduleDescription={card.description}
         accessUrl={voteAccessUrl}
+        loginReturnPath="/card/vote?openApp=1"
       />
     </div>
   );

@@ -16,6 +16,7 @@ interface ModuleAccessButtonProps {
   className?: string;
   onAccessSuccess?: () => void;
   onAccessError?: (error: string) => void;
+  loginReturnPath?: string;
 }
 
 export default function ModuleAccessButton({
@@ -25,7 +26,8 @@ export default function ModuleAccessButton({
   accessUrl,
   className = '',
   onAccessSuccess,
-  onAccessError
+  onAccessError,
+  loginReturnPath,
 }: ModuleAccessButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +43,10 @@ export default function ModuleAccessButton({
   const handleAccess = async () => {
     if (!isAuthenticated) {
       const returnPath =
-        typeof window !== 'undefined'
+        loginReturnPath ??
+        (typeof window !== 'undefined'
           ? `${pathname || window.location.pathname}${window.location.search || ''}`
-          : pathname || '/';
+          : pathname || '/');
       redirectToLogin(returnPath);
       return;
     }
