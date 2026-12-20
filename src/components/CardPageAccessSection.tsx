@@ -27,6 +27,7 @@ interface CardPageAccessSectionProps {
   moduleCategory?: string;
   moduleUrl?: string;
   accessUrl?: string;
+  loginReturnPath?: string;
 }
 
 
@@ -40,6 +41,7 @@ export default function CardPageAccessSection({
   icon = '💻',
   moduleUrl,
   accessUrl,
+  loginReturnPath,
   moduleTitle: _moduleTitle,
   moduleDescription: _moduleDescription,
   moduleCategory: _moduleCategory,
@@ -57,9 +59,11 @@ export default function CardPageAccessSection({
   };
 
   const handleDirectAccess = async () => {
-    const loginReturnPath = `/card/${(moduleId || '').trim().toLowerCase()}`;
+    const resolvedLoginReturnPath =
+      loginReturnPath ??
+      `/card/${(moduleId || '').trim().toLowerCase()}?openApp=1`;
     if (!isAuthenticated || !user) {
-      redirectToLogin(loginReturnPath);
+      redirectToLogin(resolvedLoginReturnPath);
       return;
     }
 

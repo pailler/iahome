@@ -23,6 +23,7 @@ interface CardPageActivationSectionProps {
   moduleUrl?: string;
   customRequestBody?: (userId: string, email: string, moduleId: string) => Record<string, unknown>;
   accessUrl?: string;
+  loginReturnPath?: string;
 }
 
 export default function CardPageActivationSection(props: CardPageActivationSectionProps) {
@@ -40,6 +41,7 @@ export default function CardPageActivationSection(props: CardPageActivationSecti
       moduleCategory={props.moduleCategory}
       moduleUrl={props.moduleUrl}
       accessUrl={props.accessUrl}
+      loginReturnPath={props.loginReturnPath}
     />
   );
 }

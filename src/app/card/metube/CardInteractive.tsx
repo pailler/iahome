@@ -1,7 +1,7 @@
 'use client';
 import type { CardInteractiveProps, CardModuleData } from '@/types/cardModule';
 import { useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from "next/link";
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useCustomAuth } from '../../../hooks/useCustomAuth';
@@ -13,8 +13,10 @@ import { openModuleAppWithToken } from '@/utils/moduleAppUrl';
 
 export default function MeTubePage({ initialModule }: CardInteractiveProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [card, setCard] = useState<CardModuleData | null>(initialModule ?? null);
+  const [openAppHandled, setOpenAppHandled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [iframeModal, setIframeModal] = useState<{isOpen: boolean, url: string, title: string}>({
     isOpen: false,
@@ -92,6 +94,38 @@ export default function MeTubePage({ initialModule }: CardInteractiveProps) {
       alert(`Erreur lors de l'accès: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }, [user?.email, user?.id]);
+
+  useEffect(() => {
+    if (openAppHandled || authLoading || !isAuthenticated || !user) return;
+    if (searchParams.get('openApp') !== '1') return;
+
+    setOpenAppHandled(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch('/api/activate-metube', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: user.id, email: user.email }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Erreur HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!data?.success) {
+          throw new Error(data?.error || 'Activation MeTube impossible');
+        }
+
+        trackModuleActivation('metube', 'MeTube');
+        await accessModuleWithJWT();
+      } catch (error) {
+        console.error('Erreur lors du retour sur MeTube après connexion:', error);
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [authLoading, isAuthenticated, openAppHandled, searchParams, user, accessModuleWithJWT]);
 
 
   // Fonction pour ouvrir le modal iframe
@@ -849,6 +883,7 @@ export default function MeTubePage({ initialModule }: CardInteractiveProps) {
         apiEndpoint="/api/activate-metube"
         gradientColors="from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700"
         icon="📺"
+        loginReturnPath="/card/metube?openApp=1"
       />
     </div>
   );

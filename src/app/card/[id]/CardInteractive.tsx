@@ -154,7 +154,7 @@ export default function CardDetailPage({ initialModule }: CardInteractiveProps) 
       const isDevelopment = typeof window !== 'undefined' && window.location.hostname === 'localhost';
       const applicationUrls: Record<string, string> = {
         'librespeed': isDevelopment ? 'http://localhost:8085' : 'https://librespeed.iahome.fr',
-        'metube': 'https://metube.iahome.fr',
+        'metube': '/metube',
         'whisper': 'https://whisper.iahome.fr',
         'psitransfer': 'https://iahome.fr/psitransfer',
         'qrcodes': isDevelopment ? 'http://localhost:7006' : 'https://qrcodes.iahome.fr',
