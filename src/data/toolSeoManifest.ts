@@ -27,6 +27,7 @@ export const CARD_TOOL_SLUGS = [
   'librespeed',
   'meeting-reports',
   'metube',
+  'favoris',
   'musetalk',
   'photo-vivante',
   'pdf',
@@ -572,6 +573,45 @@ export const toolSeoManifest: Record<CardToolSlug, ToolSeoManifestEntry> = {
       faq('Export ?', 'PDF structuré avec transcription et synthèse.'),
       faq('Coût ?', '100 crédits IAHome par session.'),
       faq('Confidentialité ?', 'Hébergement IAHome, adapté aux réunions internes.'),
+    ],
+  }),
+
+  favoris: defineTool('favoris', {
+    title: 'Favoris IA — organisez vos liens personnels',
+    description:
+      'Centralisez vos liens utiles dans un dashboard privé IAHome. Classez vos favoris par catégories, cherchez rapidement une ressource et utilisez un assistant IA.',
+    keywords: [
+      'favoris en ligne',
+      'dashboard liens',
+      'gestionnaire favoris',
+      'start page personnelle',
+      'liens par catégories',
+      'assistant favoris IA',
+      'favoris synchronisés',
+      'organiser ses liens',
+      'signets personnels',
+      'ressources télétravail',
+    ],
+    product: {
+      name: 'Favoris IAHome',
+      description:
+        'Dashboard personnel de liens avec catégories, recherche rapide, assistant IA et synchronisation avec votre compte IAHome.',
+      applicationCategory: 'BusinessApplication',
+      features: [
+        'Catégories personnalisées',
+        'Assistant IA en langage naturel',
+        'Recherche rapide',
+        'Synchronisation par compte',
+        'Dashboard privé',
+      ],
+      priceTokens: 10,
+    },
+    faqs: [
+      faq("Qu'est-ce que Favoris ?", 'Un dashboard personnel pour centraliser vos liens, outils et ressources par catégories.'),
+      faq('Mes favoris sont-ils privés ?', 'Oui, chaque compte IAHome dispose de son propre dashboard synchronisé.'),
+      faq('Comment ajouter un lien ?', 'Ajoutez-le depuis l\'interface ou demandez à l\'assistant IA de créer ou déplacer un favori.'),
+      faq('Quel est le coût ?', '10 crédits IAHome par accès à l\'application.'),
+      faq('Puis-je organiser mes liens ?', 'Oui : catégories, recherche et assistant IA facilitent leur organisation quotidienne.'),
     ],
   }),
 

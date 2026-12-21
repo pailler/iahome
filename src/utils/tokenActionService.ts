@@ -48,6 +48,7 @@ export const TOKEN_COSTS = {
   
   // Applications essentielles
   'metube': 10,
+  'favoris': 10,
   'librespeed': 0,
   'psitransfer': 10,
   'pdf': 0,

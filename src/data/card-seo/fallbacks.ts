@@ -8,6 +8,23 @@ export type CardSeoEntry = {
 
 /** Fiches sans JSON-LD client — données dérivées des layouts metadata. */
 export const cardSeoFallbacks: Record<string, CardSeoEntry> = {
+  favoris: {
+    product: {
+      slug: 'favoris',
+      name: 'Favoris IAHome',
+      description:
+        'Dashboard personnel de liens avec catégories, recherche et assistant IA. Vos favoris sont synchronisés avec votre compte IAHome.',
+      applicationCategory: 'BusinessApplication',
+      priceTokens: 10,
+      features: [
+        'Catégories personnalisées',
+        'Assistant IA en langage naturel',
+        'Recherche rapide',
+        'Synchronisation par compte',
+        'Dashboard privé',
+      ],
+    },
+  },
   'ai-detector': {
     product: {
       slug: 'ai-detector',

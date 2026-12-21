@@ -14,6 +14,8 @@
 
 /** Landings produit / démos publiques — pas de gate token. */
 const HOSTS_SKIP_DOCUMENT_TOKEN = new Set([
+  'favoris.iahome.fr',
+  'www.favoris.iahome.fr',
   'photobooth.iahome.fr',
   'www.photobooth.iahome.fr',
   'resas.iahome.fr',

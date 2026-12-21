@@ -25,6 +25,7 @@ export const INTERNAL_MODULE_ROUTES = new Set([
   'pdf',
   'sentinelle-numerique',
   'vote',
+  'favoris',
 ]);
 
 /** URLs applicatives (Gradio / sous-domaines / routes internes) — dev vs prod. */
@@ -36,6 +37,7 @@ export function getModuleAppUrl(moduleId: string): string {
     ? {
         librespeed: 'http://localhost:8085',
         metube: '/metube',
+        favoris: '/favoris',
         qrcodes: 'http://localhost:7006',
         photomaker: 'http://localhost:7881',
         birefnet: 'http://localhost:7882',
@@ -72,6 +74,7 @@ export function getModuleAppUrl(moduleId: string): string {
     : {
         librespeed: 'https://librespeed.iahome.fr',
         metube: '/metube',
+        favoris: '/favoris',
         psitransfer: '/psitransfer',
         qrcodes: 'https://qrcodes.iahome.fr',
         photomaker: 'https://photomaker.iahome.fr',

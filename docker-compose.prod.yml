@@ -7,6 +7,7 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - FAVORIS_INTERNAL_URL=http://iahome-favoris:3004
       - RUINEDFOOOCUS_INTERNAL_URL=${RUINEDFOOOCUS_INTERNAL_URL:-http://matrix-stability:7870}
       # Hôte du conteneur « apprendre-autrement » (réseau Docker) — évite localhost:9001 depuis iahome-app
       - APPRENDRE_AUTREMENT_HTTP_HOST=apprendre-autrement
@@ -43,6 +44,28 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.services.iahome.loadbalancer.server.port=3000"
+
+  favoris:
+    build:
+      context: ./favoris
+      dockerfile: Dockerfile
+    container_name: iahome-favoris
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3004
+      - HOSTNAME=0.0.0.0
+      - IAHOME_INTERNAL_URL=http://iahome-app:3000
+    ports:
+      - "127.0.0.1:3004:3004"
+    networks:
+      - iahome-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3004/dashboard || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
   # Application Next.js « Apprendre autrement » (port interne 9001). Accès Docker : Traefik → apprendre-autrement:9001.
   # Mapping ports 127.0.0.1:9001 → si le tunnel Cloudflare vise http://127.0.0.1:9001 sans cela → 502. En `next dev -p 9001`

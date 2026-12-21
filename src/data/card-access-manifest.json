@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T20:18:03.038Z",
+  "generatedAt": "2026-12-21T16:25:41.983Z",
   "entries": [
     {
       "slug": "administration",
@@ -43,6 +43,11 @@
     },
     {
       "slug": "cv-generator",
+      "hasAccessButton": true,
+      "hasCardPage": true
+    },
+    {
+      "slug": "favoris",
       "hasAccessButton": true,
       "hasCardPage": true
     },

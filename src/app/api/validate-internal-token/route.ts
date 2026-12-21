@@ -16,6 +16,8 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
     'https://musetalk.iahome.fr',
     'https://photo-vivante.iahome.fr',
     'https://iahome.fr',
+    'https://favoris.iahome.fr',
+    'https://www.favoris.iahome.fr',
     'https://metube.iahome.fr',
     'https://www.metube.iahome.fr',
     'https://psitransfer.iahome.fr',

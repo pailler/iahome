@@ -230,6 +230,20 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/product-landing/favoris';
       return NextResponse.rewrite(url);
     }
+    if (
+      pathname.startsWith('/_next/') ||
+      pathname === '/api/auth/validate' ||
+      pathname === '/api/sync' ||
+      pathname === '/api/chat'
+    ) {
+      const url = request.nextUrl.clone();
+      const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+      url.pathname = subPath
+        ? `/api/proxy-favoris/${subPath}`
+        : '/api/proxy-favoris';
+      url.searchParams.set('__favoris_proxy', '1');
+      return NextResponse.rewrite(url);
+    }
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
     url.pathname = subPath ? `/api/proxy-favoris/${subPath}` : '/api/proxy-favoris';
@@ -962,6 +976,35 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // App Favoris (proxy interne iframe → service :3004)
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/favoris/embed' || pathname.startsWith('/favoris/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/favoris/embed'
+        ? ''
+        : pathname.slice('/favoris/embed/'.length);
+    url.pathname = subPath
+      ? `/api/proxy-favoris/${subPath}`
+      : '/api/proxy-favoris';
+    return NextResponse.rewrite(url);
+  }
+
+  // API du dashboard Favoris embarqué dans IAHome
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/api/auth/validate' ||
+      pathname === '/api/sync' ||
+      pathname === '/api/chat')
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath = pathname.slice('/api/'.length);
+    url.pathname = `/api/proxy-favoris-api/${subPath}`;
+    return NextResponse.rewrite(url);
+  }
+
   // App Réveil Intelligent (proxy interne iframe → service :7891)
   if (
     isIahomeMainHost(host) &&
@@ -1281,6 +1324,7 @@ export const config = {
   matcher: [
     '/sitemap.xml',
     '/robots.txt',
+    '/_next/:path*',
     // Proxies embed + assets PsiTransfer/Photobooth (extensions .css/.js exclues par la règle ci-dessous)
     '/psitransfer/embed/:path*',
     '/photobooth/embed/:path*',
@@ -1315,6 +1359,12 @@ export const config = {
     '/homeassistant/embed/:path*',
     '/resas-system/embed/:path*',
     '/apprendre-autrement/embed/:path*',
+    '/favoris/embed',
+    '/favoris/embed/',
+    '/favoris/embed/:path*',
+    '/api/auth/validate',
+    '/api/sync',
+    '/api/chat',
     '/reveil/embed',
     '/reveil/embed/',
     '/reveil/embed/:path*',
