@@ -44,7 +44,7 @@ Classification **identique au site** : hub **Essentiels** (outils pratiques, san
 | `administration` | `/card/administration` | https://administration.iahome.fr | Annuaire démarches administratives France | 10 | Landing SEO `:3000` |
 | `vote` | `/card/vote` | https://vote.iahome.fr | Votes / sondages PIN + QR, résultats live | 10 | Conteneur `iahome-vote` :7890 |
 | `sentinelle-numerique` | `/card/sentinelle-numerique` | https://iahome.fr/sentinelle-numerique | Cybersécurité, fin de vie numérique, héritiers | 10 | Next.js intégré |
-| `favoris` | `/card/favoris` | https://favoris.iahome.fr | Signets / liens utiles (landing 2026) | selon fiche | Landing SEO `:3000` |
+| `favoris` | `/card/favoris` | https://favoris.iahome.fr | Karakeep 0.36.0 (signets, recherche, crawler) | selon fiche | Docker PC `127.0.0.1:3004` → proxy Next |
 
 ---
 

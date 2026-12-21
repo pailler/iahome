@@ -47,7 +47,7 @@ export default function FavorisAppPage() {
 
         setTokenValidated(true);
         window.location.replace(
-          `https://favoris.iahome.fr/dashboard?token=${encodeURIComponent(token)}`
+          `https://favoris.iahome.fr/?token=${encodeURIComponent(token)}`
         );
       } catch (error) {
         setTokenError(

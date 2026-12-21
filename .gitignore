@@ -167,3 +167,4 @@ docker-services/essentiels/automatic1111/
 
 # QR codes — secrets locaux (modèle : config.env.example)
 docker-services/essentiels/qrcodes/config.env
+docker-services/essentiels/karakeep/.env

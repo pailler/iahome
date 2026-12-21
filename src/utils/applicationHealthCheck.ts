@@ -33,7 +33,7 @@ const INTERNAL_PROBE_BY_SLUG: Record<string, string> = {
   'apprendre-autrement': APPRENDRE_AUTREMENT_INTERNAL_URL,
   'reveil-intelligent': REVEIL_INTERNAL_URL,
   'resas-system': RESAS_SYSTEM_INTERNAL_URL,
-  favoris: process.env.FAVORIS_INTERNAL_URL || 'http://iahome-favoris:3004/',
+  favoris: process.env.FAVORIS_INTERNAL_URL || 'http://karakeep-web:3000/',
   whisper: process.env.WHISPER_INTERNAL_URL || 'http://host.docker.internal:8093/',
   'home-assistant':
     process.env.HOMEASSISTANT_INTERNAL_URL || 'http://host.docker.internal:8123/',

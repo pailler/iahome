@@ -237,6 +237,28 @@ if (Test-Path $envProdLocal) {
     exit 1
 }
 
+# ─── 6b. Images Karakeep (Favoris) ───────────────────────────────────────
+$karakeepEnv = Join-Path $ProjectRoot "docker-services\essentiels\karakeep\.env"
+$karakeepExample = Join-Path $ProjectRoot "docker-services\essentiels\karakeep\config.env.example"
+if (-not (Test-Path $karakeepEnv)) {
+    if (Test-Path $karakeepExample) {
+        Copy-Item $karakeepExample $karakeepEnv
+        Write-Warn "karakeep\.env créé depuis config.env.example — définissez NEXTAUTH_SECRET et MEILI_MASTER_KEY"
+    } else {
+        Write-Warn "karakeep\.env absent — stack Karakeep peut échouer au démarrage"
+    }
+}
+Write-Step "6b" "Pull images Karakeep (favoris :3004)..."
+$ErrorActionPreference = 'Continue'
+$pullKarakeep = docker compose -f docker-compose.prod.yml pull karakeep-web karakeep-chrome karakeep-meilisearch 2>&1
+$ErrorActionPreference = 'Stop'
+if ($LASTEXITCODE -ne 0) {
+    Write-Warn "Pull Karakeep échoué (réseau ou .env manquant ?)"
+    Write-Host $pullKarakeep -ForegroundColor Yellow
+} else {
+    Write-Ok "Images Karakeep à jour"
+}
+
 # ─── 7. Build image Docker ────────────────────────────────────────────────
 Write-Step 7 "Build image Docker (--no-cache)..."
 

@@ -41,6 +41,11 @@ import {
   BIREFNET_LANDING_URL,
   resolveRequestHost,
 } from '@/utils/productLandingHosts';
+import {
+  FAVORIS_GATE_MAX_AGE_SEC,
+  FAVORIS_IAHOME_GATE_COOKIE,
+  validateFavorisModuleToken,
+} from '@/utils/favorisKarakeepGate';
 
 // Routes protégées qui nécessitent une authentification
 const protectedRoutes = [
@@ -213,7 +218,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // favoris.iahome.fr : landing SEO sur /, app via proxy vers favoris (:3004)
+  // favoris.iahome.fr : landing SEO sur /, Karakeep via proxy (PC 127.0.0.1:3004)
   if (isFavorisPublicHost(host)) {
     if (pathname === '/sitemap.xml') {
       const url = request.nextUrl.clone();
@@ -225,34 +230,66 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/api/product-robots/favoris';
       return NextResponse.rewrite(url);
     }
-    if (pathname === '/' || pathname === '') {
-      const token = request.nextUrl.searchParams.get('token');
-      if (token) {
+
+    const gateCookie =
+      request.cookies.get(FAVORIS_IAHOME_GATE_COOKIE)?.value === '1';
+    const tokenParam = request.nextUrl.searchParams.get('token');
+
+    if (tokenParam && (request.method === 'GET' || request.method === 'HEAD')) {
+      const valid = await validateFavorisModuleToken(tokenParam);
+      if (valid) {
         const dest = request.nextUrl.clone();
-        dest.pathname = '/dashboard';
-        return NextResponse.redirect(dest, 302);
+        dest.searchParams.delete('token');
+        if (dest.pathname === '/dashboard' || dest.pathname === '/dashboard/') {
+          dest.pathname = '/';
+        }
+        const response = NextResponse.redirect(dest, 302);
+        response.cookies.set(FAVORIS_IAHOME_GATE_COOKIE, '1', {
+          maxAge: FAVORIS_GATE_MAX_AGE_SEC,
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          path: '/',
+        });
+        return response;
       }
+      return NextResponse.redirect(
+        new URL('https://iahome.fr/card/favoris'),
+        302
+      );
+    }
+
+    if (pathname === '/dashboard' || pathname === '/dashboard/') {
+      const dest = request.nextUrl.clone();
+      dest.pathname = '/';
+      return NextResponse.redirect(dest, 302);
+    }
+
+    const isLandingRoot = pathname === '/' || pathname === '';
+    const isKarakeepStatic =
+      pathname.startsWith('/_next/') ||
+      pathname.startsWith('/icons/') ||
+      pathname.startsWith('/favicon') ||
+      pathname === '/manifest.webmanifest';
+
+    if (!isLandingRoot && !isKarakeepStatic && !gateCookie) {
+      return NextResponse.redirect(
+        new URL('https://iahome.fr/card/favoris'),
+        302
+      );
+    }
+
+    if (isLandingRoot && !gateCookie) {
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/favoris';
       return NextResponse.rewrite(url);
     }
-    if (
-      pathname.startsWith('/_next/') ||
-      pathname === '/api/auth/validate' ||
-      pathname === '/api/sync' ||
-      pathname === '/api/chat'
-    ) {
-      const url = request.nextUrl.clone();
-      const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
-      url.pathname = subPath
-        ? `/api/proxy-favoris/${subPath}`
-        : '/api/proxy-favoris';
-      url.searchParams.set('__favoris_proxy', '1');
-      return NextResponse.rewrite(url);
-    }
+
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
-    url.pathname = subPath ? `/api/proxy-favoris/${subPath}` : '/api/proxy-favoris';
+    url.pathname = subPath
+      ? `/api/proxy-favoris/${subPath}`
+      : '/api/proxy-favoris';
     return NextResponse.rewrite(url);
   }
 

@@ -7,7 +7,8 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - FAVORIS_INTERNAL_URL=http://iahome-favoris:3004
+      - FAVORIS_INTERNAL_URL=http://karakeep-web:3000
+      - IAHOME_INTERNAL_URL=http://iahome-app:3000
       - RUINEDFOOOCUS_INTERNAL_URL=${RUINEDFOOOCUS_INTERNAL_URL:-http://matrix-stability:7870}
       # Hôte du conteneur « apprendre-autrement » (réseau Docker) — évite localhost:9001 depuis iahome-app
       - APPRENDRE_AUTREMENT_HTTP_HOST=apprendre-autrement
@@ -45,27 +46,58 @@ services:
       - "traefik.enable=true"
       - "traefik.http.services.iahome.loadbalancer.server.port=3000"
 
-  favoris:
-    build:
-      context: ./favoris
-      dockerfile: Dockerfile
-    container_name: iahome-favoris
+  karakeep-meilisearch:
+    image: getmeili/meilisearch:v1.55.0
+    container_name: karakeep-meilisearch
     restart: unless-stopped
+    env_file:
+      - ./docker-services/essentiels/karakeep/.env
     environment:
-      - NODE_ENV=production
-      - PORT=3004
-      - HOSTNAME=0.0.0.0
-      - IAHOME_INTERNAL_URL=http://iahome-app:3000
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - karakeep_meilisearch:/meili_data
+    networks:
+      - iahome-network
+
+  karakeep-chrome:
+    image: ghcr.io/karakeep-app/karakeep-chrome:release
+    container_name: karakeep-chrome
+    restart: unless-stopped
+    init: true
+    command:
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --hide-scrollbars
+      - --disable-blink-features=AutomationControlled
+      - --window-size=1440,900
+    networks:
+      - iahome-network
+
+  karakeep-web:
+    image: ghcr.io/karakeep-app/karakeep:0.36.0
+    container_name: karakeep-web
+    restart: unless-stopped
+    depends_on:
+      - karakeep-meilisearch
+      - karakeep-chrome
+    env_file:
+      - ./docker-services/essentiels/karakeep/.env
+    environment:
+      MEILI_ADDR: http://karakeep-meilisearch:7700
+      BROWSER_WEB_URL: http://karakeep-chrome:9222
+      DATA_DIR: /data
+    volumes:
+      - karakeep_data:/data
     ports:
-      - "127.0.0.1:3004:3004"
+      - "127.0.0.1:3004:3000"
     networks:
       - iahome-network
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3004/dashboard || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/ || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 20s
+      start_period: 45s
 
   # Application Next.js « Apprendre autrement » (port interne 9001). Accès Docker : Traefik → apprendre-autrement:9001.
   # Mapping ports 127.0.0.1:9001 → si le tunnel Cloudflare vise http://127.0.0.1:9001 sans cela → 502. En `next dev -p 9001`
@@ -262,3 +294,5 @@ networks:
 volumes:
   letsencrypt:
   portainer_data:
+  karakeep_data:
+  karakeep_meilisearch:
