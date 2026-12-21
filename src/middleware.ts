@@ -226,6 +226,12 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
     if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const dest = request.nextUrl.clone();
+        dest.pathname = '/dashboard';
+        return NextResponse.redirect(dest, 302);
+      }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/favoris';
       return NextResponse.rewrite(url);

@@ -1,5 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+function isFavorisPublicHost(request: NextRequest): boolean {
+  const host = (
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    ''
+  )
+    .split(',')[0]
+    .toLowerCase()
+    .replace(/\.$/, '');
+  return (
+    host === 'favoris.iahome.fr' ||
+    host === 'www.favoris.iahome.fr' ||
+    host.startsWith('favoris.iahome.fr:')
+  );
+}
+
 async function forward(
   request: NextRequest,
   pathSegments: string[]
@@ -40,8 +56,9 @@ async function forward(
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('text/html')) {
     const html = await response.text();
-    const rewritten = html
-      .replace(/\/_next\//g, '/favoris/embed/_next/');
+    const rewritten = isFavorisPublicHost(request)
+      ? html
+      : html.replace(/\/_next\//g, '/favoris/embed/_next/');
     outHeaders.set('Content-Type', 'text/html; charset=utf-8');
     outHeaders.set('X-Frame-Options', 'SAMEORIGIN');
     outHeaders.set(
