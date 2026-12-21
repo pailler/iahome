@@ -494,6 +494,13 @@ export async function middleware(request: NextRequest) {
       if (token) dest.searchParams.set('token', token);
       return NextResponse.redirect(dest.toString(), 302);
     }
+    // Redirections dynamiques imprimées (ex. QR physique → /r/{qr_id}) : Supabase via Next
+    const qrcodesRedirectMatch = pathname.match(/^\/r\/([^/]+)\/?$/);
+    if (qrcodesRedirectMatch) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/api/qr/redirect/${encodeURIComponent(qrcodesRedirectMatch[1])}`;
+      return NextResponse.rewrite(url);
+    }
     // App / redirections QR / API / gestion → service QR Codes
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;

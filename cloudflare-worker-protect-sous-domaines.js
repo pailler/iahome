@@ -181,9 +181,15 @@ function gateSetCookieHeader(host) {
   return `${GATE_COOKIE}=1; Path=/; Max-Age=${GATE_MAX_AGE_SEC}; Secure; HttpOnly; SameSite=Lax`;
 }
 
+/** Redirections QR dynamiques imprimées (scan caméra → Sec-Fetch-Site: none). */
+function isPublicQrRedirectPath(pathname) {
+  return /^\/r\/[a-zA-Z0-9-]+\/?$/.test(pathname);
+}
+
 function isExemptPath(url, request) {
   if (url.pathname.startsWith('/api/')) return true;
   if (url.pathname.startsWith('/cdn-cgi/')) return true;
+  if (isPublicQrRedirectPath(url.pathname)) return true;
 
   const pathLower = url.pathname.toLowerCase();
   if (RESOURCE_EXTENSIONS.some((ext) => pathLower.endsWith(ext))) return true;
