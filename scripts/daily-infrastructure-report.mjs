@@ -177,7 +177,6 @@ const endpoints = [
   ['Uptime Kuma', 'https://kuma.regispailler.fr'],
   ['Portainer IAHome', 'https://portainer.iahome.fr'],
   ['Portainer NAS', 'https://portainer.regispailler.fr'],
-  ['Vaultwarden', 'https://vaultwarden.regispailler.fr'],
   ['Portfolio photo', 'https://photo.regispailler.fr'],
   ['Immobilier', 'https://immo.regispailler.fr'],
 ];
@@ -194,7 +193,6 @@ const SERVICE_LOCATIONS = {
   'Uptime Kuma': 'NAS 192.168.1.130 — Docker :3001',
   'Portainer IAHome': 'PC IAHome — Docker :9002',
   'Portainer NAS': 'NAS 192.168.1.130 — Docker :9000',
-  'Vaultwarden': 'NAS 192.168.1.130 — Docker :8222',
   'Portfolio photo': 'PC IAHome — 192.168.1.58:9003',
   'Immobilier': 'NAS 192.168.1.130 — application immo',
   'Landing pages IAHome': 'PC IAHome — Next.js / landing publics',
@@ -209,7 +207,7 @@ function recommendedAction(row) {
   if (name === 'IAHome landing MeTube') {
     return 'docker restart metube-iahome puis vérifier docker logs metube-iahome';
   }
-  if (name.includes('NAS') || name.includes('n8n') || name.includes('Kuma') || name.includes('Vaultwarden')) {
+  if (name.includes('NAS') || name.includes('n8n') || name.includes('Kuma')) {
     return 'Vérifier le service sur le NAS 192.168.1.130 puis les logs Docker';
   }
   if (name.includes('Home Assistant')) {
@@ -286,7 +284,7 @@ const html = `
 <head><meta charset="utf-8"></head>
 <body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,sans-serif;color:#111827">
   <div style="max-width:920px;margin:auto;background:white;border-radius:12px;padding:24px">
-    <h1 style="margin-top:0">Diagnostic quotidien des systèmes hébergés chez Régis Pailler</h1>
+    <h1 style="margin-top:0;font-size:24px">Systèmes hébergés : diagnostic quotidien</h1>
     <p><strong>Généré le :</strong> ${escapeHtml(parisTime)}</p>
     <h2>Résumé</h2>
     <ul>

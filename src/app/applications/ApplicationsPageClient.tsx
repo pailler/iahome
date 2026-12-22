@@ -166,6 +166,7 @@ function getAiOfferNote(module: { id?: unknown; title?: string }): string {
 
 const ESSENTIAL_MODULE_IDS = [
   'metube',
+  'favoris',
   'psitransfer',
   'pdf',
   'librespeed',

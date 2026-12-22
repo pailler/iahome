@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  getProductLandingByKey,
+  resolveProductLandingBackend,
+} from '@/data/productLandingCatalog';
+
+type RouteContext = { params: Promise<{ segments: string[] }> };
+
+const HOP_BY_HOP = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailers',
+  'transfer-encoding',
+  'upgrade',
+  'host',
+  'content-length',
+]);
+
+async function proxyLandingBackend(request: NextRequest, context: RouteContext) {
+  const { segments } = await context.params;
+  const [app, ...pathSegments] = segments ?? [];
+  if (!app) {
+    return NextResponse.json({ error: 'Application non spécifiée' }, { status: 400 });
+  }
+
+  const entry = getProductLandingByKey(app);
+  const backend = entry ? resolveProductLandingBackend(entry) : null;
+
+  if (!entry || !backend) {
+    return NextResponse.json({ error: 'Backend landing introuvable' }, { status: 404 });
+  }
+
+  const subPath = pathSegments.filter(Boolean).join('/');
+  const search = request.nextUrl.search || '';
+  const upstreamUrl = `${backend}/${subPath}${search}`;
+
+  const headers = new Headers();
+  request.headers.forEach((value, key) => {
+    if (!HOP_BY_HOP.has(key.toLowerCase())) {
+      headers.set(key, value);
+    }
+  });
+  headers.set('x-forwarded-host', entry.host);
+  headers.set('x-iahome-landing-proxy', entry.landingKey);
+
+  const init: RequestInit = {
+    method: request.method,
+    headers,
+    redirect: 'manual',
+  };
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    init.body = await request.arrayBuffer();
+  }
+
+  try {
+    const upstream = await fetch(upstreamUrl, init);
+    const responseHeaders = new Headers();
+    upstream.headers.forEach((value, key) => {
+      if (!['content-encoding', 'content-length', 'transfer-encoding'].includes(key.toLowerCase())) {
+        responseHeaders.set(key, value);
+      }
+    });
+    responseHeaders.set('X-Proxy-By', 'IAHome-Landing-Backend');
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: responseHeaders,
+    });
+  } catch (error) {
+    console.error('[proxy-landing-backend]', entry.landingKey, upstreamUrl, error);
+    return NextResponse.json({ error: `${entry.name} indisponible` }, { status: 503 });
+  }
+}
+
+export function GET(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function POST(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function PUT(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function PATCH(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function DELETE(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function HEAD(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}
+export function OPTIONS(request: NextRequest, context: RouteContext) {
+  return proxyLandingBackend(request, context);
+}

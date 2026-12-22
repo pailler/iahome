@@ -21,7 +21,7 @@ export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
   {
     id: 'grand-public',
     icon: '🏠',
-    title: 'IA grand public',
+    title: 'Grand public',
     shortTitle: 'Grand public',
     badge: 'Particuliers & curieux',
     description:
@@ -39,7 +39,7 @@ export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
   {
     id: 'professionnels',
     icon: '💼',
-    title: 'IA pour professionnels',
+    title: 'Professionnels',
     shortTitle: 'Professionnels',
     badge: 'Entreprises & indépendants',
     description:
@@ -57,7 +57,7 @@ export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
   {
     id: 'evenementiel',
     icon: '🎉',
-    title: 'IA & outils événementiel',
+    title: 'Outils événementiel',
     shortTitle: 'Événementiel',
     badge: 'Mariages, AG, stands, fêtes',
     description:
@@ -99,6 +99,7 @@ const APPLICATION_SEGMENT: Record<string, AudienceSegmentId> = {
 const ESSENTIAL_SEGMENT: Record<string, AudienceSegmentId> = {
   librespeed: 'grand-public',
   metube: 'grand-public',
+  favoris: 'grand-public',
   'code-learning': 'grand-public',
   administration: 'grand-public',
   'reveil-intelligent': 'grand-public',

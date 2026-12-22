@@ -39,12 +39,20 @@ import {
   STABLEDIFFUSION_LANDING_URL,
   TTS_LANDING_URL,
   BIREFNET_LANDING_URL,
+  FAVORIS_CARD_OPEN_BOOKMARKS_URL,
+  FAVORIS_KARAKEEP_BOOKMARKS_PATH,
   resolveRequestHost,
 } from '@/utils/productLandingHosts';
+import { handleCatalogProductLanding } from '@/utils/productLandingMiddleware';
 import {
   FAVORIS_GATE_MAX_AGE_SEC,
   FAVORIS_IAHOME_GATE_COOKIE,
-  validateFavorisModuleToken,
+  FAVORIS_KARAKEEP_BIND_COOKIE,
+  hasFavorisIahomeGate,
+  isKarakeepSessionSyncedWithGate,
+  issueFavorisGateToken,
+  readFavorisGatePayload,
+  validateFavorisModuleTokenDetailed,
 } from '@/utils/favorisKarakeepGate';
 
 // Routes protégées qui nécessitent une authentification
@@ -68,6 +76,10 @@ export async function middleware(request: NextRequest) {
   const xForwardedHost = request.headers.get('x-forwarded-host') || '';
   const host = resolveRequestHost(request);
 
+  const catalogLanding = handleCatalogProductLanding(request, host, pathname);
+  if (catalogLanding) {
+    return catalogLanding;
+  }
 
   // Structure site — catalogue canonique /applis (e-mails, HeaderQuickNav)
   if (isIahomeMainHost(host) && request.method === 'GET') {
@@ -210,8 +222,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // cv.iahome.fr : landing + app via proxy vers cv-generator (:3003)
+  // cv.iahome.fr : landing SEO sur /, app via proxy vers cv-generator (:3003)
   if (isCvGeneratorPublicHost(host)) {
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/cv-generator';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/cv-generator';
+      return NextResponse.rewrite(url);
+    }
+    if ((pathname === '/' || pathname === '') && !request.nextUrl.searchParams.get('token')) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/product-landing/cv-generator';
+      return NextResponse.rewrite(url);
+    }
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
     url.pathname = subPath ? `/api/proxy-cv-generator/${subPath}` : '/api/proxy-cv-generator';
@@ -231,21 +258,66 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
 
-    const gateCookie =
-      request.cookies.get(FAVORIS_IAHOME_GATE_COOKIE)?.value === '1';
+    const gateCookieValue = request.cookies.get(FAVORIS_IAHOME_GATE_COOKIE)?.value;
+    const bindCookieValue = request.cookies.get(FAVORIS_KARAKEEP_BIND_COOKIE)?.value;
+    const gateCookie = await hasFavorisIahomeGate(gateCookieValue);
+    const gateUser = await readFavorisGatePayload(gateCookieValue);
     const tokenParam = request.nextUrl.searchParams.get('token');
+    const favorisCookieHeader = request.headers.get('cookie');
+    const karakeepSynced =
+      gateUser && gateCookieValue !== '1'
+        ? await isKarakeepSessionSyncedWithGate(
+            gateUser,
+            favorisCookieHeader,
+            bindCookieValue
+          )
+        : false;
+
+    const favorisEstablishRedirect = (returnTo: string) => {
+      const dest = request.nextUrl.clone();
+      dest.pathname = '/iahome/session';
+      dest.searchParams.set('returnTo', returnTo);
+      return NextResponse.redirect(dest, 302);
+    };
+
+    if (
+      pathname === '/iahome/session' ||
+      pathname.startsWith('/iahome/session/')
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/favoris-karakeep/establish-session';
+      return NextResponse.rewrite(url);
+    }
 
     if (tokenParam && (request.method === 'GET' || request.method === 'HEAD')) {
-      const valid = await validateFavorisModuleToken(tokenParam);
-      if (valid) {
+      const access = await validateFavorisModuleTokenDetailed(tokenParam);
+      if (access) {
         const dest = request.nextUrl.clone();
         dest.searchParams.delete('token');
-        if (dest.pathname === '/dashboard' || dest.pathname === '/dashboard/') {
-          dest.pathname = '/';
-        }
+        const deepReturn =
+          pathname && pathname !== '/' && pathname !== ''
+            ? pathname
+            : FAVORIS_KARAKEEP_BOOKMARKS_PATH;
+        dest.pathname = '/iahome/session';
+        dest.searchParams.set('returnTo', deepReturn);
         const response = NextResponse.redirect(dest, 302);
-        response.cookies.set(FAVORIS_IAHOME_GATE_COOKIE, '1', {
-          maxAge: FAVORIS_GATE_MAX_AGE_SEC,
+        response.cookies.set(
+          FAVORIS_IAHOME_GATE_COOKIE,
+          await issueFavorisGateToken({
+            userId: access.userId,
+            userEmail: access.userEmail,
+            moduleId: 'favoris',
+          }),
+          {
+            maxAge: FAVORIS_GATE_MAX_AGE_SEC,
+            httpOnly: true,
+            secure: true,
+            sameSite: 'lax',
+            path: '/',
+          }
+        );
+        response.cookies.set(FAVORIS_KARAKEEP_BIND_COOKIE, '', {
+          maxAge: 0,
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
@@ -253,10 +325,9 @@ export async function middleware(request: NextRequest) {
         });
         return response;
       }
-      return NextResponse.redirect(
-        new URL('https://iahome.fr/card/favoris'),
-        302
-      );
+      const card = new URL('https://iahome.fr/card/favoris');
+      card.searchParams.set('tokenError', '1');
+      return NextResponse.redirect(card, 302);
     }
 
     if (pathname === '/dashboard' || pathname === '/dashboard/') {
@@ -265,18 +336,28 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(dest, 302);
     }
 
+    const needsKarakeepLogin =
+      pathname === '/signin' ||
+      pathname.startsWith('/signin/') ||
+      pathname === '/sign-up' ||
+      pathname.startsWith('/sign-up/');
+
+    if (gateCookie && needsKarakeepLogin) {
+      if (gateUser && gateCookieValue !== '1' && !karakeepSynced) {
+        return favorisEstablishRedirect(FAVORIS_KARAKEEP_BOOKMARKS_PATH);
+      }
+    }
+
     const isLandingRoot = pathname === '/' || pathname === '';
     const isKarakeepStatic =
       pathname.startsWith('/_next/') ||
+      pathname.startsWith('/karakeep-assets/') ||
       pathname.startsWith('/icons/') ||
       pathname.startsWith('/favicon') ||
       pathname === '/manifest.webmanifest';
 
     if (!isLandingRoot && !isKarakeepStatic && !gateCookie) {
-      return NextResponse.redirect(
-        new URL('https://iahome.fr/card/favoris'),
-        302
-      );
+      return NextResponse.redirect(new URL(FAVORIS_CARD_OPEN_BOOKMARKS_URL), 302);
     }
 
     if (isLandingRoot && !gateCookie) {
@@ -285,11 +366,44 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
 
+    if (
+      isLandingRoot &&
+      gateCookie &&
+      gateUser &&
+      gateCookieValue !== '1' &&
+      !karakeepSynced
+    ) {
+      return favorisEstablishRedirect(FAVORIS_KARAKEEP_BOOKMARKS_PATH);
+    }
+
+    if (
+      !isLandingRoot &&
+      !isKarakeepStatic &&
+      gateCookie &&
+      gateUser &&
+      gateCookieValue !== '1' &&
+      !karakeepSynced
+    ) {
+      const returnTo =
+        pathname && pathname !== '/' && pathname !== ''
+          ? pathname
+          : FAVORIS_KARAKEEP_BOOKMARKS_PATH;
+      return favorisEstablishRedirect(returnTo);
+    }
+
+    if (pathname.startsWith('/karakeep-assets/')) {
+      return NextResponse.next();
+    }
+
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
-    url.pathname = subPath
-      ? `/api/proxy-favoris/${subPath}`
-      : '/api/proxy-favoris';
+    if (subPath.startsWith('_next/')) {
+      url.pathname = `/karakeep-assets/${subPath.slice('_next/'.length)}`;
+    } else {
+      url.pathname = subPath
+        ? `/api/proxy-favoris/${subPath}`
+        : '/api/proxy-favoris';
+    }
     return NextResponse.rewrite(url);
   }
 
@@ -363,10 +477,22 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
     if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (token) {
+        const url = request.nextUrl.clone();
+        url.pathname = '/api/proxy-landing-backend/animaginexl';
+        return NextResponse.rewrite(url);
+      }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/animaginexl';
       return NextResponse.rewrite(url);
     }
+    const url = request.nextUrl.clone();
+    const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    url.pathname = subPath
+      ? `/api/proxy-landing-backend/animaginexl/${subPath}`
+      : '/api/proxy-landing-backend/animaginexl';
+    return NextResponse.rewrite(url);
   }
 
   // homeassistant.iahome.fr → reverse proxy vers les ressources (8123 / codes-ha).
@@ -381,6 +507,12 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/api/product-robots/homeassistant';
       return NextResponse.rewrite(url);
     }
+    if ((pathname === '/' || pathname === '') && !request.nextUrl.searchParams.get('token')) {
+      const landingUrl = request.nextUrl.clone();
+      landingUrl.pathname = '/product-landing/homeassistant';
+      return NextResponse.rewrite(landingUrl);
+    }
+
     const url = request.nextUrl.clone();
 
     // La page publique homeassistant.iahome.fr charge styles.css/app.js en relatif.
@@ -456,14 +588,20 @@ export async function middleware(request: NextRequest) {
     if (pathname === '/' || pathname === '') {
       const token = request.nextUrl.searchParams.get('token');
       if (token) {
-        const dest = new URL('https://iahome.fr/birefnet');
-        dest.searchParams.set('token', token);
-        return NextResponse.redirect(dest.toString(), 302);
+        const url = request.nextUrl.clone();
+        url.pathname = '/api/proxy-landing-backend/birefnet';
+        return NextResponse.rewrite(url);
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/birefnet';
       return NextResponse.rewrite(url);
     }
+    const birefnetUrl = request.nextUrl.clone();
+    const birefnetPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    birefnetUrl.pathname = birefnetPath
+      ? `/api/proxy-landing-backend/birefnet/${birefnetPath}`
+      : '/api/proxy-landing-backend/birefnet';
+    return NextResponse.rewrite(birefnetUrl);
   }
 
   // Landing publique sur florence2.iahome.fr — fiche iahome.fr/card/florence-2 ;
@@ -488,14 +626,20 @@ export async function middleware(request: NextRequest) {
     if (pathname === '/' || pathname === '') {
       const token = request.nextUrl.searchParams.get('token');
       if (token) {
-        const dest = new URL('https://iahome.fr/florence-2');
-        dest.searchParams.set('token', token);
-        return NextResponse.redirect(dest.toString(), 302);
+        const url = request.nextUrl.clone();
+        url.pathname = '/api/proxy-landing-backend/florence2';
+        return NextResponse.rewrite(url);
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/florence2';
       return NextResponse.rewrite(url);
     }
+    const florenceUrl = request.nextUrl.clone();
+    const florencePath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    florenceUrl.pathname = florencePath
+      ? `/api/proxy-landing-backend/florence2/${florencePath}`
+      : '/api/proxy-landing-backend/florence2';
+    return NextResponse.rewrite(florenceUrl);
   }
 
   // Landing publique sur qrcodes.iahome.fr — les autres chemins sont proxyés
@@ -613,14 +757,32 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // photomaker.iahome.fr via Next (tunnel catch-all) → fiche produit
+  // photomaker.iahome.fr : landing SEO publique, app Gradio via proxy si jeton
   if (isPhotomakerPublicHost(host)) {
-    if (pathname === '/' || pathname === '') {
-      const dest = new URL(PHOTOMAKER_CARD_URL);
-      const token = request.nextUrl.searchParams.get('token');
-      if (token) dest.searchParams.set('token', token);
-      return NextResponse.redirect(dest.toString(), 302);
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-sitemaps/photomaker';
+      return NextResponse.rewrite(url);
     }
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/product-robots/photomaker';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/' || pathname === '') {
+      const token = request.nextUrl.searchParams.get('token');
+      if (!token) {
+        const url = request.nextUrl.clone();
+        url.pathname = '/product-landing/photomaker';
+        return NextResponse.rewrite(url);
+      }
+    }
+    const url = request.nextUrl.clone();
+    const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    url.pathname = subPath
+      ? `/api/proxy-landing-backend/photomaker/${subPath}`
+      : '/api/proxy-landing-backend/photomaker';
+    return NextResponse.rewrite(url);
   }
 
   // Landing publique sur tts.iahome.fr
@@ -639,13 +801,19 @@ export async function middleware(request: NextRequest) {
       const token = request.nextUrl.searchParams.get('token');
       if (token) {
         const url = request.nextUrl.clone();
-        url.pathname = '/api/proxy-tts';
+        url.pathname = '/api/proxy-landing-backend/tts';
         return NextResponse.rewrite(url);
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/tts';
       return NextResponse.rewrite(url);
     }
+    const ttsUrl = request.nextUrl.clone();
+    const ttsPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    ttsUrl.pathname = ttsPath
+      ? `/api/proxy-landing-backend/tts/${ttsPath}`
+      : '/api/proxy-landing-backend/tts';
+    return NextResponse.rewrite(ttsUrl);
   }
 
   // Landing publique sur resas.iahome.fr
@@ -1026,33 +1194,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // App Favoris (proxy interne iframe → service :3004)
+  // Favoris / Karakeep : plus d’embed iahome.fr — redirection vers le sous-domaine dédié
   if (
     isIahomeMainHost(host) &&
     (pathname === '/favoris/embed' || pathname.startsWith('/favoris/embed/'))
   ) {
-    const url = request.nextUrl.clone();
     const subPath =
-      pathname === '/favoris/embed'
+      pathname === '/favoris/embed' || pathname === '/favoris/embed/'
         ? ''
         : pathname.slice('/favoris/embed/'.length);
-    url.pathname = subPath
-      ? `/api/proxy-favoris/${subPath}`
-      : '/api/proxy-favoris';
-    return NextResponse.rewrite(url);
-  }
-
-  // API du dashboard Favoris embarqué dans IAHome
-  if (
-    isIahomeMainHost(host) &&
-    (pathname === '/api/auth/validate' ||
-      pathname === '/api/sync' ||
-      pathname === '/api/chat')
-  ) {
-    const url = request.nextUrl.clone();
-    const subPath = pathname.slice('/api/'.length);
-    url.pathname = `/api/proxy-favoris-api/${subPath}`;
-    return NextResponse.rewrite(url);
+    const dest = new URL(subPath ? `/${subPath}` : '/', 'https://favoris.iahome.fr');
+    dest.search = request.nextUrl.search;
+    return NextResponse.redirect(dest, 308);
   }
 
   // App Réveil Intelligent (proxy interne iframe → service :7891)
@@ -1375,6 +1528,10 @@ export const config = {
     '/sitemap.xml',
     '/robots.txt',
     '/_next/:path*',
+    '/karakeep-assets/:path*',
+    // Karakeep tRPC : procédures en /api/trpc/foo.bar (point dans l’URL → exclues du matcher général)
+    '/api/trpc',
+    '/api/trpc/:path*',
     // Proxies embed + assets PsiTransfer/Photobooth (extensions .css/.js exclues par la règle ci-dessous)
     '/psitransfer/embed/:path*',
     '/photobooth/embed/:path*',

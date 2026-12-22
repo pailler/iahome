@@ -255,7 +255,11 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
       return '/images/photo-vivante.jpg';
     }
     
-    if (titleLower.includes('photo') || titleLower.includes('image')) {
+    if (
+      (titleLower.includes('photo') || titleLower.includes('image')) &&
+      idLower !== 'favoris' &&
+      !titleLower.includes('favoris')
+    ) {
       return '/images/iaphoto.jpg';
     }
     
@@ -310,6 +314,19 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
 
     if (idLower === 'cv-generator' || titleLower.includes('générateur de cv') || titleLower.includes('cv ia')) {
       return '/images/cv-generator.svg';
+    }
+
+    if (
+      idLower === 'favoris' ||
+      titleLower.includes('favoris') ||
+      titleLower.includes('gestion de favoris') ||
+      titleLower.includes('signets')
+    ) {
+      return '/images/favoris.jpg';
+    }
+
+    if (imageUrl && imageUrl.startsWith('/')) {
+      return imageUrl;
     }
     
     // Image par défaut pour tous les autres modules
@@ -439,6 +456,13 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
 
   // Vérifier si c'est le module Photobooth (mariage, événement)
   const isPhotobooth = module.title.toLowerCase().includes('photobooth') || module.title.toLowerCase().includes('photo booth') || module.id === 'photobooth';
+
+  const isFavoris =
+    module.id === 'favoris' ||
+    module.title.toLowerCase().includes('favoris') ||
+    module.title.toLowerCase().includes('gestion de favoris') ||
+    module.title.toLowerCase().includes('signets');
+
   const displayTitle = getPhotoboothModuleDisplayTitle(module);
 
   // Vote en ligne (outil événement, même famille que Photobooth)
@@ -542,7 +566,11 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
                                   ? '/images/resas-system.svg'
                                   : isCvGenerator
                                     ? '/images/cv-generator.svg'
-                                : '/images/animagine-xl.jpg';
+                                    : isFavoris
+                                      ? '/images/favoris.jpg'
+                                      : typeof module.image_url === 'string' && module.image_url.trim().startsWith('/')
+                                        ? module.image_url.trim()
+                                        : '/images/animagine-xl.jpg';
 
     // Déterminer les badges selon le type de module (style Claid.ai : badge violet "New")
     const getBadgeLabel = () => {
@@ -554,17 +582,21 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
     const badge = getBadgeLabel();
     
     return (
-      <div className={`bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 group ${isVote ? 'ring-2 ring-indigo-400/45' : ''} ${isReveilIntelligent ? 'ring-2 ring-violet-400/45' : ''} ${isResasSystem ? 'ring-2 ring-purple-400/45' : ''}`}>
+      <div className={`bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 group ${isVote ? 'ring-2 ring-indigo-400/45' : ''} ${isReveilIntelligent ? 'ring-2 ring-violet-400/45' : ''} ${isResasSystem ? 'ring-2 ring-purple-400/45' : ''} ${isFavoris ? 'ring-2 ring-amber-300/60' : ''}`}>
         <Link href={`/card/${moduleSlug}`} prefetch={false} className="block">
           {/* Zone visuelle - style Claid.ai avec image illustrative */}
-          <div className="relative h-56 overflow-hidden bg-gray-50">
+          <div
+            className={`relative h-56 overflow-hidden ${isFavoris ? 'bg-gradient-to-br from-violet-900 via-indigo-950 to-slate-900' : 'bg-gray-50'}`}
+          >
             {/* Image de fond - style Claid.ai (images dédiées par module, sinon animagine-xl.jpg) */}
             <img 
               src={claidImageSrc}
               alt={displayTitle}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               style={{ 
-                filter: 'brightness(1.1) contrast(1.05) saturate(1.05)',
+                filter: isFavoris
+                  ? 'brightness(1.05) contrast(1.08) saturate(1.1)'
+                  : 'brightness(1.1) contrast(1.05) saturate(1.05)',
                 opacity: 1
               }}
               loading="lazy"
@@ -574,10 +606,15 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
                 e.currentTarget.style.display = 'none';
                 const container = e.currentTarget.parentElement;
                 if (container) {
-                  container.style.background = 'linear-gradient(135deg, #ec4899 0%, #f43f5e 25%, #a855f7 50%, #6366f1 100%)';
+                  container.style.background = isFavoris
+                    ? 'linear-gradient(135deg, #5b21b6 0%, #7c3aed 40%, #f59e0b 100%)'
+                    : 'linear-gradient(135deg, #ec4899 0%, #f43f5e 25%, #a855f7 50%, #6366f1 100%)';
                 }
               }}
             />
+            {isFavoris && (
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-violet-950/50 via-transparent to-amber-500/10" />
+            )}
           </div>
         </Link>
 
@@ -606,6 +643,8 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
                 ? 'Réservation de matériels, calendrier en temps réel, notifications et suivi des emprunts et retours.'
                 : isSentinelleNumerique
                 ? "Cybersécurité personnelle et processus de fin de vie numérique: audit sécurité, plan de transmission et actions post-événement."
+                : isFavoris
+                  ? 'Tableau de bord personnel de liens synchronisé avec votre compte, classé par catégories avec assistant IA.'
                 : (module.subtitle || module.description)}
             </p>
           </Link>

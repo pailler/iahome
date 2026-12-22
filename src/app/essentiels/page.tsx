@@ -26,6 +26,8 @@ const ESSENTIAL_OFFER_NOTES: Record<string, string> = {
   vote: 'Un accompagnement est utile pour préparer le scrutin, les participants et le partage par QR code.',
   'resas-system': 'La mise en place peut être guidée selon le matériel, les règles et les utilisateurs.',
   qrcodes: 'IAHome peut préparer un QR code dynamique et son support physique personnalisé.',
+  favoris:
+    'Centralisez vos liens utiles : tableau de bord synchronisé avec votre compte IAHome (jeton d’accès).',
   photobooth: 'Prestation adaptée aux mariages et événements : personnalisation, galerie et mise en service.',
   'home-assistant': 'Les ressources sont accessibles directement ; l’expertise avancée est assurée avec un partenaire spécialisé.',
 };
@@ -59,6 +61,7 @@ export default function Essentiels() {
   const essentialModules = [
     'librespeed',
     'metube',
+    'favoris',
     'psitransfer',
     'qrcodes',
     'pdf',
@@ -225,6 +228,23 @@ export default function Essentiels() {
           ];
         }
 
+        if (!listHasId('favoris')) {
+          essentialModulesData = [
+            {
+              id: 'favoris',
+              title: 'Favoris IAHome',
+              subtitle: 'Dashboard personnel de liens et signets',
+              description:
+                'Classez vos liens par catégories, recherchez une ressource et retrouvez votre session Karakeep avec votre compte IAHome.',
+              category: 'OUTILS QUOTIDIEN',
+              price: 10,
+              url: '/card/favoris',
+              image_url: '/images/favoris.jpg',
+            },
+            ...essentialModulesData,
+          ];
+        }
+
         if (!listHasId('resas-system')) {
           essentialModulesData = [
             ...essentialModulesData,
@@ -245,6 +265,7 @@ export default function Essentiels() {
           const id = String(m.id ?? '').trim().toLowerCase();
           if (id === 'vote') return { ...m, url: '/card/vote' };
           if (id === 'reveil-intelligent') return { ...m, url: '/card/reveil' };
+          if (id === 'favoris') return { ...m, url: '/card/favoris' };
           return m;
         });
 

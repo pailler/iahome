@@ -24,6 +24,9 @@ export function rewriteCvGeneratorHtmlForPublicHost(html: string): string {
   modified = modified.replace(/https?:\/\/127\.0\.0\.1:3003\//g, '/');
   modified = modified.replace(/https?:\/\/cv\.iahome\.fr\//g, '/');
 
+  modified = modified.replace(/(src|href)="\/_next\//g, '$1="/api/proxy-cv-generator/_next/');
+  modified = modified.replace(/(src|href)="\/images\//g, '$1="/api/proxy-cv-generator/images/');
+
   if (/<head[^>]*>/i.test(modified) && !/<base href="/i.test(modified)) {
     modified = modified.replace(/<head([^>]*)>/i, `<head$1><base href="/">`);
   }

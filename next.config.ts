@@ -580,23 +580,120 @@ const nextConfig: NextConfig = {
     const cvGeneratorHosts = ['cv.iahome.fr', 'www.cv.iahome.fr'];
     const cvGeneratorAssetRewrites = cvGeneratorHosts.flatMap((host) => [
       {
+        source: '/favicon.ico',
+        has: [{ type: 'host' as const, value: host }],
+        destination: '/favicon.ico',
+      },
+    ]);
+
+    const landingBackendHosts: Array<{ host: string; key: string }> = [
+      { host: 'animaginexl.iahome.fr', key: 'animaginexl' },
+      { host: 'www.animaginexl.iahome.fr', key: 'animaginexl' },
+      { host: 'birefnet.iahome.fr', key: 'birefnet' },
+      { host: 'www.birefnet.iahome.fr', key: 'birefnet' },
+      { host: 'florence2.iahome.fr', key: 'florence2' },
+      { host: 'www.florence2.iahome.fr', key: 'florence2' },
+      { host: 'photomaker.iahome.fr', key: 'photomaker' },
+      { host: 'www.photomaker.iahome.fr', key: 'photomaker' },
+      { host: 'musetalk.iahome.fr', key: 'musetalk' },
+      { host: 'www.musetalk.iahome.fr', key: 'musetalk' },
+      { host: 'photo-vivante.iahome.fr', key: 'photo-vivante' },
+      { host: 'www.photo-vivante.iahome.fr', key: 'photo-vivante' },
+      { host: 'tts.iahome.fr', key: 'tts' },
+      { host: 'www.tts.iahome.fr', key: 'tts' },
+      { host: 'librespeed.iahome.fr', key: 'librespeed' },
+      { host: 'www.librespeed.iahome.fr', key: 'librespeed' },
+      { host: 'whisper.iahome.fr', key: 'whisper' },
+      { host: 'www.whisper.iahome.fr', key: 'whisper' },
+      { host: 'comfyui.iahome.fr', key: 'comfyui' },
+      { host: 'www.comfyui.iahome.fr', key: 'comfyui' },
+      { host: 'cogstudio.iahome.fr', key: 'cogstudio' },
+      { host: 'www.cogstudio.iahome.fr', key: 'cogstudio' },
+      { host: 'meeting-reports.iahome.fr', key: 'meeting-reports' },
+      { host: 'www.meeting-reports.iahome.fr', key: 'meeting-reports' },
+      { host: 'prompt-generator.iahome.fr', key: 'prompt-generator' },
+      { host: 'www.prompt-generator.iahome.fr', key: 'prompt-generator' },
+      { host: 'voice-isolation.iahome.fr', key: 'voice-isolation' },
+      { host: 'www.voice-isolation.iahome.fr', key: 'voice-isolation' },
+      { host: 'vote.iahome.fr', key: 'vote' },
+      { host: 'www.vote.iahome.fr', key: 'vote' },
+      { host: 'pdf.iahome.fr', key: 'pdf' },
+      { host: 'www.pdf.iahome.fr', key: 'pdf' },
+    ];
+    const landingBackendAssetRewrites = landingBackendHosts.flatMap(({ host, key }) => {
+      if (key === 'vote') {
+        return [
+          {
+            source: '/vote.html',
+            has: [{ type: 'host' as const, value: host }],
+            destination: '/api/proxy-landing-backend/vote/vote.html',
+          },
+          {
+            source: '/admin.html',
+            has: [{ type: 'host' as const, value: host }],
+            destination: '/api/proxy-landing-backend/vote/admin.html',
+          },
+          {
+            source: '/results.html',
+            has: [{ type: 'host' as const, value: host }],
+            destination: '/api/proxy-landing-backend/vote/results.html',
+          },
+        ];
+      }
+      return [
+        {
+          source: '/:path*.:ext',
+          has: [
+            { type: 'host' as const, value: host },
+            { type: 'cookie' as const, key: 'iahome_gate' },
+          ],
+          destination: `/api/proxy-landing-backend/${key}/:path*.:ext`,
+        },
+      ];
+    });
+
+    // Karakeep (favoris) : éviter que le _next de IAHome écrase CSS/JS (.css ignorés par le matcher middleware)
+    const favorisHosts = ['favoris.iahome.fr', 'www.favoris.iahome.fr'];
+    const favorisKarakeepAssetRewrites = favorisHosts.flatMap((host) => [
+      {
         source: '/_next/:path*',
         has: [{ type: 'host' as const, value: host }],
-        destination: '/api/proxy-cv-generator/_next/:path*',
-      },
-      {
-        source: '/images/:path*',
-        has: [{ type: 'host' as const, value: host }],
-        destination: '/api/proxy-cv-generator/images/:path*',
+        destination: '/karakeep-assets/:path*',
       },
       {
         source: '/favicon.ico',
         has: [{ type: 'host' as const, value: host }],
-        destination: '/api/proxy-cv-generator/favicon.ico',
+        destination: '/api/proxy-favoris/favicon.ico',
+      },
+      {
+        source: '/favicon.svg',
+        has: [{ type: 'host' as const, value: host }],
+        destination: '/api/proxy-favoris/favicon.svg',
+      },
+      {
+        source: '/apple-icon.png',
+        has: [{ type: 'host' as const, value: host }],
+        destination: '/api/proxy-favoris/apple-icon.png',
+      },
+      {
+        source: '/manifest.webmanifest',
+        has: [{ type: 'host' as const, value: host }],
+        destination: '/api/proxy-favoris/manifest.webmanifest',
+      },
+      {
+        source: '/icons/:path*',
+        has: [{ type: 'host' as const, value: host }],
+        destination: '/api/proxy-favoris/icons/:path*',
       },
     ]);
 
-    return [
+    return {
+      beforeFiles: [
+        ...favorisKarakeepAssetRewrites,
+        ...cvGeneratorAssetRewrites,
+      ],
+      afterFiles: [
+      ...landingBackendAssetRewrites,
       {
         source: '/fonts/:path*',
         destination: '/fonts/:path*',
@@ -667,11 +764,11 @@ const nextConfig: NextConfig = {
         destination: '/api/proxy-metube-socket',
       },
       ...psitransferAssetRewrites,
-      ...cvGeneratorAssetRewrites,
       // Éviter 502 sur favicon / apple-touch-icon si les fichiers manquent (iahome.fr uniquement)
       { source: '/favicon.ico', destination: '/iahome-logo.svg' },
       { source: '/apple-touch-icon.png', destination: '/iahome-logo.svg' },
-    ];
+      ],
+    };
   },
 };
 

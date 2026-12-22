@@ -24,7 +24,7 @@ const STATIC_MODULES: Record<string, CardModuleData> = {
     subtitle: 'Dashboard personnel de liens, catégories et assistant IA',
     description:
       'Centralisez vos liens utiles dans un dashboard privé synchronisé avec votre compte IAHome. Organisez vos favoris par catégories et retrouvez-les rapidement.',
-    category: 'PRODUCTIVITY',
+    category: 'OUTILS QUOTIDIEN',
     price: 10,
     image_url: '/images/favoris.jpg',
   },

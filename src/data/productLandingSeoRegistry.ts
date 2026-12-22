@@ -16,32 +16,13 @@ import { reveilLandingSeo } from '@/data/reveil-landing-seo';
 import { ruinedFooocusLandingSeo } from '@/data/ruinedfooocus-landing-seo';
 import { stableDiffusionLandingSeo } from '@/data/stablediffusion-landing-seo';
 import { ttsLandingSeo } from '@/data/tts-landing-seo';
+import { getProductLandingByKey } from '@/data/productLandingCatalog';
 import { getSubdomainSeoManifest, SUBDOMAIN_LANDING_KEYS, type SubdomainLandingKey } from '@/data/subdomainSeoManifest';
 import { getToolSeoManifest } from '@/data/toolSeoManifest';
 import type { AppSeoLandingInput } from '@/utils/appSeoLandingExample';
+import { buildFallbackProductLandingSeo } from '@/utils/productLandingSeoFallback';
 
-const SUBDOMAIN_TOOL_SLUG: Record<SubdomainLandingKey, string> = {
-  photobooth: 'photobooth',
-  'code-learning': 'code-learning',
-  psitransfer: 'psitransfer',
-  metube: 'metube',
-  ruinedfooocus: 'ruinedfooocus',
-  'resas-system': 'resas-system',
-  'apprendre-autrement': 'apprendre-autrement',
-  reveil: 'reveil',
-  stablediffusion: 'stablediffusion',
-  'detecteur-ia': 'ai-detector',
-  favoris: 'favoris',
-  tts: 'tts',
-  pdf: 'pdf',
-  administration: 'administration',
-  birefnet: 'birefnet',
-  florence2: 'florence-2',
-  homeassistant: 'home-assistant',
-  qrcodes: 'qrcodes',
-};
-
-const LANDING_SEO_BY_KEY: Record<SubdomainLandingKey, AppSeoLandingInput> = {
+const LANDING_SEO_BY_KEY: Partial<Record<SubdomainLandingKey, AppSeoLandingInput>> = {
   photobooth: photoboothLandingSeo,
   'code-learning': codeLearningLandingSeo,
   psitransfer: psitransferLandingSeo,
@@ -64,9 +45,15 @@ const LANDING_SEO_BY_KEY: Record<SubdomainLandingKey, AppSeoLandingInput> = {
 
 /** Données SEO landing enrichies (FAQ, image OG) pour un sous-domaine *.iahome.fr. */
 export function getProductLandingSeo(key: SubdomainLandingKey): AppSeoLandingInput {
-  const base = LANDING_SEO_BY_KEY[key];
+  const fallback = buildFallbackProductLandingSeo(key);
+  const base = LANDING_SEO_BY_KEY[key] ?? fallback;
+  if (!base) {
+    throw new Error(`SEO landing introuvable pour ${key}`);
+  }
   const manifest = getSubdomainSeoManifest(key);
-  const tool = getToolSeoManifest(SUBDOMAIN_TOOL_SLUG[key]);
+  const entry = getProductLandingByKey(key);
+  const toolSlug = entry?.slug === 'reveil' ? 'reveil-intelligent' : (entry?.slug ?? key);
+  const tool = getToolSeoManifest(toolSlug);
 
   return {
     ...base,

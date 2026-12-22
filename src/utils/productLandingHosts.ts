@@ -285,8 +285,13 @@ export const QRCODES_CARD_URL = 'https://iahome.fr/card/qrcodes';
 
 export const FAVORIS_PUBLIC_ORIGIN = 'https://favoris.iahome.fr';
 export const FAVORIS_LANDING_URL = FAVORIS_PUBLIC_ORIGIN;
-export const FAVORIS_APP_URL = 'https://favoris.iahome.fr';
+/** Point d’entrée Karakeep après jeton module (signets). */
+export const FAVORIS_KARAKEEP_BOOKMARKS_PATH = '/dashboard/bookmarks';
+export const FAVORIS_KARAKEEP_ENTRY_URL = `${FAVORIS_PUBLIC_ORIGIN}${FAVORIS_KARAKEEP_BOOKMARKS_PATH}`;
+export const FAVORIS_APP_URL = FAVORIS_KARAKEEP_ENTRY_URL;
 export const FAVORIS_CARD_URL = 'https://iahome.fr/card/favoris';
+/** Fiche produit + ouverture auto des signets avec jeton module. */
+export const FAVORIS_CARD_OPEN_BOOKMARKS_URL = `${FAVORIS_CARD_URL}?openBookmarks=1`;
 
 export const TTS_PUBLIC_ORIGIN = 'https://tts.iahome.fr';
 export const TTS_LANDING_URL = TTS_PUBLIC_ORIGIN;
@@ -327,50 +332,7 @@ export const HOMEASSISTANT_CARD_URL = 'https://iahome.fr/card/home-assistant';
 
 
 /** Hôtes landing produit sans chrome IAHome global */
-
-export const PRODUCT_LANDING_PUBLIC_HOSTS = [
-
-  ...CODE_LEARNING_PUBLIC_HOSTS,
-
-  ...PHOTOBOOTH_PUBLIC_HOSTS,
-
-  ...PSITRANSFER_PUBLIC_HOSTS,
-
-  ...METUBE_PUBLIC_HOSTS,
-
-  ...RUINEDFOOOCUS_PUBLIC_HOSTS,
-
-  ...RESAS_SYSTEM_PUBLIC_HOSTS,
-
-  ...APPRENDRE_AUTREMENT_PUBLIC_HOSTS,
-
-  ...CV_GENERATOR_PUBLIC_HOSTS,
-
-  ...REVEIL_PUBLIC_HOSTS,
-
-  ...STABLEDIFFUSION_PUBLIC_HOSTS,
-
-  ...DETECTEUR_IA_PUBLIC_HOSTS,
-
-  ...QRCODES_PUBLIC_HOSTS,
-
-  ...FAVORIS_PUBLIC_HOSTS,
-
-  ...TTS_PUBLIC_HOSTS,
-
-  ...PDF_PUBLIC_HOSTS,
-
-  ...ADMINISTRATION_PUBLIC_HOSTS,
-
-  ...ANIMAGINEXL_PUBLIC_HOSTS,
-
-  ...BIREFNET_PUBLIC_HOSTS,
-
-  ...FLORENCE2_PUBLIC_HOSTS,
-
-  ...HOMEASSISTANT_PUBLIC_HOSTS,
-
-] as const;
+export { PRODUCT_LANDING_HOSTS as PRODUCT_LANDING_PUBLIC_HOSTS } from '@/data/productLandingCatalog';
 
 
 

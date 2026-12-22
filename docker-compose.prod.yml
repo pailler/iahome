@@ -26,6 +26,8 @@ services:
     volumes:
       - ./logs:/app/logs
       - /etc/localtime:/etc/localtime:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - iahome-network
     healthcheck:

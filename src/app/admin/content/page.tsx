@@ -29,6 +29,7 @@ interface LandingResult {
   statusCode: number;
   responseTime: number;
   isCloudflareError: boolean;
+  errorKind?: 'reseau' | 'synthese';
   errorMessage?: string;
 }
 
@@ -445,6 +446,16 @@ export default function AdminContent() {
                           {landing.isCloudflareError && (
                             <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-orange-100 text-orange-800">
                               Cloudflare
+                            </span>
+                          )}
+                          {landing.errorKind === 'reseau' && (
+                            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-red-100 text-red-800">
+                              Erreur réseau
+                            </span>
+                          )}
+                          {landing.errorKind === 'synthese' && (
+                            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-amber-100 text-amber-800">
+                              Erreur synthèse
                             </span>
                           )}
                         </div>

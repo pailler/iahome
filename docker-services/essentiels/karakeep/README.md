@@ -35,9 +35,11 @@ docker compose -f docker-compose.prod.yml up -d iahome-app
 1. Fiche [https://iahome.fr/card/favoris](https://iahome.fr/card/favoris) → bouton d’accès (token module `favoris`).
 2. Passage par `https://iahome.fr/favoris?token=…` (validation).
 3. Redirection `https://favoris.iahome.fr/?token=…` → cookie de session gate → **Karakeep**.
-4. Premier usage : créer un compte local Karakeep (auth interne Karakeep / NextAuth).
+4. **Synchronisation compte** : après le jeton IAHome, `/iahome/session` provisionne ou connecte automatiquement l’utilisateur Karakeep (même e-mail IAHome, mot de passe dérivé côté serveur — l’utilisateur n’a pas à s’inscrire sur `/signin`).
 
 Sans token IAHome valide, seule la landing SEO `/` est publique ; le reste redirige vers la fiche produit.
+
+Optionnel : `KARAKEEP_IAHOME_BRIDGE_SECRET` sur `iahome-app` (sinon repli sur `JWT_SECRET`) pour le hash des mots de passe pont.
 
 ## Vérification
 
