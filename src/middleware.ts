@@ -45,11 +45,15 @@ import {
 } from '@/utils/productLandingHosts';
 import { handleCatalogProductLanding } from '@/utils/productLandingMiddleware';
 import {
+  isHostWithoutSiteChrome,
+  isProductLandingNextAssetPath,
+} from '@/utils/siteChrome';
+import {
   FAVORIS_GATE_MAX_AGE_SEC,
   FAVORIS_IAHOME_GATE_COOKIE,
   FAVORIS_KARAKEEP_BIND_COOKIE,
   hasFavorisIahomeGate,
-  isKarakeepSessionSyncedWithGate,
+  isKarakeepSessionLinkedToIahomeUser,
   issueFavorisGateToken,
   readFavorisGatePayload,
   validateFavorisModuleTokenDetailed,
@@ -75,6 +79,18 @@ export async function middleware(request: NextRequest) {
   const hostname = request.headers.get('host') || '';
   const xForwardedHost = request.headers.get('x-forwarded-host') || '';
   const host = resolveRequestHost(request);
+
+  // Ne pas proxyfier /_next/* vers les backends Docker — sinon landings sans CSS.
+  if (isProductLandingNextAssetPath(pathname) && isHostWithoutSiteChrome(host)) {
+    if (isFavorisPublicHost(host)) {
+      const favorisGateForAssets = request.cookies.get(FAVORIS_IAHOME_GATE_COOKIE)?.value;
+      if (!(await hasFavorisIahomeGate(favorisGateForAssets))) {
+        return NextResponse.next();
+      }
+    } else {
+      return NextResponse.next();
+    }
+  }
 
   const catalogLanding = handleCatalogProductLanding(request, host, pathname);
   if (catalogLanding) {
@@ -264,9 +280,9 @@ export async function middleware(request: NextRequest) {
     const gateUser = await readFavorisGatePayload(gateCookieValue);
     const tokenParam = request.nextUrl.searchParams.get('token');
     const favorisCookieHeader = request.headers.get('cookie');
-    const karakeepSynced =
+    const karakeepLinked =
       gateUser && gateCookieValue !== '1'
-        ? await isKarakeepSessionSyncedWithGate(
+        ? await isKarakeepSessionLinkedToIahomeUser(
             gateUser,
             favorisCookieHeader,
             bindCookieValue
@@ -343,9 +359,29 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith('/sign-up/');
 
     if (gateCookie && needsKarakeepLogin) {
-      if (gateUser && gateCookieValue !== '1' && !karakeepSynced) {
+      if (gateUser && gateCookieValue !== '1' && !karakeepLinked) {
         return favorisEstablishRedirect(FAVORIS_KARAKEEP_BOOKMARKS_PATH);
       }
+    }
+
+    if (
+      gateCookieValue === '1' &&
+      !pathname.startsWith('/api/') &&
+      pathname !== '/sitemap.xml' &&
+      pathname !== '/robots.txt'
+    ) {
+      const legacy = NextResponse.redirect(
+        new URL(FAVORIS_CARD_OPEN_BOOKMARKS_URL),
+        302
+      );
+      legacy.cookies.set(FAVORIS_IAHOME_GATE_COOKIE, '', {
+        maxAge: 0,
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/',
+      });
+      return legacy;
     }
 
     const isLandingRoot = pathname === '/' || pathname === '';
@@ -371,7 +407,7 @@ export async function middleware(request: NextRequest) {
       gateCookie &&
       gateUser &&
       gateCookieValue !== '1' &&
-      !karakeepSynced
+      !karakeepLinked
     ) {
       return favorisEstablishRedirect(FAVORIS_KARAKEEP_BOOKMARKS_PATH);
     }
@@ -382,7 +418,7 @@ export async function middleware(request: NextRequest) {
       gateCookie &&
       gateUser &&
       gateCookieValue !== '1' &&
-      !karakeepSynced
+      !karakeepLinked
     ) {
       const returnTo =
         pathname && pathname !== '/' && pathname !== ''
@@ -802,7 +838,15 @@ export async function middleware(request: NextRequest) {
       if (token) {
         const url = request.nextUrl.clone();
         url.pathname = '/api/proxy-landing-backend/tts';
-        return NextResponse.rewrite(url);
+        const response = NextResponse.rewrite(url);
+        response.cookies.set('iahome_gate', '1', {
+          maxAge: 60 * 60 * 24,
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          path: '/',
+        });
+        return response;
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/tts';

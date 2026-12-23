@@ -78,8 +78,9 @@ ingress:
       tcpKeepAlive: 30s
 
   # QR Codes - Correction du port
+  # QR Codes : Next.js sert la landing sur / et proxyfie l'app (:7006)
   - hostname: qrcodes.iahome.fr
-    service: http://192.168.1.58:7006
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: qrcodes.iahome.fr
       noTLSVerify: true
@@ -88,13 +89,13 @@ ingress:
   # LibreSpeed - Protection via Cloudflare Workers (ne bloque pas les fonctionnalités)
   # Le Worker vérifie uniquement la requête principale, les ressources passent directement
   - hostname: librespeed.iahome.fr
-    service: http://192.168.1.58:8085
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: librespeed.iahome.fr
       noTLSVerify: true
       
   - hostname: whisper.iahome.fr
-    service: http://192.168.1.58:8093
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: whisper.iahome.fr
       noTLSVerify: true
@@ -123,16 +124,16 @@ ingress:
       httpHostHeader: www.metube.iahome.fr
       noTLSVerify: true
       
-  # PDF - Comme Metube et PsiTransfer (routage direct vers le service)
+  # PDF+ : landing SEO via Next.js, proxy Stirling (:8086) après auth
   - hostname: pdf.iahome.fr
-    service: http://192.168.1.58:8086
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: pdf.iahome.fr
       noTLSVerify: true
 
-  # Apps Gradio - PhotoMaker, BiRefNet, Animagine XL, Florence-2
+  # Landings SEO → Next.js :3000 (proxy Gradio / backends via middleware)
   - hostname: photomaker.iahome.fr
-    service: http://192.168.1.58:7881
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: photomaker.iahome.fr
       noTLSVerify: true
@@ -140,7 +141,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: birefnet.iahome.fr
-    service: http://192.168.1.58:7882
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: birefnet.iahome.fr
       noTLSVerify: true
@@ -148,7 +149,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: musetalk.iahome.fr
-    service: http://192.168.1.58:7886
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: musetalk.iahome.fr
       noTLSVerify: true
@@ -156,7 +157,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: animaginexl.iahome.fr
-    service: http://192.168.1.58:7883
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: animaginexl.iahome.fr
       noTLSVerify: true
@@ -164,7 +165,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: florence2.iahome.fr
-    service: http://192.168.1.58:7884
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: florence2.iahome.fr
       noTLSVerify: true
@@ -172,7 +173,7 @@ ingress:
       tcpKeepAlive: 30s
 
   - hostname: photo-vivante.iahome.fr
-    service: http://192.168.1.58:7887
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: photo-vivante.iahome.fr
       noTLSVerify: true
@@ -198,7 +199,7 @@ ingress:
       
   # Stability Matrix (PC local 192.168.1.58 — apps sur 127.0.0.1 + portproxy LAN)
   - hostname: comfyui.iahome.fr
-    service: http://192.168.1.58:8188
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: comfyui.iahome.fr
       noTLSVerify: true
@@ -223,7 +224,7 @@ ingress:
       tcpKeepAlive: 30s
       
   - hostname: cogstudio.iahome.fr
-    service: http://192.168.1.58:8080
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: cogstudio.iahome.fr
       noTLSVerify: true
@@ -232,7 +233,7 @@ ingress:
 
   # Meeting Reports
   - hostname: meeting-reports.iahome.fr
-    service: http://192.168.1.58:3050
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: meeting-reports.iahome.fr
       noTLSVerify: true
@@ -244,9 +245,41 @@ ingress:
       httpHostHeader: hunyuan3d.iahome.fr
       noTLSVerify: true
 
-  # Home Assistant (ressources statiques codes-ha sur :8123)
+  - hostname: hi3dgen.iahome.fr
+    service: http://192.168.1.58:3000
+    originRequest:
+      httpHostHeader: hi3dgen.iahome.fr
+      noTLSVerify: true
+      connectTimeout: 60s
+      tcpKeepAlive: 30s
+
+  - hostname: sentinelle-numerique.iahome.fr
+    service: http://192.168.1.58:3000
+    originRequest:
+      httpHostHeader: sentinelle-numerique.iahome.fr
+      noTLSVerify: true
+      connectTimeout: 60s
+      tcpKeepAlive: 30s
+
+  - hostname: favoris.iahome.fr
+    service: http://192.168.1.58:3000
+    originRequest:
+      httpHostHeader: favoris.iahome.fr
+      noTLSVerify: true
+      connectTimeout: 60s
+      tcpKeepAlive: 30s
+
+  - hostname: administration.iahome.fr
+    service: http://192.168.1.58:3000
+    originRequest:
+      httpHostHeader: administration.iahome.fr
+      noTLSVerify: true
+      connectTimeout: 60s
+      tcpKeepAlive: 30s
+
+  # Home Assistant : Next.js (landing + proxy embed → :8123)
   - hostname: homeassistant.iahome.fr
-    service: http://192.168.1.58:8123
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: homeassistant.iahome.fr
       noTLSVerify: true
@@ -390,7 +423,7 @@ ingress:
 
   # Prompt Generator
   - hostname: prompt-generator.iahome.fr
-    service: http://192.168.1.58:3002
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: prompt-generator.iahome.fr
       noTLSVerify: true
@@ -410,7 +443,7 @@ ingress:
 
   # Voice Isolation (Isolation Vocale)
   - hostname: voice-isolation.iahome.fr
-    service: http://192.168.1.58:8100
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: voice-isolation.iahome.fr
       noTLSVerify: true
@@ -420,7 +453,7 @@ ingress:
 
   # TTS (Synthèse vocale XTTS v2)
   - hostname: tts.iahome.fr
-    service: http://192.168.1.58:8101
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: tts.iahome.fr
       noTLSVerify: true
@@ -430,7 +463,7 @@ ingress:
 
   # Vote en ligne
   - hostname: vote.iahome.fr
-    service: http://192.168.1.58:7890
+    service: http://192.168.1.58:3000
     originRequest:
       httpHostHeader: vote.iahome.fr
       noTLSVerify: true

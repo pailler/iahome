@@ -1,4 +1,9 @@
 import { createHmac } from 'node:crypto';
+import {
+  karakeepBridgeDisplayName,
+  karakeepBridgeEmailForUserId,
+} from '@/utils/favorisKarakeepAccount';
+import { hasKarakeepSessionCookie } from '@/utils/favorisKarakeepGate.edge';
 
 const KARAKEEP_PUBLIC_ORIGIN = 'https://favoris.iahome.fr';
 
@@ -16,16 +21,8 @@ export function karakeepAccountFromIahome(userId: string, userEmail?: string | n
   password: string;
 } {
   const normalizedId = userId.trim();
-  const email =
-    userEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail.trim())
-      ? userEmail.trim().toLowerCase()
-      : `user-${normalizedId.replace(/[^a-zA-Z0-9-]/g, '')}@users.iahome.fr`;
-
-  const localPart = email.split('@')[0] || 'IAHome';
-  const name =
-    localPart.length >= 2
-      ? localPart.charAt(0).toUpperCase() + localPart.slice(1)
-      : 'Utilisateur IAHome';
+  const email = karakeepBridgeEmailForUserId(normalizedId);
+  const name = karakeepBridgeDisplayName(normalizedId, userEmail);
 
   const password = `${createHmac('sha256', bridgeSecret())
     .update(`karakeep:${normalizedId}`)
@@ -57,11 +54,6 @@ async function karakeepAuthPost(
   });
 }
 
-export function hasKarakeepSessionCookie(cookieHeader: string | null): boolean {
-  if (!cookieHeader) return false;
-  return /better-auth\.session_token=/.test(cookieHeader);
-}
-
 function collectSetCookies(response: Response): string[] {
   const setCookies =
     typeof response.headers.getSetCookie === 'function'
@@ -74,30 +66,7 @@ function collectSetCookies(response: Response): string[] {
   return setCookies;
 }
 
-/** Session Better Auth Karakeep courante (via cookies navigateur sur favoris.iahome.fr). */
-export async function fetchKarakeepSessionEmail(
-  cookieHeader: string | null
-): Promise<string | null> {
-  if (!cookieHeader || !hasKarakeepSessionCookie(cookieHeader)) return null;
-  try {
-    const response = await fetch(`${karakeepInternalBase()}/api/auth/get-session`, {
-      method: 'GET',
-      headers: {
-        cookie: cookieHeader,
-        origin: KARAKEEP_PUBLIC_ORIGIN,
-        referer: `${KARAKEEP_PUBLIC_ORIGIN}/`,
-      },
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { user?: { email?: string } };
-    const email = data?.user?.email;
-    if (typeof email !== 'string' || !email) return null;
-    return email.trim().toLowerCase();
-  } catch {
-    return null;
-  }
-}
+export { fetchKarakeepSessionEmail } from '@/utils/favorisKarakeepSessionFetch';
 
 /** Déconnecte Karakeep côté serveur (avant d’attacher un autre compte IAHome). */
 export async function signOutKarakeepSession(

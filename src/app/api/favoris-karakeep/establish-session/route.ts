@@ -12,7 +12,7 @@ import {
   FAVORIS_IAHOME_GATE_COOKIE,
   FAVORIS_KARAKEEP_BIND_COOKIE,
   favorisKarakeepBindCookieOptions,
-  isKarakeepSessionSyncedWithGate,
+  isKarakeepSessionLinkedToIahomeUser,
   issueFavorisKarakeepBindToken,
   readFavorisGatePayload,
 } from '@/utils/favorisKarakeepGate';
@@ -43,16 +43,13 @@ export async function GET(request: NextRequest) {
   const expectedEmail = expectedAccount.email.toLowerCase();
   const sessionEmail = await fetchKarakeepSessionEmail(cookieHeader);
 
-  const alreadySynced = await isKarakeepSessionSyncedWithGate(
+  const alreadyLinked = await isKarakeepSessionLinkedToIahomeUser(
     gate,
     cookieHeader,
     bindRaw
   );
 
-  if (
-    alreadySynced &&
-    sessionEmail === expectedEmail
-  ) {
+  if (alreadyLinked && sessionEmail === expectedEmail) {
     return NextResponse.redirect(new URL(returnTo, FAVORIS_ORIGIN));
   }
 

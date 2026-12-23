@@ -1,4 +1,6 @@
+import { karakeepBridgeEmailForUserId } from '@/utils/favorisKarakeepAccount';
 import { hasKarakeepSessionCookie } from '@/utils/favorisKarakeepGate.edge';
+import { fetchKarakeepSessionEmail } from '@/utils/favorisKarakeepSessionFetch';
 
 export const FAVORIS_IAHOME_GATE_COOKIE = 'favoris_iahome_gate';
 /** Lie la session Better Auth Karakeep au userId IAHome qui l’a établie (évite le mélange de comptes). */
@@ -192,7 +194,7 @@ export async function readFavorisKarakeepBindUserId(
   return typeof userId === 'string' && userId ? userId : null;
 }
 
-/** Gate IAHome + cookie Karakeep + cookie de liaison → même utilisateur. */
+/** Gate IAHome + cookie Karakeep + cookie de liaison → même userId IAHome. */
 export async function isKarakeepSessionSyncedWithGate(
   gate: FavorisGatePayload | null,
   cookieHeader: string | null,
@@ -202,6 +204,27 @@ export async function isKarakeepSessionSyncedWithGate(
   if (!hasKarakeepSessionCookie(cookieHeader)) return false;
   const boundUserId = await readFavorisKarakeepBindUserId(bindCookieValue);
   return boundUserId === gate.userId;
+}
+
+/**
+ * Liaison complète pour l’option A : bind + session Karakeep + email dérivé du userId.
+ * Si get-session est indisponible, on fait confiance au bind (évite les boucles).
+ */
+export async function isKarakeepSessionLinkedToIahomeUser(
+  gate: FavorisGatePayload | null,
+  cookieHeader: string | null,
+  bindCookieValue: string | undefined
+): Promise<boolean> {
+  if (!(await isKarakeepSessionSyncedWithGate(gate, cookieHeader, bindCookieValue))) {
+    return false;
+  }
+  if (!gate?.userId) return false;
+
+  const sessionEmail = await fetchKarakeepSessionEmail(cookieHeader);
+  if (!sessionEmail) return true;
+
+  const expected = karakeepBridgeEmailForUserId(gate.userId).toLowerCase();
+  return sessionEmail === expected;
 }
 
 export function favorisKarakeepBindCookieOptions(maxAge = FAVORIS_GATE_MAX_AGE_SEC) {

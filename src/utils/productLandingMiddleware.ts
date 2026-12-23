@@ -4,6 +4,7 @@ import {
   resolveProductLandingBackend,
   type ProductLandingCatalogEntry,
 } from '@/data/productLandingCatalog';
+import { isProductLandingNextAssetPath } from '@/utils/siteChrome';
 
 const DEDICATED_LANDING_HOSTS = new Set([
   'code-learning.iahome.fr',
@@ -36,11 +37,37 @@ const DEDICATED_LANDING_HOSTS = new Set([
   'www.photobooth.iahome.fr',
   'cv.iahome.fr',
   'www.cv.iahome.fr',
+  'tts.iahome.fr',
+  'www.tts.iahome.fr',
+  'photomaker.iahome.fr',
+  'www.photomaker.iahome.fr',
+  'birefnet.iahome.fr',
+  'www.birefnet.iahome.fr',
+  'florence2.iahome.fr',
+  'www.florence2.iahome.fr',
+  'animaginexl.iahome.fr',
+  'www.animaginexl.iahome.fr',
 ]);
 
 function isPublicBackendPath(entry: ProductLandingCatalogEntry, pathname: string): boolean {
   return (entry.publicPathPrefixes ?? []).some(
     (prefix) => pathname === prefix || pathname.startsWith(prefix)
+  );
+}
+
+/** Assets Gradio / SPA servis par le backend après ouverture via ?token= sur /. */
+function isProxiedBackendAssetPath(pathname: string): boolean {
+  const lower = pathname.toLowerCase();
+  return (
+    lower.startsWith('/assets/') ||
+    lower.startsWith('/static/') ||
+    lower.startsWith('/file=') ||
+    lower.startsWith('/file/') ||
+    lower.startsWith('/queue/') ||
+    lower.startsWith('/gradio_api/') ||
+    lower.startsWith('/uploadprogress') ||
+    lower.startsWith('/app/') ||
+    /\.(js|mjs|css|map|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|ico|wasm)(\?|$)/.test(lower)
   );
 }
 
@@ -69,6 +96,8 @@ export function handleCatalogProductLanding(
 
   const entry = getProductLandingByHost(host);
   if (!entry) return null;
+
+  if (isProductLandingNextAssetPath(pathname)) return null;
 
   if (pathname === '/sitemap.xml') {
     const url = request.nextUrl.clone();
@@ -118,6 +147,9 @@ export function handleCatalogProductLanding(
 
   if (hasBackend && (isAuthed || isPublicPath || !isRoot)) {
     if (!isAuthed && !isPublicPath) {
+      if (isProxiedBackendAssetPath(pathname)) {
+        return rewriteBackend(request, entry.landingKey, pathname);
+      }
       return rewriteLanding(request, entry.landingKey);
     }
     return rewriteBackend(request, entry.landingKey, pathname);

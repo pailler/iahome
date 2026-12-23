@@ -45,3 +45,17 @@ export function shouldHideSiteChrome(
 ): boolean {
   return isHostWithoutSiteChrome(host) || isPathWithoutSiteChrome(pathname);
 }
+
+/** Assets Next.js requis par les landings servies sur *.iahome.fr (CSS Tailwind, images, polices). */
+export function isProductLandingNextAssetPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return (
+    pathname.startsWith('/_next/static/') ||
+    pathname.startsWith('/_next/image') ||
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/fonts/') ||
+    pathname === '/favicon.ico' ||
+    pathname === '/iahome-logo.svg' ||
+    pathname.startsWith('/__nextjs_font/')
+  );
+}
