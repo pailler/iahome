@@ -9,10 +9,12 @@ services:
       - NODE_ENV=production
       - FAVORIS_INTERNAL_URL=http://karakeep-web:3000
       - IAHOME_INTERNAL_URL=http://iahome-app:3000
-      - RUINEDFOOOCUS_INTERNAL_URL=${RUINEDFOOOCUS_INTERNAL_URL:-http://matrix-stability:7870}
+      - STABLEDIFFUSION_INTERNAL_URL=${STABLEDIFFUSION_INTERNAL_URL:-http://host.docker.internal:7880}
+      - RUINEDFOOOCUS_INTERNAL_URL=${RUINEDFOOOCUS_INTERNAL_URL:-http://host.docker.internal:7870}
       # Hôte du conteneur « apprendre-autrement » (réseau Docker) — évite localhost:9001 depuis iahome-app
       - APPRENDRE_AUTREMENT_HTTP_HOST=apprendre-autrement
       - QRCODES_INTERNAL_URL=${QRCODES_INTERNAL_URL:-http://qrcodes-iahome:7006}
+      - TTS_INTERNAL_URL=${TTS_INTERNAL_URL:-http://host.docker.internal:8101}
       - PORT=3000
       - HOSTNAME=0.0.0.0
     # Fichier d'env sur l'hôte (à côté de ce docker-compose).
