@@ -43,11 +43,10 @@ export function rewriteRuinedFooocusPayload(body: string): string {
     const escaped = origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     out = out.replace(new RegExp(escaped, 'gi'), publicBase.replace(/\/$/, ''));
   }
-  // Config Gradio (/config) : sans ça api_prefix reste /gradio_api → hors proxy / mélange IAHome
-  out = out.replace(/"api_prefix"\s*:\s*"\/gradio_api"/g, `"api_prefix":"${root}/gradio_api"`);
+  // Gradio 6 : api_prefix doit rester /gradio_api ; root porte le sous-chemin (évite …/embed/ruinedfooocus/embed/…)
   out = out.replace(
     /"api_prefix"\s*:\s*"\/ruinedfooocus\/embed\/gradio_api"/g,
-    `"api_prefix":"${root}/gradio_api"`
+    '"/gradio_api"'
   );
   // Forcer root avec slash final (écrase toute variante)
   out = out.replace(
@@ -80,8 +79,16 @@ var r=${JSON.stringify(root)};
 var o=location.origin;
 var internals=${internalList};
 function already(u){return typeof u==="string"&&(u===r||u.indexOf(r+"/")===0||u.indexOf(o+r)===0);}
+function collapseDup(u){
+  if(typeof u!=="string")return u;
+  var dup=o+r+r,a=r+r;
+  while(u.indexOf(dup)>=0)u=u.split(dup).join(o+r);
+  while(u.indexOf(a)>=0)u=u.split(a).join(r);
+  return u;
+}
 function fix(u){
   if(typeof u!=="string"||!u)return u;
+  u=collapseDup(u);
   if(u.indexOf("data:")===0||u.indexOf("blob:")===0)return u;
   if(already(u))return u;
   for(var i=0;i<internals.length;i++){
@@ -101,15 +108,15 @@ function fix(u){
   if(u.indexOf("ws://")===0||u.indexOf("wss://")===0){
     try{var x=new URL(u);if(x.host===location.host&&x.pathname.indexOf(r)!==0){x.pathname=r+(x.pathname==="/"?"":x.pathname);return x.toString();}}catch(e){}
   }
-  return u;
+  return collapseDup(u);
 }
 function rewriteJson(t){
   if(typeof t!=="string")return t;
   if(t.indexOf("gradio_api")===-1&&t.indexOf("host.docker")===-1&&t.indexOf(":7870")===-1&&t.indexOf(o+"/")===-1&&t.indexOf('"root"')===-1)return t;
   var out=t;
   for(var i=0;i<internals.length;i++)out=out.split(internals[i]).join(o+r);
-  out=out.split('"api_prefix":"/gradio_api"').join('"api_prefix":"'+r+'/gradio_api"');
-  out=out.split('"api_prefix": "/gradio_api"').join('"api_prefix":"'+r+'/gradio_api"');
+  out=out.split('"api_prefix":"'+r+'/gradio_api"').join('"api_prefix":"/gradio_api"');
+  out=out.split('"api_prefix": "'+r+'/gradio_api"').join('"api_prefix":"/gradio_api"');
   out=out.split('"root":"'+o+'"').join('"root":"'+o+r+'/"');
   out=out.split('"root": "'+o+'"').join('"root":"'+o+r+'/"');
   out=out.split('"root":"'+o+'/"').join('"root":"'+o+r+'/"');
@@ -173,8 +180,15 @@ document.addEventListener("click",function(ev){
 
   let out = rewriteRuinedFooocusPayload(html);
 
-  out = out.replace(/"api_prefix"\s*:\s*"\/gradio_api"/g, `"api_prefix":"${root}/gradio_api"`);
+  out = out.replace(
+    /"api_prefix"\s*:\s*"\/ruinedfooocus\/embed\/gradio_api"/g,
+    '"/gradio_api"'
+  );
   out = out.replace(/"root"\s*:\s*"https?:\/\/[^"]+"/g, `"root":"${publicOrigin}${root}/"`);
+  out = out.replace(
+    /\/ruinedfooocus\/embed\/ruinedfooocus\/embed\//gi,
+    `${root}/`
+  );
   out = out.replace(
     /https?:\/\/(?:iahome\.fr|www\.iahome\.fr)\/gradio_api/gi,
     `${publicOrigin}${root}/gradio_api`
