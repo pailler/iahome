@@ -1,0 +1,2337 @@
+{
+  "title": "Ecranmural",
+  "path": "ecranmural",
+  "icon": "mdi:monitor-screenshot",
+  "type": "sections",
+  "subview": false,
+  "theme": "Caule Dark Aqua",
+  "max_columns": 4,
+  "sections": [
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:banner-card",
+              "background": "url(\"/local/photos/meteo.jpg\")",
+              "heading": "METEO",
+              "link": "/lovelace/meteo",
+              "row_size": 4,
+              "entities": [
+                {
+                  "entity": "sensor.le_chesnay_cloud_cover",
+                  "name": "Nuageux"
+                },
+                {
+                  "entity": "sensor.le_chesnay_rain_chance",
+                  "name": "Chance pluie"
+                },
+                {
+                  "entity": "sensor.le_chesnay_rain_today",
+                  "name": "Pluie tombée"
+                },
+                {
+                  "entity": "sensor.78_weather_alert",
+                  "name": "Vigilance"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card .heading {\n  font-size: 1.55em;\n  font-weight: 800 !important;\n.heading {\n"
+              },
+              "color": "white !important; }"
+            },
+            {
+              "type": "custom:weather-radar-card",
+              "map_style": "Custom",
+              "zoom_level": 9,
+              "static_map": false,
+              "show_marker": true,
+              "show_scale": true,
+              "show_zoom": true,
+              "show_playback": true,
+              "show_range": true,
+              "square_map": true,
+              "show_recenter": true,
+              "extra_labels": false,
+              "data_source": "RainViewer-Original",
+              "card_title": "Météo locale",
+              "markers": [
+                {
+                  "entity": "zone.home"
+                }
+              ],
+              "carto_api_key": "cb1_5ani_1_7d08dd3f4ae97e4f5723c8f7",
+              "custom_tile_url": "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ani_1_7d08dd3f4ae97e4f5723c8f7",
+              "custom_tile_attribution": "© CARTO © OpenStreetMap contributors | Radar: RainViewer",
+              "custom_tile_theme": "light",
+              "past_minutes": 60,
+              "card_mod": {
+                "style": "ha-card {\n  min-height: min(72vh, 920px);\n  margin: 4px 0 8px;\n}\nha-card #map,\nha-card .map-container {\n  min-height: min(64vh, 820px) !important;\n}\n.leaflet-container, #map, .map-container, canvas {\n  touch-action: none !important;\n}\n"
+              },
+              "center_latitude": 48.8566,
+              "center_longitude": 2.3522
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "entity": "sensor.le_chesnay_next_rain",
+                  "state_not": "unknown"
+                }
+              ],
+              "card": {
+                "type": "custom:meteofrance-weather-card",
+                "entity": "weather.le_chesnay",
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:      #ffffff    ;\n  color: var(--primary-color);\n}\nha-card {\n  color: black;\n}\n"
+                },
+                "number_of_forecasts": "5",
+                "details": false,
+                "rainForecastEntity": "sensor.le_chesnay_next_rain",
+                "current": false,
+                "alert_forecast": false,
+                "forecast": false,
+                "foreground": "blue"
+              }
+            },
+            {
+              "type": "custom:weather-chart-card",
+              "entity": "weather.le_chesnay",
+              "show_main": true,
+              "show_temperature": true,
+              "show_current_condition": true,
+              "show_attributes": true,
+              "show_time": true,
+              "show_time_seconds": true,
+              "show_day": true,
+              "show_date": true,
+              "show_humidity": true,
+              "show_pressure": true,
+              "show_wind_direction": true,
+              "show_wind_speed": true,
+              "show_sun": true,
+              "show_feels_like": false,
+              "show_dew_point": false,
+              "show_wind_gust_speed": false,
+              "show_visibility": false,
+              "show_last_changed": true,
+              "use_12hour_format": false,
+              "icons_size": "34",
+              "animated_icons": true,
+              "icon_style": "style2",
+              "forecast": {
+                "precipitation_type": "rainfall",
+                "show_probability": false,
+                "labels_font_size": "11",
+                "precip_bar_size": "100",
+                "style": "style1",
+                "show_wind_forecast": true,
+                "condition_icons": true,
+                "round_temp": false,
+                "type": "daily",
+                "number_of_forecasts": "0",
+                "disable_animation": false
+              },
+              "units": {
+                "pressure": "",
+                "speed": ""
+              },
+              "current_temp_size": "32",
+              "time_size": "26",
+              "uv": "sensor.le_chesnay_uv",
+              "day_date_size": "20",
+              "card_mod": {
+                "style": "ha-card {\n  --ha-card-background:     #3498db   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+              }
+            },
+            {
+              "type": "custom:lunar-phase-card",
+              "entity": "",
+              "12hr_format": false,
+              "calendar_modal": false,
+              "compact_view": false,
+              "default_card": "base",
+              "hide_buttons": false,
+              "mile_unit": false,
+              "moon_position": "left",
+              "number_decimals": 2,
+              "selected_language": "fr",
+              "show_background": true,
+              "southern_hemisphere": false,
+              "use_custom": false,
+              "use_default": true,
+              "use_entity": false,
+              "graph_config": {
+                "graph_type": "default",
+                "y_ticks": false,
+                "x_ticks": false,
+                "show_time": true,
+                "show_current": true,
+                "show_highest": true,
+                "y_ticks_position": "left",
+                "y_ticks_step_size": 30,
+                "time_step_size": 30
+              },
+              "font_customize": {
+                "header_font_size": "x-large",
+                "header_font_style": "capitalize",
+                "header_font_color": "",
+                "label_font_size": "auto",
+                "label_font_style": "none",
+                "label_font_color": "",
+                "hide_label": false
+              },
+              "latitude": 48.82264642994285,
+              "longitude": 2.120168209075928,
+              "location": {
+                "city": "Le Chesnay-Rocquencourt",
+                "country": "France"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.orages_en_approche",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "type": "entities",
+                "entities": [
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_azimuth"
+                  },
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_counter"
+                  },
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_distance"
+                  }
+                ],
+                "title": "Orages alentours (-30kms)",
+                "state_color": "white",
+                "card_mod": {
+                  "style": "ha-card {\n  color: yellow;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.orages_en_approche",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "type": "custom:weather-radar-card",
+                "card_title": "Paris et alentours",
+                "show_marker": true,
+                "show_scale": true,
+                "show_range": true,
+                "show_playback": true,
+                "show_zoom": true,
+                "square_map": true,
+                "show_recenter": true,
+                "extra_labels": true
+              }
+            },
+            {
+              "integration": "atmo",
+              "location": "le_chesnay_rocquencourt",
+              "entity_prefix": "",
+              "entity_suffix": "",
+              "allergens": [
+                "allergy_risk",
+                "qualite_globale",
+                "ragweed",
+                "mugwort",
+                "alder",
+                "birch",
+                "grass",
+                "olive",
+                "pm25",
+                "pm10",
+                "ozone",
+                "no2",
+                "so2"
+              ],
+              "minimal": false,
+              "minimal_gap": 35,
+              "background_color": "",
+              "icon_size": "48",
+              "text_size_ratio": 1,
+              "show_text_allergen": true,
+              "show_value_text": true,
+              "show_value_numeric": false,
+              "show_value_numeric_in_circle": false,
+              "show_empty_days": false,
+              "debug": false,
+              "show_version": true,
+              "days_to_show": 2,
+              "days_relative": true,
+              "days_abbreviated": false,
+              "days_uppercase": false,
+              "days_boldfaced": false,
+              "pollen_threshold": 1,
+              "sort": "value_descending",
+              "allergy_risk_top": true,
+              "sort_pollution_block": true,
+              "pollution_block_position": "bottom",
+              "show_block_separator": false,
+              "allergens_abbreviated": false,
+              "link_to_sensors": true,
+              "date_locale": "fr",
+              "title": true,
+              "phrases": {
+                "full": {},
+                "short": {},
+                "levels": [],
+                "days": {},
+                "no_information": ""
+              },
+              "type": "custom:pollenprognos-card"
+            }
+          ]
+        }
+      ],
+      "column_span": 1
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:banner-card",
+              "background": "url(\"/local/photos/ampoules.jpg\")",
+              "heading": "ON/OFF",
+              "link": "/lovelace/lumieres",
+              "row_size": 4,
+              "card_mod": {
+                "style": "ha-card {\n  --ha-card-header-color: black;\n  color: black !important;\n  font-size: 0.65em;\n  font-weight: 90\n}\n.heading {\n  color: black !important;\n}\n"
+              }
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.musique_bose_4"
+            },
+            {
+              "square": false,
+              "columns": 3,
+              "type": "grid",
+              "cards": [
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.mode_defaut_lampe_de_chevet",
+                  "show_state": false,
+                  "icon": "mdi:floor-lamp-outline",
+                  "name": "Chevet",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.mode_defaut_lampe_du_dressing",
+                  "show_state": false,
+                  "icon": "mdi:light-flood-down",
+                  "name": "Dressing",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.mode_defaut_lampe_des_toilettes",
+                  "show_state": false,
+                  "icon": "mdi:light-recessed",
+                  "name": "Toilettes",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.mode_defaut_lampe_de_salle_de_bain",
+                  "show_state": false,
+                  "icon": "mdi:ceiling-light",
+                  "name": "SDB",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.mode_defaut_lampe_du_salon",
+                  "show_state": false,
+                  "icon": "mdi:outdoor-lamp",
+                  "name": "Salon",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "show_name": false,
+                  "show_icon": true,
+                  "type": "button",
+                  "entity": "scene.patio_mode_veilleuse",
+                  "show_state": false,
+                  "icon": "mdi:bulkhead-light",
+                  "name": "Patio (veilleuse)",
+                  "icon_height": "25px",
+                  "hold_action": {
+                    "action": "toggle"
+                  },
+                  "tap_action": {
+                    "action": "toggle"
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.wc",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "gradient",
+                    "use_state_color": true,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:light-recessed",
+                    "show": true,
+                    "show_spinner": true
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.salle_de_bain_lumiere_3",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "solid",
+                    "use_state_color": false,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:ceiling-light",
+                    "show": true,
+                    "show_spinner": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    }
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.salon_lumiere",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "solid",
+                    "use_state_color": false,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:outdoor-lamp",
+                    "show": true,
+                    "show_spinner": true
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.patio_lumiere_2",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "triangle",
+                    "use_state_color": true,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:bulkhead-light",
+                    "show": true,
+                    "show_spinner": true
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.dressing_lumiere",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "triangle",
+                    "use_state_color": true,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:light-flood-down",
+                    "show": true,
+                    "show_spinner": true
+                  }
+                },
+                {
+                  "type": "custom:slider-button-card",
+                  "entity": "light.chevet_lumiere",
+                  "slider": {
+                    "direction": "left-right",
+                    "background": "triangle",
+                    "use_state_color": true,
+                    "use_percentage_bg_opacity": false,
+                    "show_track": false,
+                    "toggle_on_click": false,
+                    "force_square": false
+                  },
+                  "show_name": true,
+                  "show_state": true,
+                  "compact": false,
+                  "icon": {
+                    "show": true,
+                    "use_state_color": true,
+                    "tap_action": {
+                      "action": "toggle"
+                    },
+                    "icon": ""
+                  },
+                  "action_button": {
+                    "mode": "custom",
+                    "icon": "mdi:floor-lamp-outline",
+                    "show": true,
+                    "show_spinner": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "light.wc",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Toilettes allumées !",
+                "icon": "mdi:light-recessed",
+                "tap_action": {
+                  "action": "custom"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "light.salon_lumiere",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Lampe du salon allumée !",
+                "icon": "mdi:outdoor-lamp",
+                "hold_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "light.salle_de_bain_lumiere_3",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Salle de bain allumée !",
+                "icon": "mdi:ceiling-light",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "light.chevet_lumiere",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Chevet allumée  !",
+                "icon": "mdi:floor-lamp-outline",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "light.dressing_lumiere",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Dressing allumée !",
+                "icon": "mdi:light-flood-down",
+                "tap_action": {
+                  "action": "call-service",
+                  "service": "input_boolean.turn_off"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "person.regis_pailler",
+                  "name": "Régis",
+                  "icon": "mdi:account",
+                  "layout": "horizontal",
+                  "primary_info": "name",
+                  "secondary_info": "state",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(0, 150, 255, 0.2);\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-alarm-control-panel-card",
+                  "entity": "alarm_control_panel.alarmo",
+                  "name": "Alarme",
+                  "states": [
+                    "armed_home",
+                    "armed_away",
+                    "disarmed",
+                    "armed_night",
+                    "armed_vacation",
+                    "armed_custom_bypass"
+                  ],
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(255, 165, 0, 0.2);\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "{{ expand('group.portes_fenetres') | selectattr('state','eq','on') | list | count }} ouvert(s)\n",
+                  "secondary": "Portes/Fenêtres ouvertes",
+                  "icon": "mdi:door-open",
+                  "icon_color": "{% if expand('group.portes_fenetres') | selectattr('state','eq','on') | list | count > 0 %}\n  red\n{% else %}\n  green\n{% endif %}\n",
+                  "layout": "horizontal",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "entity": "binary_sensor.capteur_distance_porte_fenetre_ouverture_2",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.2);\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "{{ states.light | selectattr('state', 'eq', 'on') | list | count }} allumée(s)\n",
+                  "secondary": "Lumières actuellement actives",
+                  "icon": "mdi:lightbulb-on",
+                  "icon_color": "{% if states.light | selectattr('state', 'eq', 'on') | list | count > 0 %}\n  amber\n{% else %}\n  grey\n{% endif %}\n",
+                  "layout": "horizontal",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(255, 193, 7, 0.2);\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "{{ states.sensor\n  | selectattr('attributes.device_class', 'defined')\n  | selectattr('attributes.device_class', 'eq', 'battery')\n  | selectattr('state', 'match', '^[0-9]+$')\n  | selectattr('state', 'int') | selectattr('state', 'lt', 20)\n  | list | count }} appareil(s)\n",
+                  "secondary": "Batterie faible (< 20%)",
+                  "icon": "mdi:battery-alert",
+                  "icon_color": "{% if states.sensor\n  | selectattr('attributes.device_class', 'defined')\n  | selectattr('attributes.device_class', 'eq', 'battery')\n  | selectattr('state', 'match', '^[0-9]+$')\n  | selectattr('state', 'int') | selectattr('state', 'lt', 20)\n  | list | count > 0 %}\n  red\n{% else %}\n  green\n{% endif %}\n",
+                  "layout": "horizontal",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.2);\n}\n"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "{% set rooms = [\n  states('sensor.netatmo_temperature') | float,\n] %} {{ (rooms | sum / rooms | count) | round(1) }} °C\n",
+                  "secondary": "Température moyenne",
+                  "icon": "mdi:thermometer",
+                  "icon_color": "blue",
+                  "layout": "horizontal",
+                  "card_mod": {
+                    "style": "ha-card {\n  border-radius: 16px;\n  box-shadow: var(--ha-card-box-shadow);\n  margin-bottom: 8px;\n  transition: all 0.3s ease;\n}\nha-card:hover {\n  transform: scale(1.015);\n  box-shadow: 0 4px 20px rgba(0, 123, 255, 0.2);\n}\n"
+                  }
+                }
+              ]
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "toggle"
+              },
+              "entity": "button.pc_pailler_veilleprolongee",
+              "name": "Ordi en veille"
+            }
+          ]
+        }
+      ],
+      "column_span": 1
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:banner-card",
+              "background": "url(\"/local/photos/nas.png\")",
+              "heading": "SURVEILLANCE",
+              "link": "/lovelace/nas",
+              "row_size": 4,
+              "entities": [
+                {
+                  "entity": "sensor.netatmo_temperature",
+                  "name": "Appart"
+                },
+                {
+                  "entity": "sensor.ds224_temperature",
+                  "name": "Serveur"
+                },
+                {
+                  "entity": "sensor.blitzortung_radar_orages_lightning_counter",
+                  "name": "Eclairs"
+                },
+                {
+                  "entity": "sensor.rasp5_utilisation_de_la_memoire",
+                  "name": "RAM Pi"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card .heading {\n  font-size: 1.65em;\n  font-weight: 800 !important;\n  .heading {\n"
+              },
+              "color": "white !important; }"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "chips": [
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.salle_de_bain_lumiere_3",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "name": "salle de bain",
+                    "icon": "mdi:ceiling-light",
+                    "double_tap_action": {
+                      "action": "none"
+                    },
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      },
+                      "data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.salon_lumiere",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "icon": "mdi:outdoor-lamp",
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      },
+                      "data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.patio_lumiere_2",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "entity": "light.patio",
+                    "icon": "mdi:bulkhead-light",
+                    "use_light_color": true,
+                    "name": "Patio"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.dressing_lumiere",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "icon": "mdi:light-flood-down",
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      },
+                      "data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "switch.espace_d_adam",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "icon": "mdi:account-plus",
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/adam-pailler",
+                        "ecran_id": "adam-pailler"
+                      },
+                      "data": {
+                        "path": "/lovelace/adam-pailler",
+                        "ecran_id": "adam-pailler"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.chevet_lumiere",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "icon": "mdi:floor-lamp-outline",
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      },
+                      "data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "light.wc",
+                      "state": "on"
+                    }
+                  ],
+                  "chip": {
+                    "type": "action",
+                    "icon": "mdi:light-recessed",
+                    "tap_action": {
+                      "action": "call-service",
+                      "service": "script.mural_naviguer_mur",
+                      "service_data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      },
+                      "data": {
+                        "path": "/lovelace/lumieres",
+                        "ecran_id": "lumieres"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "alarm_control_panel.alarmo",
+                      "state": "armed_night"
+                    }
+                  ],
+                  "chip": {
+                    "type": "alarm-control-panel",
+                    "entity": "alarm_control_panel.alarmo"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "alarm_control_panel.alarmo",
+                      "state": "triggered"
+                    }
+                  ],
+                  "chip": {
+                    "type": "alarm-control-panel",
+                    "entity": "alarm_control_panel.alarmo",
+                    "name": "Alarme !!",
+                    "content_info": "state"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "alarm_control_panel.alarmo",
+                      "state": "disarmed"
+                    }
+                  ],
+                  "chip": {
+                    "type": "alarm-control-panel",
+                    "entity": "alarm_control_panel.alarmo",
+                    "name": "Désactivée"
+                  }
+                }
+              ]
+            },
+            {
+              "square": true,
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "custom:button-card",
+                  "entity": "sensor.youtube_subscriber_count",
+                  "name": "Abonnés",
+                  "icon": "mdi:youtube",
+                  "show_state": true,
+                  "state": [
+                    {
+                      "value": "online",
+                      "color": "red"
+                    }
+                  ],
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#FF0000"
+                      },
+                      {
+                        "color": "white"
+                      },
+                      {
+                        "font-size": "28px"
+                      },
+                      {
+                        "padding": "2px"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "custom:button-card",
+                  "entity": "sensor.youtube_view_count",
+                  "name": "Vues",
+                  "icon": "mdi:youtube",
+                  "show_state": true,
+                  "state": [
+                    {
+                      "value": "online",
+                      "color": "red"
+                    }
+                  ],
+                  "styles": {
+                    "card": [
+                      {
+                        "background-color": "#FF0000"
+                      },
+                      {
+                        "color": "white"
+                      },
+                      {
+                        "font-size": "28px"
+                      },
+                      {
+                        "padding": "2px"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "columns": 2
+            },
+            {
+              "type": "horizontal-stack",
+              "cards": [
+                {
+                  "type": "gauge",
+                  "entity": "sensor.netatmo_humidity",
+                  "name": "Humidité",
+                  "needle": true,
+                  "min": 0,
+                  "max": 100,
+                  "severity": {
+                    "green": 40,
+                    "yellow": 60,
+                    "red": 70
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.netatmo_co2",
+                  "needle": true,
+                  "severity": {
+                    "green": 450,
+                    "yellow": 800,
+                    "red": 1500
+                  },
+                  "min": 0,
+                  "max": 3500,
+                  "name": "Taux de CO2"
+                }
+              ]
+            },
+            {
+              "type": "horizontal-stack",
+              "cards": [
+                {
+                  "type": "gauge",
+                  "entity": "sensor.ds224_utilisation_de_la_memoire_reelle",
+                  "name": "RAM NAS",
+                  "needle": true,
+                  "min": 0,
+                  "max": 100,
+                  "severity": {
+                    "green": 0,
+                    "yellow": 60,
+                    "red": 80
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.pc_pailler_utilisationmemoire",
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "yellow": 60,
+                    "red": 80
+                  },
+                  "min": 0,
+                  "max": 100,
+                  "name": "Ordinateur (CPU)"
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.rasp5_utilisation_de_la_memoire",
+                  "name": "Raspberry Pi",
+                  "min": 0,
+                  "max": 100,
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "yellow": 60,
+                    "red": 80
+                  }
+                }
+              ]
+            },
+            {
+              "type": "conditional",
+              "conditions": [],
+              "card": {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "state",
+                "sub_button": {
+                  "main": [],
+                  "bottom": []
+                },
+                "entity": "sensor.domaine_iwww_ahome_fr_statut",
+                "show_last_changed": true,
+                "show_last_updated": false,
+                "show_attribute": true,
+                "icon": "mdi:lan-connect",
+                "name": "Domaine Iahome.fr surveillé",
+                "tap_action": {
+                  "action": "url",
+                  "url_path": "https://iahome.fr"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [],
+              "card": {
+                "type": "custom:bubble-card",
+                "card_type": "button",
+                "button_type": "state",
+                "sub_button": {
+                  "main": [],
+                  "bottom": []
+                },
+                "entity": "sensor.domaine_regispailler_fr_url_surveillee",
+                "show_last_changed": true,
+                "show_last_updated": false,
+                "show_attribute": true,
+                "icon": "mdi:lan-connect",
+                "tap_action": {
+                  "action": "url",
+                  "url_path": "https://regispailler.fr"
+                },
+                "name": "Domaine regispailler.fr surveillé"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "device_tracker.mi",
+                  "state": "not_home"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Regis Pailler sorti (ou Wifi éteint)",
+                "icon": "mdi:logout",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "slide 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes slide {\n from { margin-right: 50%;}\n to { margin-right:0%;}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "switch.multiprise_poissons",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Poissons Adam allumés",
+                "icon": "mdi:fish",
+                "entity": "switch.multiprise_poissons",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "color": "red",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "flip 2s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes flip {\n   0% {transform: scaleX(1)}\n   49.99% {transform: scaleX(1)}\n   50% {transform: scaleX(-1)}\n   99.99% {transform: scaleX(-1)}\n   100% {transform: scaleX(-1)}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.prise_de_courant_courant",
+                  "state_not": "0.0"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "button",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "show_state": true,
+                "icon": "mdi:washing-machine",
+                "name": "Machine à laver en cours",
+                "icon_height": "60px",
+                "theme": "waves",
+                "styles": null
+              }
+            },
+            {
+              "type": "history-graph",
+              "entities": [
+                {
+                  "entity": "sensor.rasp5_cpu_thermal_1_temperature",
+                  "name": "Tc RPI5"
+                },
+                {
+                  "entity": "sensor.ds224_disque_1_temperature",
+                  "name": "Tc NAS Disque1"
+                },
+                {
+                  "entity": "sensor.ds224_disque_2_temperature",
+                  "name": "Tc NAS Disque2"
+                }
+              ],
+              "hours_to_show": 12,
+              "logarithmic_scale": false,
+              "card_mod": {
+                "style": "ha-card {\n  --ha-card-background:     white   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.brosse_a_dents_duree",
+                  "state_not": "0"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "button",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "entity": "sensor.brosse_a_dents_duree",
+                "icon": "fas:teeth-open",
+                "color": "red",
+                "show_state": false,
+                "name": "Brossage en cours",
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "custom:alarmo-card",
+              "entity": "alarm_control_panel.alarmo",
+              "name": "Alarme Intrusion",
+              "button_scale_actions": 1.5,
+              "button_scale_keypad": 1,
+              "use_clear_icon": true,
+              "keep_keypad_visible": false,
+              "states": {
+                "disarmed": {
+                  "hide": true,
+                  "button_label": "Désarmer",
+                  "state_label": "Désactivée"
+                }
+              },
+              "show_messages": true
+            },
+            {
+              "camera_view": "auto",
+              "type": "picture-glance",
+              "title": "Camera patio",
+              "image": "https://demo.home-assistant.io/stub_config/kitchen.png",
+              "entities": [
+                {
+                  "entity": "camera.192_168_1_13"
+                },
+                {
+                  "entity": "camera.192_168_1_38"
+                }
+              ],
+              "camera_image": "camera.www_video_surveillance_direct_com"
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "switch.multiprise_commutateur",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "type": "media-control",
+                "entity": "media_player.musique_bose",
+                "name": "Caster le son sur Bose"
+              }
+            }
+          ],
+          "grid_options": {
+            "columns": "full"
+          }
+        }
+      ],
+      "column_span": 1
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:banner-card",
+              "background": "url(\"/local/photos/nas.png\")",
+              "heading": "EVENEMENTS/ALERTES",
+              "link": "/lovelace/securite",
+              "row_size": 4,
+              "entities": [
+                {
+                  "entity": "sensor.nb_light_on",
+                  "name": "Light ON"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card .heading {\n  font-size: 1.55em;\n  font-weight: 800 !important;\n  .heading {\n"
+              },
+              "color": "white !important; }"
+            },
+            {
+              "type": "custom:meteoalarm-card",
+              "entities": [
+                {
+                  "entity": "sensor.78_weather_alert"
+                }
+              ],
+              "integration": "meteofrance",
+              "disable_swiper": false,
+              "hide_when_no_warning": true
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.prise_de_courant_courant",
+                  "state_not": "0.0"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Machine à laver en cours",
+                "icon": "mdi:washing-machine",
+                "entity": "light.lumiere_du_dressing_lumiere",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "slide 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes slide {\n from { margin-right: 50%;}\n to { margin-right:0%;}\n"
+              }
+            },
+            {
+              "type": "custom:weather-radar-card",
+              "map_style": "Custom",
+              "zoom_level": 6,
+              "static_map": false,
+              "show_marker": true,
+              "show_scale": true,
+              "show_zoom": true,
+              "show_playback": true,
+              "show_range": true,
+              "square_map": true,
+              "show_recenter": true,
+              "extra_labels": false,
+              "data_source": "RainViewer-Original",
+              "card_title": "Carte radar",
+              "markers": [
+                {
+                  "entity": "zone.home"
+                }
+              ],
+              "carto_api_key": "cb1_5ani_1_7d08dd3f4ae97e4f5723c8f7",
+              "custom_tile_url": "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ani_1_7d08dd3f4ae97e4f5723c8f7",
+              "custom_tile_attribution": "© CARTO © OpenStreetMap contributors | Radar: RainViewer",
+              "custom_tile_theme": "light"
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "above": 80,
+                  "below": 100,
+                  "entity": "sensor.pc_pailler_utilisationmemoire"
+                }
+              ],
+              "card": {
+                "type": "custom:apexcharts-card",
+                "chart_type": "donut",
+                "header": {
+                  "title": "Utilisation mémoire (RAM)",
+                  "show": true
+                },
+                "series": [
+                  {
+                    "name": "RAM utilisée",
+                    "entity": "sensor.pc_pailler_utilisationmemoire",
+                    "color": "#e74c3c"
+                  },
+                  {
+                    "name": "RAM libre",
+                    "entity": "sensor.pc_pailler_utilisationmemoire",
+                    "transform": "return 100 - x;",
+                    "color": "#2ecc71"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "switch.sonoff_10013e576c",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Fer à repasser allumé",
+                "icon": "mdi:iron",
+                "entity": "switch.10013e576c",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "action_button": {
+                  "mode": "custom"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: red;}\n  50% {color: yellow;}\n  to {color: red;}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.ups_charge_de_la_batterie",
+                  "state_not": "100"
+                }
+              ],
+              "card": {
+                "type": "gauge",
+                "entity": "sensor.ups_charge_de_la_batterie",
+                "needle": true,
+                "severity": {
+                  "green": 0,
+                  "yellow": 0,
+                  "red": 0
+                },
+                "name": "Batterie onduleur en recharge après coupure"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "automation.passer_la_lampe_du_patio_en_mode_police_quand_la_camera_detecte_un_mouvement",
+                  "state": "off"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Alertes désactivées si intrusion",
+                "icon": "mdi:alarm-note-off",
+                "entity": "automation.passer_la_lampe_du_patio_en_mode_police_quand_la_camera_detecte_un_mouvement",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "slide 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes slide {\n  from { margin-right: 50%;}\n  to { margin-right:0%;}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.arrosage_plantes",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "type": "custom:button-card",
+                "name": "Arroser les plantes",
+                "icon": "mdi:water-circle",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": [
+                        "rotating 3s infinite alternate"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "switch.capteur_frigo_commutateur",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Le frigo est ouvert !",
+                "icon": "mdi:fridge-alert",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "drop-shadow 5s infinite alternate"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes drop-shadow {\n  from { filter: drop-shadow(1.95rem 0 0 pink);}\n  to { filter: drop-shadow(0 0 0.95rem chartreuse);}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.quest_battery_level",
+                  "below": 40
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.smartphone_charger_type",
+                  "state_not": "ac"
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.quest_battery_level",
+                "vertical": false,
+                "hide_state": false,
+                "show_entity_picture": false,
+                "name": "Casque Oculus Quest 2 à charger",
+                "state_content": [
+                  "state",
+                  "last-changed"
+                ],
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.78_weather_alert",
+                  "state": "Jaune"
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.78_weather_alert",
+                "name": "Alerte météo",
+                "show_entity_picture": false,
+                "icon": "mdi:weather-lightning",
+                "color": "yellow",
+                "vertical": false,
+                "hide_state": true,
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: black;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.87_weather_alert",
+                  "state": "Jaune"
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.87_weather_alert",
+                "name": "Alerte météo à Bellac (Limousin)",
+                "show_entity_picture": false,
+                "icon": "mdi:weather-lightning",
+                "color": "yellow",
+                "vertical": false,
+                "hide_state": true,
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: black;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.sm_g950f_battery_level",
+                  "below": 30
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.sm_g950f_battery_level",
+                  "state_not": "ac"
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.sm_g950f_battery_level",
+                "vertical": false,
+                "hide_state": false,
+                "show_entity_picture": false,
+                "name": "Smartphone Samsung à charger",
+                "state_content": [
+                  "state",
+                  "last-changed"
+                ],
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.brosse_a_dents_batterie",
+                  "below": 20
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.brosse_a_dents_batterie",
+                  "state_not": "ac"
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.brosse_a_dents_batterie",
+                "vertical": false,
+                "hide_state": false,
+                "show_entity_picture": false,
+                "name": "Brosse à dents à charger",
+                "state_content": [
+                  "state",
+                  "last-changed"
+                ],
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.mi_battery_level",
+                  "below": 20
+                }
+              ],
+              "card": {
+                "type": "tile",
+                "entity": "sensor.mi_battery_level",
+                "vertical": false,
+                "hide_state": false,
+                "show_entity_picture": false,
+                "name": "Smartphone MI à charger",
+                "state_content": [
+                  "state",
+                  "last-changed"
+                ],
+                "card_mod": {
+                  "style": "ha-card {\n  --ha-card-background:     red   ;\n  color: var(--primary-color);\n}\nha-card {\n  color: white;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.paris_moon_illumination_fraction",
+                  "above": 99.99
+                }
+              ],
+              "card": {
+                "type": "custom:button-card",
+                "name": "Pleine lune",
+                "icon": "mdi:earth",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": [
+                        "rotating 3s infinite alternate"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.capteur_distance_chambre_ouverture_2",
+                  "state": "on"
+                },
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.temperature_exterieure_superieure_a_30_degres",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Fermer la fenêtre de la chambre (trop chaud)",
+                "icon": "mdi:door-open",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: blue;}\n  50% {color: red;}\n  to {color: blue;}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.taux_de_co2_critique",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Ouvrir les fenêtres !",
+                "icon": "mdi:molecule-co2",
+                "color": "red",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "flame 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes flame {\n  0% {filter: blur(0px);transform: translate3d(0%, 0, 0); opacity:1; }\n  50% {filter: blur(1px) ;transform: rotate(2deg) translate3d(1%, 0, 0); opacity:.60; }\n  100% {filter: blur(0px);transform:  rotate(-1deg) translate3d(0%, 1%, 0); opacity:1;}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.orages_en_approche",
+                  "state": "on"
+                }
+              ],
+              "card": {
+                "type": "entities",
+                "entities": [
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_azimuth"
+                  },
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_counter"
+                  },
+                  {
+                    "entity": "sensor.blitzortung_radar_orages_lightning_distance"
+                  }
+                ],
+                "title": "Orages alentours (-30kms)",
+                "state_color": "white",
+                "card_mod": {
+                  "style": "ha-card {\n  color: yellow;\n}\n"
+                }
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.capteur_distance_porte_fenetre_ouverture",
+                  "state": "on"
+                },
+                {
+                  "condition": "state",
+                  "entity": "weather.le_chesnay",
+                  "state": "rainy"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Fermer la porte-fenêtre (risque de pluie)",
+                "icon": "mdi:door-open",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: blue;}\n  50% {color: red;}\n  to {color: blue;}\n}\n"
+              }
+            },
+            {
+              "type": "horizontal-stack",
+              "cards": [
+                {
+                  "type": "gauge",
+                  "entity": "sensor.netatmo_temperature",
+                  "name": "Intérieur",
+                  "needle": true,
+                  "min": 0,
+                  "max": 50,
+                  "severity": {
+                    "green": 18,
+                    "yellow": 25,
+                    "red": 40
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.capteur_temperature_temperature",
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "yellow": 20,
+                    "red": 37
+                  },
+                  "min": 0,
+                  "max": 100,
+                  "name": "Temp bain"
+                }
+              ]
+            },
+            {
+              "initial_view": "listWeek",
+              "type": "calendar",
+              "entities": [
+                "calendar.regis_pailler",
+                "calendar.jours_feries_en_france",
+                "calendar.adam_pailler"
+              ],
+              "title": "RDV semaine"
+            },
+            {
+              "type": "custom:fullscreen-card"
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.capteur_distance_chambre_ouverture_2",
+                  "state": "on"
+                },
+                {
+                  "condition": "state",
+                  "entity": "weather.le_chesnay",
+                  "state": "rainy"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Fermer la fenêtre de la chambre (risque de pluie)",
+                "icon": "mdi:window-open-variant",
+                "entity": "binary_sensor.capteur_de_la_fenetre_de_la_chambre_ouverture_2",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: red;}\n  50% {color: yellow;}\n  to {color: red;}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.rasp5_running",
+                  "above": 4,
+                  "below": 1
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Le RPI est planté !",
+                "icon": "mdi:lan-connect",
+                "color": "red",
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "flame 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes flame {\n  0% {filter: blur(0px);transform: translate3d(0%, 0, 0); opacity:1; }\n  50% {filter: blur(1px) ;transform: rotate(2deg) translate3d(1%, 0, 0); opacity:.60; }\n  100% {filter: blur(0px);transform:  rotate(-1deg) translate3d(0%, 1%, 0); opacity:1;}\n}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "capteur_distance_cuisine",
+                  "state": "on"
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.le_chesnay_temperature_2",
+                  "state": "rainy"
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Fermer la fenêtre de la cuisine (risque de pluie)",
+                "icon": "mdi:window-open-variant",
+                "entity": "binary_sensor.capteur_de_la_fenetre_de_la_chambre_ouverture_2",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: red;}\n  50% {color: yellow;}\n  to {color: red;}\n"
+              }
+            },
+            {
+              "type": "conditional",
+              "conditions": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.vaultwarden_status_docker",
+                  "state": "unavailable"
+                },
+                {
+                  "condition": "or",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "sensor.vaultwarden_status_docker",
+                      "state": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "condition": "or",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "sensor.vaultwarden_status_docker",
+                      "state": "Exited (0)"
+                    }
+                  ]
+                }
+              ],
+              "card": {
+                "show_name": true,
+                "show_icon": true,
+                "type": "custom:button-card",
+                "name": "Le gestionnaire de mot de passe est inactif!",
+                "icon": "mdi:shield-lock",
+                "entity": "sensor.vaultwarden_status_docker",
+                "tap_action": {
+                  "action": "toggle"
+                },
+                "styles": {
+                  "icon": [
+                    {
+                      "animation": "icon-color 3s infinite"
+                    }
+                  ]
+                },
+                "extra_styles": "@keyframes icon-color {\n  from {color: red;}\n  50% {color: yellow;}\n  to {color: red;}\n"
+              }
+            }
+          ]
+        }
+      ],
+      "column_span": 1
+    }
+  ],
+  "cards": [
+    {
+      "type": "vertical-stack",
+      "title": "Mur — YouTube",
+      "cards": [
+        {
+          "type": "entities",
+          "show_header_toggle": false,
+          "entities": [
+            {
+              "entity": "input_text.mural_youtube_url",
+              "name": "URL YouTube (vidéo ou playlist)"
+            },
+            {
+              "entity": "input_boolean.mural_youtube_audio_bose",
+              "name": "Son sur la Bose (vidéo muette sur le mur)"
+            },
+            {
+              "type": "section",
+              "label": "Son écran mur (Pi HDMI)"
+            },
+            {
+              "entity": "sensor.mural_pi_hdmi_volume",
+              "name": "Pi — niveau actuel"
+            },
+            {
+              "entity": "input_number.mural_pi_hdmi_volume",
+              "name": "Pi — volume (curseur)"
+            },
+            {
+              "type": "button",
+              "name": "Pi — couper le son",
+              "icon": "mdi:volume-off",
+              "tap_action": {
+                "action": "call-service",
+                "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                "data": {
+                  "muted": true
+                }
+              }
+            },
+            {
+              "type": "button",
+              "name": "Pi — activer le son",
+              "icon": "mdi:volume-high",
+              "tap_action": {
+                "action": "call-service",
+                "service": "rest_command.rasp5_kiosk_set_pi_mute",
+                "data": {
+                  "muted": false
+                }
+              }
+            },
+            {
+              "type": "section",
+              "label": "Son Bose (Bluetooth depuis le Pi)"
+            },
+            {
+              "entity": "input_boolean.mural_pi_bluetooth_bose",
+              "name": "Son du mur sur la Bose (Bluetooth Pi)"
+            },
+            {
+              "entity": "sensor.mural_pi_bluetooth_volume",
+              "name": "Volume Bose — niveau réel (Pi)"
+            },
+            {
+              "entity": "input_number.mural_pi_bluetooth_volume",
+              "name": "Volume sur la Bose (routé depuis le Pi)",
+              "type": "custom:slider-entity-row",
+              "full_row": true
+            },
+            {
+              "type": "section",
+              "label": "Bose Chromecast (autre mode)"
+            },
+            {
+              "entity": "input_boolean.mural_youtube_audio_bose",
+              "name": "YouTube sur Bose via Chromecast (hors Bluetooth Pi)"
+            },
+            {
+              "entity": "sensor.mural_bose_volume",
+              "name": "Chromecast Bose (niveau)"
+            },
+            {
+              "entity": "input_number.mural_bose_volume",
+              "name": "Chromecast Bose (réglage)"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "name": "Afficher sur le mur",
+          "icon": "mdi:youtube",
+          "show_icon": true,
+          "tap_action": {
+            "action": "call-service",
+            "service": "script.mural_afficher_youtube_lovelace"
+          }
+        }
+      ]
+    }
+  ],
+  "card_mod": {
+    "style": "/* iahome-four-columns-v3 */\n:host,\nhui-view,\nhui-sections-view {\n  --column-min-width: calc((100% - 96px) / 4) !important;\n  --column-max-width: calc((100% - 96px) / 4) !important;\n}\n/* iahome-ecranmural-mur-nav-v1 */\n/* iahome-mur-header-visible-v1 */\n/* iahome-mur-kiosk-full-v1 */\n/* iahome-four-columns-v4-kiosk */\n:host,\nhui-view,\nhui-sections-view,\ndiv.layout {\n  --sections-max-columns: 4 !important;\n  --column-min-width: calc((100% - 96px) / 4) !important;\n  --column-max-width: calc((100% - 96px) / 4) !important;\n}\nhui-sections-view {\n  --column-min-width: calc((min(100%, 100vw) - 96px) / 4) !important;\n  --column-max-width: calc((min(100%, 100vw) - 96px) / 4) !important;\n}\n/* iahome-four-columns-brutal-v9 */\nhui-sections-view, hui-view {\n  --sections-max-columns: 4 !important;\n  --column-min-width: 293px !important;\n  --column-max-width: 293px !important;\n}\nhui-grid-section, hui-grid-card {\n  display: grid !important;\n  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;\n}\n"
+  }
+}
