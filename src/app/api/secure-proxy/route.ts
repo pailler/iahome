@@ -16,7 +16,6 @@ const APPLICATION_PORTS: { [key: string]: number } = {
   'comfyui': 8188,
   'meeting-reports': 3050,
   'ruinedfooocus': 7870,
-  'cogstudio': 8080,
   'hunyuan3d': 8888,
   'apprendre-autrement': 9001,
   'photomaker': 7881,
@@ -35,7 +34,6 @@ const APPLICATION_HOSTS: { [key: string]: string } = {
   'stablediffusion': '192.168.1.39',
   'comfyui': '192.168.1.39',
   'ruinedfooocus': '192.168.1.39',
-  'cogstudio': '192.168.1.39',
 };
 
 export async function GET(request: Request) {

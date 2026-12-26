@@ -35,7 +35,6 @@ function normalizeModuleId(moduleId: string): string {
     '7': 'stablediffusion',
     '8': 'ruinedfooocus',
     '10': 'comfyui',
-    '11': 'cogstudio',
     'animaginexl': 'animagine-xl',
     'animagine-xl': 'animagine-xl',
     'xhisper': 'whisper',

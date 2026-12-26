@@ -92,6 +92,14 @@ lists:
         out: mur_carte_windy
       - in: "windy"
         out: mur_carte_windy
+      - in: "la météo locale"
+        out: mur_carte_meteo_locale
+      - in: "météo locale"
+        out: mur_carte_meteo_locale
+      - in: "radar rain viewer"
+        out: mur_carte_meteo_locale
+      - in: "rain viewer"
+        out: mur_carte_meteo_locale
       - in: "la vigilance yvelines"
         out: mur_carte_vigilance_78
       - in: "vigilance 78"

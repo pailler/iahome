@@ -294,8 +294,7 @@ export default function AdminTokens() {
   });
 
   const getModuleIcon = (moduleName: string) => {
-    if (moduleName.includes('cogstudio') || 
-        moduleName.includes('stablediffusion') || moduleName.includes('ruinedfooocus')) {
+    if (moduleName.includes('stablediffusion') || moduleName.includes('ruinedfooocus')) {
       return '🤖';
     } else if (moduleName.includes('metube')) {
       return '📺';

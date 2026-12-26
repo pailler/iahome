@@ -12,7 +12,6 @@ export async function POST(request: NextRequest) {
       'stablediffusion': 100,
       'whisper': 100,
       'comfyui': 100,
-      'cogstudio': 100,
       'ruinedfooocus': 100,
       
       // MeTube et LibreSpeed : 10 tokens

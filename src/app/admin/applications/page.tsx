@@ -343,7 +343,7 @@ export default function AdminApplications() {
           ? FREE_UNLIMITED_ACCESS_LABEL
           : `${tokenCost} crédits par accès`;
         
-        if (moduleId.includes('cogstudio') || moduleId.includes('stablediffusion') || moduleId.includes('ruinedfooocus')) {
+        if (moduleId.includes('stablediffusion') || moduleId.includes('ruinedfooocus')) {
           estimatedRevenue = stats.totalUsage * tokenCost * 0.01;
           description = `Application d'intelligence artificielle pour la génération d'images. Coût: ${costLabel}, et utilisez l'application aussi longtemps que vous souhaitez.`;
         } else if (moduleId.includes('metube') || moduleId.includes('librespeed')) {
@@ -939,7 +939,7 @@ export default function AdminApplications() {
   };
 
   const getApplicationIcon = (appName: string) => {
-    if (appName.includes('cogstudio') || appName.includes('stablediffusion') || appName.includes('ruinedfooocus')) {
+    if (appName.includes('stablediffusion') || appName.includes('ruinedfooocus')) {
       return '🤖';
     } else if (appName.includes('metube')) {
       return '📺';

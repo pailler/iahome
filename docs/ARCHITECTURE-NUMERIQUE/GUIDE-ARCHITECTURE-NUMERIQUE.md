@@ -216,7 +216,7 @@ flowchart TB
 - **IP LAN** : `192.168.1.150`
 - **Tunnel Cloudflare** `iahome-new` (`cloudflare-active-config.yml`) — le connecteur tourne ici ; les routes `127.0.0.1` du YAML pointent donc ce PC
 - **Production iahome.fr** : conteneur Docker sur **`192.168.1.58:3000`** (hôte LAN dédié, image `iahome-app`) — c’est la cible du tunnel pour `iahome.fr` et la plupart des landings `:3000`
-- Apps **hors conteneur Next** selon le YAML : ComfyUI, CogStudio, whisper, librespeed, etc. sur **`.58`** ou **`.150`** (voir tableau tunnel)
+- Apps **hors conteneur Next** selon le YAML : ComfyUI, whisper, librespeed, etc. sur **`.58`** ou **`.150`** (voir tableau tunnel)
 - Dépôt Git et builds : `C:\Users\AAA\Documents\iahome` (`npm run build` puis `docker compose -f docker-compose.prod.yml …` sur l’hôte qui exécute Docker prod)
 - **Minecraft** public : route TCP tunnel → `192.168.1.150:25565`
 
@@ -731,7 +731,6 @@ Source : `cloudflare-active-config.yml`
 | `comfyui.iahome.fr` | `http://192.168.1.58:8188` |
 | `ruinedfooocus.iahome.fr` | `http://192.168.1.58:3000` |
 | `www.ruinedfooocus.iahome.fr` | `http://192.168.1.58:3000` |
-| `cogstudio.iahome.fr` | `http://192.168.1.58:8080` |
 | `meeting-reports.iahome.fr` | `http://192.168.1.58:3050` |
 | `hunyuan3d.iahome.fr` | `http://192.168.1.58:3000` |
 | `homeassistant.iahome.fr` | `http://192.168.1.58:8123` |
@@ -3165,7 +3164,7 @@ Documentation extended : `docs/FIX-N8N-502-*.md`, `docs/INSTALLATION-N8N-NAS.md`
 > **Ce tableau** : Fiche page iahome : URL, icône accès (public/auth/admin), rôle utilisateur, chemin fichier source Next.js ou `public/`.
 | | |
 |---|---|
-| **URL** | https://iahome.fr/card/{id} (ex. `/card/cogstudio`) |
+| **URL** | https://iahome.fr/card/{id} (ex. `/card/musetalk`) |
 | **Accès** | 🌐 Consultation · 🪙 Lancement application |
 | **Rôle** | Fiche produit générique pour les modules sans page dédiée |
 | **Modifier** | `src/app/card/[id]/page.tsx` |
@@ -3224,7 +3223,6 @@ Chaque fiche décrit une application, ses fonctionnalités et le bouton d’acc�
 | 7.3.26 | `/card/sentinelle-numerique` | Cybersécurité personnelle | iahome.fr/sentinelle-numerique |
 | 7.3.27 | `/card/code-learning` | Apprendre à coder (6–14 ans) | iahome.fr/code-learning |
 | 7.3.28 | `/card/administration` | Annuaire démarches France | iahome.fr/administration |
-| 7.3.29 | `/card/cogstudio` | Vidéo CogStudio | cogstudio.iahome.fr (via `[id]`) |
 
 **Modifier une fiche** : `src/app/card/{nom-module}/page.tsx`
 
@@ -3302,7 +3300,6 @@ Chaque fiche décrit une application, ses fonctionnalités et le bouton d’acc�
 | Meeting Reports | `/card/meeting-reports` | meeting-reports.iahome.fr | CR réunion IA | 100 |
 | Générateur prompts | `/card/prompt-generator` | prompt-generator.iahome.fr | Prompt engineering LLM | 100 |
 | Détecteur IA | `/card/ai-detector` | iahome.fr/ai-detector | Détection contenu IA | 100 |
-| CogStudio | `/card/cogstudio` | cogstudio.iahome.fr | Génération vidéo IA | 10 |
 
 **Ports / conteneurs** : voir ch. 02 § conteneurs Docker et sous-domaines tunnel ; détail hébergement par module dans [MODULES-IAHOME-CATALOGUE.md](./MODULES-IAHOME-CATALOGUE.md).
 

@@ -53,7 +53,6 @@ export const TOKEN_COSTS = {
   'psitransfer': 10,
   'pdf': 0,
   'meeting-reports': 100,
-  'cogstudio': 10,
   'code-learning': 0,
   'apprendre-autrement': 10,
   'administration': 0,

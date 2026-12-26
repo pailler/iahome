@@ -64,7 +64,6 @@ const AI_OFFER_LEVELS: Record<string, OfferLevel> = {
   comfyui: 'specialise',
   hunyuan3d: 'specialise',
   hi3dgen: 'specialise',
-  cogstudio: 'specialise',
 };
 
 const AI_OFFER_NOTES: Record<string, string> = {
@@ -86,7 +85,6 @@ const AI_OFFER_NOTES: Record<string, string> = {
   comfyui: 'IAHome peut préparer un workflow avancé et réutilisable pour votre besoin créatif.',
   hunyuan3d: 'Transformez une image en modèle 3D puis étudiez sa préparation pour le prototypage.',
   hi3dgen: 'Un projet peut aller de l’image source jusqu’au fichier 3D préparé pour impression.',
-  cogstudio: 'La réalisation combine scénario, génération, sélection des plans et préparation de la vidéo.',
 };
 
 /** Toujours affichés sur /applications (même si absents ou masqués en base). */
@@ -147,7 +145,7 @@ function getAiOfferLevel(module: { id?: unknown; title?: string }): OfferLevel {
   if (title.includes('générateurdecv') || title.includes('curriculum') || title.includes('cvia')) {
     return 'autonome';
   }
-  if (title.includes('comfy') || title.includes('3d') || title.includes('cogstudio')) return 'specialise';
+  if (title.includes('comfy') || title.includes('3d')) return 'specialise';
   if (
     title.includes('stable') ||
     title.includes('photomaker') ||

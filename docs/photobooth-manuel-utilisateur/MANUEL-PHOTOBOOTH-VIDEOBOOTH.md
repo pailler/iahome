@@ -211,7 +211,6 @@ Le **Photobooth / Videobooth** (chapitres 1 à 3) fait partie des **Essentiels**
 | **Meeting Reports** | [fiche](https://iahome.fr/card/meeting-reports) · [app](https://meeting-reports.iahome.fr) | **Comptes rendus de réunion** : transcription + résumé + actions extraites de l’audio/vidéo. | 100 |
 | **Générateur de prompts** | [fiche](https://iahome.fr/card/prompt-generator) · [app](https://prompt-generator.iahome.fr) | **Prompt engineering** pour ChatGPT et LLM (Zero-shot, Few-shot, Chain-of-Thought, multilingue). | 100 |
 | **Détecteur IA** | [fiche](https://iahome.fr/card/ai-detector) · [app](https://iahome.fr/ai-detector) | Analyse si un texte ou contenu est probablement **généré par IA**. | 100 |
-| **CogStudio** | [fiche](https://iahome.fr/card/cogstudio) · [app](https://cogstudio.iahome.fr) | **Génération vidéo IA** (CogVideo / CogStudio). | 10 |
 
 ---
 

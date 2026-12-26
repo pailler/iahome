@@ -165,7 +165,6 @@ export default function CardDetailPage({ initialModule }: CardInteractiveProps) 
         'meeting-reports': isDevelopment ? 'http://localhost:3050' : 'https://meeting-reports.iahome.fr',
         'ruinedfooocus': '/ruinedfooocus',
         '8': '/ruinedfooocus',
-        'cogstudio': 'https://cogstudio.iahome.fr',
         'home-assistant': isDevelopment ? 'http://localhost:8123' : 'https://homeassistant.iahome.fr',
         'prompt-generator': 'https://prompt-generator.iahome.fr',
         'apprendre-autrement': '/apprendre-autrement',
@@ -316,7 +315,7 @@ export default function CardDetailPage({ initialModule }: CardInteractiveProps) 
       console.log('🔧 Chargement carte pour:', params.id);
 
       // Liste des modules qui ont des pages spécifiques
-      const specificPages = ['qrcodes', 'stablediffusion', 'comfyui', 'cogstudio', 'ruinedfooocus', 'whisper', 'meeting-reports', 'psitransfer', 'hunyuan3d', 'photomaker', 'animagine-xl', 'florence-2', 'birefnet', 'musetalk', 'photo-vivante', 'sentinelle-numerique'];
+      const specificPages = ['qrcodes', 'stablediffusion', 'comfyui', 'ruinedfooocus', 'whisper', 'meeting-reports', 'psitransfer', 'hunyuan3d', 'photomaker', 'animagine-xl', 'florence-2', 'birefnet', 'musetalk', 'photo-vivante', 'sentinelle-numerique'];
       
       // Si c'est un module avec une page spécifique, charger la page spécifique
       if (specificPages.includes(params.id as string)) {
@@ -416,31 +415,6 @@ export default function CardDetailPage({ initialModule }: CardInteractiveProps) 
           };
           setCard(psitransferCard);
           console.log('✅ PsiTransfer chargé avec succès');
-          setLoading(false);
-          return;
-        }
-
-        // Cog Studio — l’id en base est souvent numérique ; l’URL /card/cogstudio ne doit pas dépendre du SELECT Supabase
-        if (params.id === 'cogstudio') {
-          const cogstudioCard = {
-            id: 'cogstudio',
-            title: 'Cog Studio',
-            description:
-              'Générez des vidéos IA à partir de vos idées. Accès sécurisé avec vos crédits IAHome vers l’application Cog Studio.',
-            subtitle: 'Vidéos générées par intelligence artificielle',
-            category: 'MEDIA TOOLS',
-            price: 10,
-            image_url: '/images/cogstudio.jpg',
-            features: [
-              'Génération vidéo assistée par IA',
-              'Interface dédiée sur cogstudio.iahome.fr',
-              '10 crédits par accès, utilisation selon vos crédits',
-            ],
-            requirements: ['Compte IAHome', 'Crédits disponibles', 'Navigateur moderne'],
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          };
-          setCard(cogstudioCard as Card);
           setLoading(false);
           return;
         }

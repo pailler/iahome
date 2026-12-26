@@ -32,7 +32,6 @@ export const MODULE_SUBDOMAINS: Record<string, string> = {
   stablediffusion: 'stablediffusion.iahome.fr',
   comfyui: 'comfyui.iahome.fr',
   ruinedfooocus: 'ruinedfooocus.iahome.fr',
-  cogstudio: 'cogstudio.iahome.fr',
   'meeting-reports': 'meeting-reports.iahome.fr',
 };
 

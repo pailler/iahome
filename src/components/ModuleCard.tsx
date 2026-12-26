@@ -34,7 +34,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
       '7': 'stablediffusion',
       '8': 'ruinedfooocus',
       '10': 'comfyui',
-      '11': 'cogstudio',
       // IDs textuels (garder tels quels s'ils sont déjà corrects)
       'librespeed': 'librespeed',
       'metube': 'metube',
@@ -45,7 +44,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
       'stablediffusion': 'stablediffusion',
       'ruinedfooocus': 'ruinedfooocus',
       'comfyui': 'comfyui',
-      'cogstudio': 'cogstudio',
       'code-learning': 'code-learning',
       'meeting-reports': 'meeting-reports',
       'hunyuan3d': 'hunyuan3d',
@@ -106,9 +104,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
     }
     if (titleLower.includes('comfyui') || titleLower.includes('comfy ui')) {
       return 'comfyui';
-    }
-    if (titleLower.includes('cogstudio') || titleLower.includes('cog studio')) {
-      return 'cogstudio';
     }
     if (titleLower.includes('meeting reports') || titleLower.includes('meeting-reports')) {
       return 'meeting-reports';
@@ -361,10 +356,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
   // Vérifier si c'est le module MeTube pour appliquer un style spécial
   const isMeTube = module.title.toLowerCase().includes('metube') || module.title.toLowerCase().includes('tube') || module.id === 'metube';
   
-  // Vérifier si c'est le module CogStudio pour appliquer un style spécial
-  const isCogStudio = module.title.toLowerCase().includes('cogstudio') || module.title.toLowerCase().includes('cog') || module.id === 'cogstudio';
-  
-  
   // Vérifier si c'est le module ComfyUI IA pour appliquer un style spécial
   const isComfyUI = module.title.toLowerCase().includes('comfyui') || module.title.toLowerCase().includes('comfy') || module.id === 'comfyui';
   
@@ -575,7 +566,7 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
     // Déterminer les badges selon le type de module (style Claid.ai : badge violet "New")
     const getBadgeLabel = () => {
       if (isStableDiffusion || isComfyUI || isAnimagineXL) return { text: 'Top seller', show: true };
-      if (isRuinedFooocus || isCogStudio || isMeetingReports || isHunyuan3D || isSentinelleNumerique || isCvGenerator) return { text: 'New', show: true };
+      if (isRuinedFooocus || isMeetingReports || isHunyuan3D || isSentinelleNumerique || isCvGenerator) return { text: 'New', show: true };
       return { text: null, show: false };
     };
     
@@ -682,7 +673,7 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
   }
 
   return (
-    <div className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 ${isLibrespeed ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isPsitransfer ? 'ring-2 ring-green-500 ring-opacity-50' : ''} ${isPdfPlus ? 'ring-2 ring-red-500 ring-opacity-50' : ''} ${isMeTube ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isCogStudio ? 'ring-2 ring-indigo-500 ring-opacity-50' : ''} ${isComfyUI ? 'ring-2 ring-teal-500 ring-opacity-50' : ''} ${isStableDiffusion ? 'ring-2 ring-emerald-500 ring-opacity-50' : ''} ${isRuinedFooocus ? 'ring-2 ring-violet-500 ring-opacity-50' : ''} ${isAnimagineXL ? 'ring-2 ring-pink-500 ring-opacity-50' : ''} ${isQRCodes ? 'ring-2 ring-slate-500 ring-opacity-50' : ''} ${isWhisper ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isIAPhoto ? 'ring-2 ring-pink-500 ring-opacity-50' : ''} ${isIATube ? 'ring-2 ring-red-500 ring-opacity-50' : ''} ${isStirlingPDF ? 'ring-2 ring-gray-500 ring-opacity-50' : ''} ${isMeetingReports ? 'ring-2 ring-emerald-500 ring-opacity-50' : ''} ${isHunyuan3D ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isCodeLearning ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isApprendreAutrement ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isHomeAssistant ? 'ring-2 ring-orange-500 ring-opacity-50' : ''} ${isAdministration ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isPromptGenerator ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isAIDetector ? 'ring-2 ring-indigo-500 ring-opacity-50' : ''} ${isSentinelleNumerique ? 'ring-2 ring-teal-500 ring-opacity-50' : ''}`}>
+    <div className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 ${isLibrespeed ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isPsitransfer ? 'ring-2 ring-green-500 ring-opacity-50' : ''} ${isPdfPlus ? 'ring-2 ring-red-500 ring-opacity-50' : ''} ${isMeTube ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isComfyUI ? 'ring-2 ring-teal-500 ring-opacity-50' : ''} ${isStableDiffusion ? 'ring-2 ring-emerald-500 ring-opacity-50' : ''} ${isRuinedFooocus ? 'ring-2 ring-violet-500 ring-opacity-50' : ''} ${isAnimagineXL ? 'ring-2 ring-pink-500 ring-opacity-50' : ''} ${isQRCodes ? 'ring-2 ring-slate-500 ring-opacity-50' : ''} ${isWhisper ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isIAPhoto ? 'ring-2 ring-pink-500 ring-opacity-50' : ''} ${isIATube ? 'ring-2 ring-red-500 ring-opacity-50' : ''} ${isStirlingPDF ? 'ring-2 ring-gray-500 ring-opacity-50' : ''} ${isMeetingReports ? 'ring-2 ring-emerald-500 ring-opacity-50' : ''} ${isHunyuan3D ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isCodeLearning ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isApprendreAutrement ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isHomeAssistant ? 'ring-2 ring-orange-500 ring-opacity-50' : ''} ${isAdministration ? 'ring-2 ring-blue-500 ring-opacity-50' : ''} ${isPromptGenerator ? 'ring-2 ring-purple-500 ring-opacity-50' : ''} ${isAIDetector ? 'ring-2 ring-indigo-500 ring-opacity-50' : ''} ${isSentinelleNumerique ? 'ring-2 ring-teal-500 ring-opacity-50' : ''}`}>
       
       {/* Image du module - Cliquable */}
       <Link href={`/card/${moduleSlug}`} prefetch={false} className="block">
@@ -832,7 +823,7 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
           )}
 
           {/* Image simple sans gestion d'erreur - forcer l'affichage (masquée pour les modules spéciaux) */}
-          {!isLibrespeed && !isPsitransfer && !isPdfPlus && !isMeTube && !isCogStudio && !isComfyUI && !isStableDiffusion && !isRuinedFooocus && !isAnimagineXL && !isQRCodes && !isWhisper && !isIAPhoto && !isIATube && !isStirlingPDF && !isMeetingReports && !isHunyuan3D && !isCodeLearning && !isApprendreAutrement && !isHomeAssistant && !isAdministration && !isPromptGenerator && !isAIDetector && imageUrl && (
+          {!isLibrespeed && !isPsitransfer && !isPdfPlus && !isMeTube && !isComfyUI && !isStableDiffusion && !isRuinedFooocus && !isAnimagineXL && !isQRCodes && !isWhisper && !isIAPhoto && !isIATube && !isStirlingPDF && !isMeetingReports && !isHunyuan3D && !isCodeLearning && !isApprendreAutrement && !isHomeAssistant && !isAdministration && !isPromptGenerator && !isAIDetector && imageUrl && (
             <img 
               src={imageUrl} 
               alt={displayTitle}
@@ -842,7 +833,7 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
           )}
           
           {/* Overlay au survol - seulement pour les modules non-spéciaux */}
-          {!isLibrespeed && !isPsitransfer && !isPdfPlus && !isMeTube && !isCogStudio && !isComfyUI && !isStableDiffusion && !isRuinedFooocus && !isAnimagineXL && !isQRCodes && !isWhisper && !isIAPhoto && !isIATube && !isStirlingPDF && !isMeetingReports && !isHunyuan3D && !isCodeLearning && !isHomeAssistant && !isAdministration && !isPromptGenerator && !isAIDetector && (
+          {!isLibrespeed && !isPsitransfer && !isPdfPlus && !isMeTube && !isComfyUI && !isStableDiffusion && !isRuinedFooocus && !isAnimagineXL && !isQRCodes && !isWhisper && !isIAPhoto && !isIATube && !isStirlingPDF && !isMeetingReports && !isHunyuan3D && !isCodeLearning && !isHomeAssistant && !isAdministration && !isPromptGenerator && !isAIDetector && (
             <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white bg-opacity-90 rounded-full p-3">
                 <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1118,74 +1109,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
                 <div className="mt-2">
                   <span className="bg-gradient-to-r from-purple-400 to-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
                     ⚡ FAST
-                  </span>
-                </div>
-              </div>
-            </>
-          ) : isCogStudio ? (
-            <>
-              {/* Style spécial pour CogStudio - informations visibles en permanence */}
-              {/* Badge catégorie en haut à gauche */}
-              <div className="absolute top-3 left-3 z-20">
-                <span className="bg-gradient-to-r from-indigo-500 to-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
-                  {module.category}
-                </span>
-              </div>
-              
-              {/* Logo CogStudio au centre */}
-              <div className="absolute inset-0 flex items-center justify-center z-20">
-                <div className="bg-white/95 backdrop-blur-sm rounded-full p-4 shadow-2xl border-2 border-indigo-500/20">
-                  {/* Logo CogStudio avec icône d'IA/cerveau */}
-                  <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none">
-                    {/* Cercle de fond */}
-                    <circle cx="12" cy="12" r="10" fill="#6366F1" stroke="#4F46E5" strokeWidth="1"/>
-                    
-                    {/* Icône de cerveau/IA */}
-                    <path d="M8 10 C8 8 9 7 10 7 L14 7 C15 7 16 8 16 10 C16 12 15 13 14 13 L10 13 C9 13 8 12 8 10" fill="white" opacity="0.9"/>
-                    
-                    {/* Connexions neurales */}
-                    <path d="M7 9 L5 9" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                    <path d="M7 11 L5 11" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                    <path d="M17 9 L19 9" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                    <path d="M17 11 L19 11" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                    
-                    {/* Points de connexion */}
-                    <circle cx="5" cy="9" r="1" fill="white"/>
-                    <circle cx="5" cy="11" r="1" fill="white"/>
-                    <circle cx="19" cy="9" r="1" fill="white"/>
-                    <circle cx="19" cy="11" r="1" fill="white"/>
-                    
-                    {/* Indicateurs d'activité IA */}
-                    <circle cx="12" cy="8" r="1" fill="white" opacity="0.7"/>
-                    <circle cx="12" cy="16" r="1" fill="white" opacity="0.7"/>
-                    <circle cx="8" cy="12" r="1" fill="white" opacity="0.7"/>
-                    <circle cx="16" cy="12" r="1" fill="white" opacity="0.7"/>
-                    
-                    {/* Ligne centrale pour représenter la cognition */}
-                    <path d="M10 10 L14 10" stroke="white" strokeWidth="1" strokeLinecap="round"/>
-                    <path d="M10 12 L14 12" stroke="white" strokeWidth="1" strokeLinecap="round"/>
-                  </svg>
-                </div>
-              </div>
-              
-              {/* Badge prix en haut à droite */}
-              <div className="absolute top-3 right-3 z-20">
-                <span className={`${priceStyle} text-sm font-bold px-3 py-1.5 rounded-full border shadow-lg`}>
-                  {formatPrice(effectiveModulePrice)}
-                </span>
-              </div>
-            
-              {/* Overlay avec sous-titre en bas - visible en permanence */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 z-20">
-                {module.subtitle && (
-                  <p className="text-white/90 text-sm leading-relaxed drop-shadow-lg line-clamp-2 mb-2">
-                    {module.subtitle}
-                  </p>
-                )}
-                {/* Badge "SMART" pour CogStudio */}
-                <div className="mt-2">
-                  <span className="bg-gradient-to-r from-indigo-400 to-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
-                    🧠 SMART
                   </span>
                 </div>
               </div>
@@ -2005,71 +1928,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
                 </div>
               </div>
             </>
-          ) : isCogStudio ? (
-            <>
-              {/* Style spécial pour Cogstudio IA - informations visibles en permanence */}
-              {/* Badge catégorie en haut à gauche */}
-              <div className="absolute top-3 left-3 z-20">
-                <span className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
-                  {module.category}
-                </span>
-              </div>
-              
-              {/* Logo Cogstudio au centre */}
-              <div className="absolute inset-0 flex items-center justify-center z-20">
-                <div className="bg-white/95 backdrop-blur-sm rounded-full p-4 shadow-2xl border-2 border-indigo-500/20">
-                  {/* Logo Cogstudio avec icône de vidéo et IA */}
-                  <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none">
-                    {/* Cercle de fond */}
-                    <circle cx="12" cy="12" r="10" fill="#6366F1" stroke="#4F46E5" strokeWidth="1"/>
-                    
-                    {/* Caméra vidéo */}
-                    <rect x="7" y="8" width="10" height="7" rx="1" fill="white" opacity="0.9"/>
-                    <rect x="8" y="9" width="8" height="5" rx="0.5" fill="#6366F1"/>
-                    
-                    {/* Objectif de caméra */}
-                    <circle cx="12" cy="11.5" r="2" fill="white" opacity="0.9"/>
-                    <circle cx="12" cy="11.5" r="1" fill="#6366F1"/>
-                    
-                    {/* Support de caméra */}
-                    <rect x="11" y="15" width="2" height="2" fill="white" opacity="0.9"/>
-                    
-                    {/* Ondes d'IA */}
-                    <path d="M4 6 Q6 4 8 6 Q10 8 12 6 Q14 4 16 6 Q18 8 20 6" stroke="white" strokeWidth="1.5" fill="none" opacity="0.8"/>
-                    <path d="M3 8 Q6 5 9 8 Q12 11 15 8 Q18 5 21 8" stroke="white" strokeWidth="1.5" fill="none" opacity="0.6"/>
-                    
-                    {/* Étoiles de créativité */}
-                    <path d="M5 4 L5.5 5 L6 4 L5.5 3 Z" fill="white" opacity="0.8"/>
-                    <path d="M18 4 L18.5 5 L19 4 L18.5 3 Z" fill="white" opacity="0.8"/>
-                  </svg>
-                </div>
-              </div>
-              
-              {/* Badge prix et nom du module en haut à droite */}
-              <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
-                <span className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
-                  Cogstudio IA
-                </span>
-                <span className={`${priceStyle} text-sm font-bold px-3 py-1.5 rounded-full border shadow-lg`}>
-                  {formatPrice(effectiveModulePrice)}
-                </span>
-              </div>
-            
-              {/* Overlay avec sous-titre en bas - visible en permanence */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 z-20">
-                {module.subtitle && (
-                  <p className="text-white/90 text-sm leading-relaxed drop-shadow-lg line-clamp-2 mb-2">
-                    {module.subtitle}
-                  </p>
-                )}
-                {/* Badge "AI VIDEO" pour Cogstudio */}
-                <div className="mt-2">
-                  <span className="bg-gradient-to-r from-indigo-400 to-purple-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
-                    🎬 AI VIDEO
-                  </span>
-                </div>
-              </div>
-            </>
           ) : isMeetingReports ? (
             <>
               {/* Style spécial pour Meeting Reports - informations visibles en permanence */}
@@ -2587,10 +2445,10 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
         <Link href={`/card/${moduleSlug}`} prefetch={false} className="block group">
           {/* Titre du module - affiché pour tous les modules */}
           <h3 className="text-3xl sm:text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors duration-200">
-            {isLibrespeed ? "Testez votre connection" : isMeTube ? "Téléchargez Youtube sans pub" : isPdfPlus ? "Transformez vos PDF" : isPsitransfer ? "Transférez vos fichiers" : isQRCodes ? "QR Codes Dynamiques" : isStableDiffusion ? "Génération d'images par IA pour créateurs" : isComfyUI ? "Votre flux IA sur mesure" : isWhisper ? "l'IA transcrit vos fichiers en texte" : isRuinedFooocus ? "Création d'images IA, simple et précise" : isAnimagineXL ? "Génération d'anime et manga par IA" : isCogStudio ? "Générez des vidéos IA uniques" : isMeetingReports ? "Compte-rendus automatiques" : isHunyuan3D ? "Hunyuan 3D - Génération 3D par IA" : isCodeLearning ? "Apprendre le Code aux enfants" : isApprendreAutrement ? "Apprendre Autrement" : isPromptGenerator ? "Générateur de prompts" : isCvGenerator ? "Générateur de CV IA" : isHomeAssistant ? "Domotisez votre habitat" : isAdministration ? "Services de l'Administration" : isAIDetector ? "Détecteur de Contenu IA" : displayTitle}
+            {isLibrespeed ? "Testez votre connection" : isMeTube ? "Téléchargez Youtube sans pub" : isPdfPlus ? "Transformez vos PDF" : isPsitransfer ? "Transférez vos fichiers" : isQRCodes ? "QR Codes Dynamiques" : isStableDiffusion ? "Génération d'images par IA pour créateurs" : isComfyUI ? "Votre flux IA sur mesure" : isWhisper ? "l'IA transcrit vos fichiers en texte" : isRuinedFooocus ? "Création d'images IA, simple et précise" : isAnimagineXL ? "Génération d'anime et manga par IA" : isMeetingReports ? "Compte-rendus automatiques" : isHunyuan3D ? "Hunyuan 3D - Génération 3D par IA" : isCodeLearning ? "Apprendre le Code aux enfants" : isApprendreAutrement ? "Apprendre Autrement" : isPromptGenerator ? "Générateur de prompts" : isCvGenerator ? "Générateur de CV IA" : isHomeAssistant ? "Domotisez votre habitat" : isAdministration ? "Services de l'Administration" : isAIDetector ? "Détecteur de Contenu IA" : displayTitle}
           </h3>
           {/* Pour les modules spéciaux, afficher seulement la description si pas de sous-titre */}
-          {isLibrespeed || isPsitransfer || isPdfPlus || isMeTube || isCogStudio || isComfyUI || isStableDiffusion || isRuinedFooocus || isAnimagineXL || isQRCodes || isWhisper || isIAPhoto || isIATube || isStirlingPDF || isMeetingReports || isHunyuan3D || isCodeLearning || isApprendreAutrement || isPromptGenerator || isCvGenerator || isHomeAssistant || isAdministration || isAIDetector ? (
+          {isLibrespeed || isPsitransfer || isPdfPlus || isMeTube || isComfyUI || isStableDiffusion || isRuinedFooocus || isAnimagineXL || isQRCodes || isWhisper || isIAPhoto || isIATube || isStirlingPDF || isMeetingReports || isHunyuan3D || isCodeLearning || isApprendreAutrement || isPromptGenerator || isCvGenerator || isHomeAssistant || isAdministration || isAIDetector ? (
             !module.subtitle && (
               <p className="text-gray-600 text-sm mb-4 line-clamp-3 group-hover:text-gray-700 transition-colors duration-200">
                 {isComfyUI ? "ComfyUI : contrôle total sur chaque étape de la création d'image" : isAnimagineXL ? "Animagine XL : modèle SDXL super-optimisé pour la génération d'images de type anime et manga avec connaissance de 5000+ personnages" : isMeetingReports ? "Transformez automatiquement vos réunions en rapports professionnels avec l'IA" : isHunyuan3D ? "Hunyuan 3D : Générez des modèles 3D à partir d'images avec l'intelligence artificielle" : isHomeAssistant ? (module.description?.toLowerCase().startsWith('avec home assistant') ? module.description : `Avec Home Assistant, ${module.description || 'domotisez votre habitat (maison, garage, lieu de vacances, lieu de travail, etc.) sans frais d\'installation, ni frais de logiciels puisque tout est open-source. Des centaines de codes prêts à l\'emploi sont aussi mis à disposition gratuitement.'}`) : module.description}

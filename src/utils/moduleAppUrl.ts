@@ -55,7 +55,6 @@ export function getModuleAppUrl(moduleId: string): string {
         stablediffusion: '/stablediffusion',
         '7': '/stablediffusion',
         comfyui: 'http://localhost:8188',
-        cogstudio: 'http://localhost:8080',
         'apprendre-autrement': '/apprendre-autrement',
         photobooth: 'http://localhost:7885',
         vote: '/vote',
@@ -67,7 +66,7 @@ export function getModuleAppUrl(moduleId: string): string {
         psitransfer: '/psitransfer',
         administration: '/administration',
         'ai-detector': '/ai-detector',
-        tts: 'http://localhost:8101',
+        tts: '/tts',
         'voice-isolation': 'http://localhost:8100',
         'resas-system': '/resas-system',
       }
@@ -95,7 +94,6 @@ export function getModuleAppUrl(moduleId: string): string {
         stablediffusion: '/stablediffusion',
         '7': '/stablediffusion',
         comfyui: 'https://comfyui.iahome.fr',
-        cogstudio: 'https://cogstudio.iahome.fr',
         'apprendre-autrement': '/apprendre-autrement',
         photobooth: '/photobooth',
         vote: '/vote',
@@ -108,7 +106,7 @@ export function getModuleAppUrl(moduleId: string): string {
         administration: '/administration',
         'ai-detector': '/ai-detector',
         pdf: '/pdf',
-        tts: 'https://tts.iahome.fr',
+        tts: '/tts',
         'voice-isolation': 'https://voice-isolation.iahome.fr',
         'resas-system': '/resas-system',
       };

@@ -19,7 +19,6 @@ export const CARD_TOOL_SLUGS = [
   'birefnet',
   'code-learning',
   'comfyui',
-  'cogstudio',
   'florence-2',
   'hi3dgen',
   'home-assistant',
@@ -337,40 +336,6 @@ export const toolSeoManifest: Record<CardToolSlug, ToolSeoManifestEntry> = {
     ],
   }),
 
-  cogstudio: defineTool('cogstudio', {
-    title: 'Cog Studio — génération vidéo IA professionnelle',
-    description:
-      'Produisez des vidéos IA avec Cog Studio : scénario, génération de plans, sélection et montage. Outil vidéo IA pour créateurs et agences.',
-    keywords: [
-      'Cog Studio',
-      'génération vidéo IA',
-      'créer vidéo IA',
-      'vidéo intelligence artificielle',
-      'CogStudio IAHome',
-      'production vidéo IA',
-      'text to video',
-      'vidéo marketing IA',
-      'générer clip IA',
-      'studio vidéo IA France',
-      'vidéo automatique IA',
-      'création contenu vidéo',
-    ],
-    ogImage: '/images/cogstudio.jpg',
-    product: {
-      name: 'Cog Studio — IA Home',
-      description: 'Studio de génération vidéo IA : scénario, plans, sélection et préparation du rendu final.',
-      applicationCategory: 'MultimediaApplication',
-      features: ['Génération vidéo IA', 'Workflow scénario → plans', 'Interface dédiée', 'GPU haute performance'],
-      priceTokens: 10,
-    },
-    faqs: [
-      faq('Qu\'est-ce que Cog Studio ?', 'Un studio IA pour produire des vidéos à partir de scénarios et prompts visuels.'),
-      faq('Quel workflow ?', 'Rédigez un scénario, générez des plans, sélectionnez les meilleurs et préparez la vidéo.'),
-      faq('Coût d\'accès ?', '10 crédits IAHome par session.'),
-      faq('Qualité de rendu ?', 'Optimisé pour le prototypage rapide et la création de contenus courts.'),
-      faq('Pour qui ?', 'Créateurs, agences, formateurs et professionnels du marketing vidéo.'),
-    ],
-  }),
 
   'florence-2': defineTool('florence-2', {
     title: 'Florence-2 — légender et analyser images IA',

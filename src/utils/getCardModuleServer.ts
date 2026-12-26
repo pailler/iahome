@@ -13,7 +13,6 @@ const SLUG_TO_MODULE_IDS: Record<string, string[]> = {
   stablediffusion: ['stablediffusion', '7', 'stable-diffusion'],
   ruinedfooocus: ['ruinedfooocus', '8'],
   comfyui: ['comfyui', '10'],
-  cogstudio: ['cogstudio', '11'],
 };
 
 /** Modules entièrement statiques (pas de ligne Supabase fiable). */
@@ -67,16 +66,6 @@ const STATIC_MODULES: Record<string, CardModuleData> = {
     category: 'WEB TOOLS',
     price: 10,
     image_url: '/images/psitransfer.jpg',
-  },
-  cogstudio: {
-    id: 'cogstudio',
-    title: 'Cog Studio',
-    subtitle: 'Vidéos générées par intelligence artificielle',
-    description:
-      'Générez des vidéos IA à partir de vos idées. Accès sécurisé avec vos crédits IAHome vers l’application Cog Studio.',
-    category: 'MEDIA TOOLS',
-    price: 10,
-    image_url: '/images/cogstudio.jpg',
   },
   'home-assistant': {
     id: 'home-assistant',

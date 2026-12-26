@@ -173,6 +173,7 @@ const endpoints = [
   ['Home Assistant IAHome', 'https://homeassistant.iahome.fr'],
   ['Home Assistant domotique', 'https://ha.regispailler.fr'],
   ['Music Assistant', 'https://ma.regispailler.fr'],
+  ['Navidrome', 'https://music.regispailler.fr'],
   ['n8n', 'https://n8n.regispailler.fr/healthz'],
   ['Uptime Kuma', 'https://kuma.regispailler.fr'],
   ['Portainer IAHome', 'https://portainer.iahome.fr'],
@@ -189,6 +190,7 @@ const SERVICE_LOCATIONS = {
   'Home Assistant IAHome': 'PC IAHome — 192.168.1.58:8123',
   'Home Assistant domotique': 'VM / NAS — 192.168.1.51:8123',
   'Music Assistant': 'VM / NAS — 192.168.1.51:8095',
+  'Navidrome': 'NAS 192.168.1.130 — Docker :4533',
   'n8n': 'NAS 192.168.1.130 — Docker :5678',
   'Uptime Kuma': 'NAS 192.168.1.130 — Docker :3001',
   'Portainer IAHome': 'PC IAHome — Docker :9002',
@@ -207,7 +209,7 @@ function recommendedAction(row) {
   if (name === 'IAHome landing MeTube') {
     return 'docker restart metube-iahome puis vérifier docker logs metube-iahome';
   }
-  if (name.includes('NAS') || name.includes('n8n') || name.includes('Kuma')) {
+  if (name.includes('NAS') || name.includes('n8n') || name.includes('Kuma') || name.includes('Navidrome')) {
     return 'Vérifier le service sur le NAS 192.168.1.130 puis les logs Docker';
   }
   if (name.includes('Home Assistant')) {

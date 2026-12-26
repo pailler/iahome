@@ -19,13 +19,19 @@ if (-not (Set-IaHomeModelsEnv -Quiet)) {
     Write-Host "Stability Matrix introuvable pour le cache modeles." -ForegroundColor Red
     exit 1
 }
-foreach ($path in @(Get-IaHomeCoquiCachePath, Get-IaHomeModelsCachePath)) {
+foreach ($path in @((Get-IaHomeCoquiCachePath), (Get-IaHomeModelsCachePath))) {
     if (-not (Test-Path -LiteralPath $path)) {
         New-Item -ItemType Directory -Path $path -Force | Out-Null
     }
 }
 Write-Host "Cache Coqui : $(Get-IaHomeCoquiCachePath)" -ForegroundColor DarkGray
 Write-Host "Cache HF    : $(Get-IaHomeModelsCachePath)" -ForegroundColor DarkGray
+
+$envFile = Join-Path $PSScriptRoot ".env"
+@(
+  "IAHOME_COQUI_CACHE=$((Get-IaHomeCoquiCachePath) -replace '\\','/')",
+  "IAHOME_HF_CACHE=$((Get-IaHomeModelsCachePath) -replace '\\','/')"
+) | Set-Content -Path $envFile -Encoding utf8
 
 Write-Host "Construction de l'image Docker (peut prendre plusieurs minutes)..." -ForegroundColor Yellow
 docker compose build

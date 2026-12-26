@@ -69,7 +69,6 @@ const MODULE_URLS: Record<string, string> = {
   'meeting-reports': 'https://meeting-reports.iahome.fr',
   // Internes : mêmes URL que les proxies (host.docker.internal depuis iahome-app)
   ruinedfooocus: RUINEDFOOOCUS_INTERNAL_URL,
-  cogstudio: 'https://cogstudio.iahome.fr',
   hunyuan3d: getHunyuan3dAppUrl(),
   'home-assistant': 'https://homeassistant.iahome.fr',
   homeassistant: 'https://homeassistant.iahome.fr',
@@ -103,7 +102,6 @@ const MODULE_ID_MAPPING: Record<string, string> = {
   '7': 'stablediffusion',
   '8': 'ruinedfooocus',
   '10': 'comfyui',
-  '11': 'cogstudio',
 };
 
 /** Aligné sur cloudflare-worker-protect-sous-domaines.js (landings publiques). */
@@ -160,9 +158,6 @@ export function getModuleSlug(moduleId: string, moduleTitle: string): string {
   }
   if (titleLower.includes('comfyui') || titleLower.includes('comfy ui')) {
     return 'comfyui';
-  }
-  if (titleLower.includes('cogstudio') || titleLower.includes('cog studio')) {
-    return 'cogstudio';
   }
   if (titleLower.includes('whisper')) {
     return 'whisper';

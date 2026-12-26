@@ -319,7 +319,7 @@ les routes <code>127.0.0.1</code> du YAML pointent donc ce PC</li>
 <code>iahome.fr</code> et la plupart des landings
 <code>:3000</code></li>
 <li>Apps <strong>hors conteneur Next</strong> selon le YAML : ComfyUI,
-CogStudio, whisper, librespeed, etc. sur
+whisper, librespeed, etc. sur
 <strong><code>.58</code></strong> ou <strong><code>.150</code></strong>
 (voir tableau tunnel)</li>
 <li>Dépôt Git et builds : <code>C:\Users\AAA\Documents\iahome</code>
@@ -897,10 +897,6 @@ ou ajouter une route Cloudflare (regénération auto possible).</p>
 <tr>
 <td><code>www.ruinedfooocus.iahome.fr</code></td>
 <td><code>http://192.168.1.58:3000</code></td>
-</tr>
-<tr>
-<td><code>cogstudio.iahome.fr</code></td>
-<td><code>http://192.168.1.58:8080</code></td>
 </tr>
 <tr>
 <td><code>meeting-reports.iahome.fr</code></td>
@@ -3072,7 +3068,7 @@ modifier.</p>
 <p><strong>Ce tableau</strong> : Fiche page iahome : URL, icône accès
 (public/auth/admin), rôle utilisateur, chemin fichier source Next.js ou
 <code>public/</code>. | | | |—|—| | <strong>URL</strong> |
-https://iahome.fr/card/{id} (ex. <code>/card/cogstudio</code>) | |
+https://iahome.fr/card/{id} (ex. <code>/card/musetalk</code>) | |
 <strong>Accès</strong> | 🌐 Consultation · 🪙 Lancement application | |
 <strong>Rôle</strong> | Fiche produit générique pour les modules sans
 page dédiée | | <strong>Modifier</strong> |
@@ -3133,9 +3129,7 @@ iahome.fr/ai-detector | | 7.3.26 |
 iahome.fr/sentinelle-numerique | | 7.3.27 |
 <code>/card/code-learning</code> | Apprendre à coder (6–14 ans) |
 iahome.fr/code-learning | | 7.3.28 | <code>/card/administration</code> |
-Annuaire démarches France | iahome.fr/administration | | 7.3.29 |
-<code>/card/cogstudio</code> | Vidéo CogStudio | cogstudio.iahome.fr
-(via <code>[id]</code>) |</p>
+Annuaire démarches France | iahome.fr/administration |</p>
 </blockquote>
 <p><strong>Modifier une fiche</strong> :
 <code>src/app/card/{nom-module}/page.tsx</code></p>
@@ -3235,8 +3229,7 @@ Reports | <code>/card/meeting-reports</code> | meeting-reports.iahome.fr
 <code>/card/prompt-generator</code> | prompt-generator.iahome.fr |
 Prompt engineering LLM | 100 | | Détecteur IA |
 <code>/card/ai-detector</code> | iahome.fr/ai-detector | Détection
-contenu IA | 100 | | CogStudio | <code>/card/cogstudio</code> |
-cogstudio.iahome.fr | Génération vidéo IA | 10 |</p>
+contenu IA | 100 |</p>
 </blockquote>
 <p><strong>Ports / conteneurs</strong> : voir ch. 02 § conteneurs Docker
 et sous-domaines tunnel ; détail hébergement par module dans <a

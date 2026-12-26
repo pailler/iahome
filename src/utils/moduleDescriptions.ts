@@ -27,7 +27,6 @@ export const MODULE_DESCRIPTIONS: Record<string, string> = {
   'code-learning': 'Apprendre le code avec parcours guidés.',
   vote: 'Votes en ligne avec PIN organisateur et QR code.',
   'reveil-intelligent': 'Réveil mobile : alarmes, météo, jours fériés — accès gratuit.',
-  cogstudio: 'Génération de vidéos IA professionnelles.',
   tts: 'Synthèse vocale et clonage vocal.',
   photobooth: 'Borne photo connectée pour événements.',
   'sentinelle-numerique': 'Audit cybersécurité, plan de transmission numérique et réaction aux urgences.',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T21:12:35.312Z",
+  "generatedAt": "2026-12-23T12:08:31.033Z",
   "entries": [
     {
       "slug": "administration",
@@ -29,11 +29,6 @@
     {
       "slug": "code-learning",
       "hasAccessButton": true,
-      "hasCardPage": true
-    },
-    {
-      "slug": "cogstudio",
-      "hasAccessButton": false,
       "hasCardPage": true
     },
     {

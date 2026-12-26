@@ -12,7 +12,6 @@ const KNOWN_MODULE_SLUGS = new Set([
   'comfyui',
   'meeting-reports',
   'ruinedfooocus',
-  'cogstudio',
   'hunyuan3d',
   'home-assistant',
   'homeassistant',
@@ -44,7 +43,6 @@ const MODULE_ID_MAPPING: Record<string, string> = {
   '7': 'stablediffusion',
   '8': 'ruinedfooocus',
   '10': 'comfyui',
-  '11': 'cogstudio',
 };
 
 /**
@@ -70,7 +68,6 @@ export function getModuleSlugForAdminLocalUrl(moduleId: string, moduleTitle: str
   if (titleLower.includes('stablediffusion') || titleLower.includes('stable diffusion')) return 'stablediffusion';
   if (titleLower.includes('ruinedfooocus') || titleLower.includes('ruined fooocus')) return 'ruinedfooocus';
   if (titleLower.includes('comfyui') || titleLower.includes('comfy ui')) return 'comfyui';
-  if (titleLower.includes('cogstudio') || titleLower.includes('cog studio')) return 'cogstudio';
   if (titleLower.includes('whisper')) return 'whisper';
   if (titleLower.includes('home assistant') || titleLower.includes('homeassistant')) return 'home-assistant';
   if (titleLower.includes('meeting reports') || titleLower.includes('meeting-reports')) return 'meeting-reports';
@@ -111,7 +108,6 @@ const SLUG_TO_LOCAL: Record<string, string> = {
   comfyui: 'http://localhost:8188',
   'meeting-reports': 'http://localhost:3050',
   ruinedfooocus: 'http://localhost:7870',
-  cogstudio: 'http://localhost:8080',
   'home-assistant': 'http://localhost:8123',
   homeassistant: 'http://localhost:8123',
   'prompt-generator': 'http://localhost:3002',

@@ -102,10 +102,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
       return '/images/ruinedfooocus.jpg';
     }
     
-    if (titleLower.includes('cog') || titleLower.includes('cogstudio')) {
-      return '/images/cogstudio.jpg';
-    }
-    
     if (titleLower.includes('voice') || titleLower.includes('isolation') || titleLower.includes('vocale') || titleLower.includes('demucs')) {
       return '/images/voice-isolation.jpg';
     }
@@ -136,7 +132,6 @@ export default function ModuleCard({ module, userEmail }: ModuleCardProps) {
       'comfyui': { displayTitle: 'Votre flux IA sur mesure', appName: 'ComfyUI', description: 'Un contrôle total sur chaque étape de la création d\'image' },
       'whisper': { displayTitle: 'l\'IA transcrit vos fichiers en texte', appName: 'Whisper IA' },
       'ruinedfooocus': { displayTitle: 'Création d\'images IA, simple et précise', appName: 'Ruinedfooocus' },
-      'cogstudio': { displayTitle: 'Générez des vidéos IA uniques', appName: 'Cogstudio IA' },
       'voice-isolation': { displayTitle: 'Séparez les sources audio avec l\'IA', appName: 'Isolation Vocale', description: 'Voix, batterie, basse et autres instruments' },
     };
     

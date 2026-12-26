@@ -1,35 +1,35 @@
-# Mur Pi — Lovelace (1 onglet). packages/kiosk_youtube_onglet2.yaml doit rester .disabled
+# Pi sur Home Assistant — Lovelace (1 onglet). packages/kiosk_youtube_onglet2.yaml doit rester .disabled
 # L’alias mural_lancer_youtube_onglet2 évite les boutons / automations encore sur l’ancien id.
 
 input_text:
   mural_youtube_url:
-    name: YouTube (écran mural)
+    name: YouTube (Pi sur Home Assistant)
     icon: mdi:youtube
     max: 255
     initial: ""
     mode: text
   mural_youtube_embed:
-    name: URL embed YouTube (mur)
+    name: URL embed YouTube (Pi sur Home Assistant)
     icon: mdi:youtube-subscription
     max: 255
     initial: ""
   mural_lovelace_path_home:
-    name: Chemin Lovelace — accueil mur
+    name: Chemin Lovelace — accueil Pi sur Home Assistant
     icon: mdi:home
     max: 120
     initial: "/lovelace/ecranmural"
   mural_lovelace_path_youtube:
-    name: Chemin mur YouTube (local HA)
+    name: Chemin YouTube (local HA — Pi sur Home Assistant)
     icon: mdi:television
     max: 160
     initial: "/local/mural-youtube-embed.html"
   mural_ecran_actif:
-    name: Mur — carte affichée (télécommande)
+    name: Pi sur Home Assistant — carte affichée (télécommande)
     icon: mdi:monitor-screenshot
     max: 80
     initial: "ecranmural"
   mural_site_web_url:
-    name: Site web (écran mural)
+    name: Site web (Pi sur Home Assistant)
     icon: mdi:web
     max: 255
     initial: "https://"
@@ -51,7 +51,7 @@ input_boolean:
 
 input_select:
   mural_bose_media_player:
-    name: Lecteur Bose (mur YouTube)
+    name: Lecteur Bose (YouTube — Pi sur Home Assistant)
     icon: mdi:speaker
     options:
       - media_player.musique_bose_4
@@ -70,7 +70,7 @@ input_number:
     mode: slider
     initial: 50
   mural_bose_volume:
-    name: Mur réglage volume Bose
+    name: Pi sur Home Assistant — réglage volume Bose
     icon: mdi:speaker-wireless
     min: 0
     max: 100
@@ -96,14 +96,23 @@ rest:
     headers:
       Authorization: !secret rasp5_kiosk_http_authorization
     sensor:
-      - name: "Mural Pi tablette volume"
+      - name: "Pi sur Home Assistant — volume tablette"
         unique_id: mural_pi_hdmi_volume_sensor
-        value_template: "{{ value_json.volume_percent | default(0) | int }}"
+        value_template: >-
+          {% if value_json.ok %}
+            {{ value_json.volume_percent | default(0) | int }}
+          {% else %}
+            {{ states('input_number.mural_pi_hdmi_volume') | int(50) }}
+          {% endif %}
         unit_of_measurement: "%"
         icon: mdi:tablet-speaker
         json_attributes:
           - muted
           - ok
+          - hardware_sink
+          - dummy_only
+          - audible
+          - alsa_probe
   - resource: "http://192.168.1.56:8765/bluetooth"
     method: GET
     scan_interval: 20
@@ -111,7 +120,7 @@ rest:
     headers:
       Authorization: !secret rasp5_kiosk_http_authorization
     sensor:
-      - name: "Mural Pi Bluetooth volume"
+      - name: "Pi sur Home Assistant — volume Bluetooth"
         unique_id: mural_pi_bluetooth_volume_sensor
         value_template: "{{ value_json.bt_volume_percent | default(0) | int(0) }}"
         unit_of_measurement: "%"
@@ -124,7 +133,7 @@ rest:
 
 template:
   - sensor:
-      - name: "Mural Bose volume"
+      - name: "Pi sur Home Assistant — volume Bose"
         unique_id: mural_bose_volume_sensor
         unit_of_measurement: "%"
         icon: mdi:speaker-wireless
@@ -140,7 +149,7 @@ template:
 
 automation:
   - id: mural_appliquer_volume_pi_hdmi
-    alias: Mur — régler volume tablette (Pi)
+    alias: Pi sur Home Assistant — régler volume tablette (Pi)
     mode: queued
     trigger:
       - platform: state
@@ -153,14 +162,70 @@ automation:
         value_template: >-
           {{ trigger.from_state is not none
              and (trigger.to_state.state | float(0)
-                  - trigger.to_state.state | float(0)) | abs > 0.01 }}
+                  - trigger.from_state.state | float(0)) | abs > 0.01 }}
     action:
+      - action: rest_command.rasp5_kiosk_set_pi_mute
+        data:
+          muted: false
+          sink: tablet
+        continue_on_error: true
       - action: rest_command.rasp5_kiosk_set_pi_volume
         data:
           volume_percent: "{{ states('input_number.mural_pi_hdmi_volume') | int }}"
 
+  - id: mural_restore_bt_apres_redemarrage_ha
+    alias: Pi sur Home Assistant — restaurer Bose Bluetooth après reboot HA
+    mode: single
+    trigger:
+      - platform: homeassistant
+        event: start
+    action:
+      - delay:
+          minutes: 3
+      - condition: state
+        entity_id: input_boolean.mural_pi_bluetooth_bose
+        state: "on"
+      - action: rest_command.rasp5_kiosk_bluetooth_bose
+        data:
+          enabled: true
+          volume_percent: >-
+            {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
+        continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: input_text.mural_ecran_actif
+            state: mur-youtube
+        then:
+          - action: script.mural_youtube_relancer_audio_bose
+            continue_on_error: true
+
+  - id: mural_restore_hdmi_after_bose_off
+    alias: Pi sur Home Assistant — rétablir son HDMI après Bose BT off
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: input_boolean.mural_pi_bluetooth_bose
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.to_state.state == 'off' }}
+    action:
+      - action: rest_command.rasp5_kiosk_set_pi_mute
+        data:
+          muted: false
+          sink: tablet
+        continue_on_error: true
+      - action: rest_command.rasp5_kiosk_set_pi_volume
+        data:
+          volume_percent: >-
+            {{ states('input_number.mural_pi_hdmi_volume') | int(50) }}
+        continue_on_error: true
+      - action: script.mural_audio_reset_tablette
+        continue_on_error: true
+
   - id: mural_appliquer_volume_bose
-    alias: Mur — régler volume Bose
+    alias: Pi sur Home Assistant — régler volume Bose
     mode: queued
     trigger:
       - platform: state
@@ -189,7 +254,7 @@ automation:
           is_volume_muted: false
 
   - id: mural_pi_bluetooth_bose_appliquer
-    alias: Mur — bascule Bose Bluetooth (Pi)
+    alias: Pi sur Home Assistant — bascule Bose Bluetooth (Pi)
     mode: queued
     trigger:
       - platform: state
@@ -203,10 +268,25 @@ automation:
       - action: rest_command.rasp5_kiosk_bluetooth_bose
         data:
           enabled: "{{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on') }}"
-          volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}"
+          volume_percent: >-
+            {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
+        continue_on_error: true
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.mural_pi_bluetooth_bose
+                state: "on"
+            sequence:
+              - if:
+                  - condition: state
+                    entity_id: input_text.mural_ecran_actif
+                    state: mur-youtube
+                then:
+                  - action: script.mural_youtube_relancer_audio_bose
+                    continue_on_error: true
 
   - id: mural_appliquer_volume_pi_bluetooth
-    alias: Mur — régler volume Bluetooth Bose (Pi)
+    alias: Pi sur Home Assistant — régler volume Bluetooth Bose (Pi)
     mode: queued
     trigger:
       - platform: state
@@ -226,7 +306,7 @@ automation:
           volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int }}"
 
   - id: mural_mutex_bose_bt_vs_chromecast
-    alias: Mur — Bose Bluetooth Pi vs Chromecast (exclusif)
+    alias: Pi sur Home Assistant — Bose Bluetooth Pi vs Chromecast (exclusif)
     mode: queued
     trigger:
       - platform: state
@@ -258,7 +338,7 @@ automation:
                   entity_id: input_boolean.mural_pi_bluetooth_bose
 
   - id: mural_youtube_basculer_audio_pi_live
-    alias: Mur — YouTube bascule HDMI / Bose Bluetooth (Pi)
+    alias: Pi sur Home Assistant — YouTube bascule HDMI / Bose Bluetooth (Pi)
     mode: queued
     trigger:
       - platform: state
@@ -276,18 +356,7 @@ automation:
                 entity_id: input_boolean.mural_pi_bluetooth_bose
                 state: "on"
             sequence:
-              - action: rest_command.rasp5_kiosk_bluetooth_bose
-                data:
-                  enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
-              - delay:
-                  seconds: 2
-              - action: rest_command.rasp5_kiosk_bluetooth_bose
-                data:
-                  enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
+              - action: script.mural_youtube_relancer_audio_bose
                 continue_on_error: true
         default:
           - action: rest_command.rasp5_kiosk_bluetooth_bose
@@ -311,7 +380,7 @@ automation:
 
 script:
   mural_activer_bluetooth_bose_pi:
-    alias: Mur — activer Bose Bluetooth (Pi + volume)
+    alias: Pi sur Home Assistant — activer Bose Bluetooth (Pi + volume)
     mode: single
     icon: mdi:bluetooth-audio
     sequence:
@@ -324,7 +393,7 @@ script:
           volume_percent: "{{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}"
 
   mural_audio_reset_tablette:
-    alias: Mur — reset audio tablette (Pi)
+    alias: Pi sur Home Assistant — reset audio tablette (Pi)
     mode: single
     icon: mdi:tablet-speaker
     sequence:
@@ -337,7 +406,7 @@ script:
           volume_percent: "{{ states('input_number.mural_pi_hdmi_volume') | int(85) }}"
 
   mural_appliquer_volume_bluetooth_pi:
-    alias: Mur — appliquer volume Bose Bluetooth (REST Pi)
+    alias: Pi sur Home Assistant — appliquer volume Bose (Music Assistant)
     mode: queued
     icon: mdi:bluetooth-audio
     fields:
@@ -352,9 +421,27 @@ script:
       - action: rest_command.rasp5_kiosk_set_pi_bluetooth_volume
         data:
           volume_percent: "{{ volume_percent | int }}"
+        continue_on_error: true
+      - action: media_player.volume_set
+        target:
+          entity_id: >-
+            {{ states('input_select.mural_bose_media_player')
+               | default('media_player.musique_bose_2', true) | trim }}
+        data:
+          volume_level: >-
+            {{ (volume_percent | float(40) / 100) | round(2) }}
+        continue_on_error: true
+      - action: media_player.volume_mute
+        target:
+          entity_id: >-
+            {{ states('input_select.mural_bose_media_player')
+               | default('media_player.musique_bose_2', true) | trim }}
+        data:
+          is_volume_muted: false
+        continue_on_error: true
 
   mural_lancer_youtube_onglet2:
-    alias: Mur — YouTube onglet 2 (alias → Lovelace)
+    alias: Pi sur Home Assistant — YouTube onglet 2 (alias → Lovelace)
     mode: single
     icon: mdi:television-play
     fields:
@@ -366,7 +453,7 @@ script:
           url: "{{ url | default('') }}"
 
   mural_afficher_youtube_lovelace:
-    alias: Mur — YouTube (vue Lovelace)
+    alias: Pi sur Home Assistant — YouTube (vue Lovelace)
     mode: restart
     icon: mdi:television-play
     fields:
@@ -409,8 +496,8 @@ script:
           navigate_embed_url_muted: >-
             http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ youtube_id }}&mute=1
           navigate_embed_url: >-
-            {% if is_state('input_boolean.mural_youtube_audio_bose', 'on')
-               and not is_state('input_boolean.mural_pi_bluetooth_bose', 'on') %}
+            {% if is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
+               or is_state('input_boolean.mural_youtube_audio_bose', 'on') %}
             http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ youtube_id }}&mute=1
             {% else %}
             http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ youtube_id }}
@@ -421,7 +508,7 @@ script:
         then:
           - action: persistent_notification.create
             data:
-              title: Mur — YouTube
+              title: Pi sur Home Assistant — YouTube
               message: >-
                 URL incomplète. Collez watch?v=…, youtu.be/… ou youtube.com/shorts/….
               notification_id: mural_youtube_url_invalide
@@ -436,31 +523,17 @@ script:
           entity_id: input_text.mural_youtube_url
         data:
           value: "{{ target_url }}"
-      - choose:
-          - conditions:
-              - condition: template
-                value_template: >-
-                  {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
-                     and youtube_id | length >= 6 }}
-            sequence:
-              - action: rest_command.rasp5_kiosk_bluetooth_bose
-                data:
-                  enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
-                continue_on_error: true
-              - delay:
-                  seconds: 3
-        default: []
       - action: rest_command.rasp5_kiosk_navigate
         data:
           url: "{{ navigate_embed_url }}"
+          mute_local: >-
+            {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on') }}
         continue_on_error: true
       - action: persistent_notification.create
         data:
-          title: Mur — YouTube
+          title: Pi sur Home Assistant — YouTube
           message: >-
-            Vidéo {{ youtube_id }} sur le Pi ({% if is_state('input_boolean.mural_pi_bluetooth_bose', 'on') %}Bluetooth Bose{% elif is_state('input_boolean.mural_youtube_audio_bose', 'on') %}Chromecast Bose{% else %}HDMI Pi{% endif %}).
+            Vidéo {{ youtube_id }} sur le Pi ({% if is_state('input_boolean.mural_pi_bluetooth_bose', 'on') %}Bose Music Assistant{% elif is_state('input_boolean.mural_youtube_audio_bose', 'on') %}Chromecast Bose{% else %}HDMI Pi{% endif %}).
           notification_id: mural_youtube_navigate_ok
       - choose:
           - conditions:
@@ -469,18 +542,13 @@ script:
                   {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
                      and youtube_id | length >= 6 }}
             sequence:
-              - delay:
-                  seconds: 5
-              - action: rest_command.rasp5_kiosk_bluetooth_bose
+              - action: script.mural_youtube_avec_bose_sync
                 data:
-                  enabled: true
-                  volume_percent: >-
-                    {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
-                continue_on_error: true
-              - action: rest_command.rasp5_kiosk_set_pi_mute
-                data:
-                  muted: false
-                continue_on_error: true
+                  video_id: "{{ youtube_id }}"
+                  target_url: "{{ target_url }}"
+                  navigate_embed_url: "{{ navigate_embed_url }}"
+                  navigate_embed_url_hdmi: "{{ navigate_embed_url_hdmi }}"
+                  bose_player: "{{ bose_player }}"
           - conditions:
               - condition: template
                 value_template: >-
@@ -510,8 +578,53 @@ script:
                 {{ states('input_number.mural_pi_hdmi_volume') | int(50) }}
             continue_on_error: true
 
+  mural_youtube_relancer_audio_bose:
+    alias: Pi sur Home Assistant — relancer audio Bose YouTube (écran en cours)
+    mode: restart
+    icon: mdi:youtube
+    sequence:
+      - variables:
+          target_url: "{{ states('input_text.mural_youtube_url') | trim }}"
+          youtube_id: >-
+            {% if 'youtu.be/' in target_url %}
+            {{ target_url.split('youtu.be/')[1].split('?')[0].split('/')[0] }}
+            {% elif '/shorts/' in target_url %}
+            {{ target_url.split('/shorts/')[1].split('?')[0].split('/')[0] }}
+            {% elif '/embed/' in target_url %}
+            {{ target_url.split('/embed/')[1].split('?')[0].split('/')[0] }}
+            {% elif 'v=' in target_url %}
+            {{ target_url.split('v=')[1].split('&')[0] }}
+            {% else %}
+            {{ '' }}
+            {% endif %}
+          bose_player: >-
+            {{ states('input_select.mural_bose_media_player')
+               | default('media_player.musique_bose_2', true) | trim }}
+          navigate_embed_url_hdmi: >-
+            http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ youtube_id }}
+          navigate_embed_url: >-
+            http://192.168.1.51:8123/local/mural-youtube-embed.html?v={{ youtube_id }}&mute=1
+      - condition: template
+        value_template: "{{ youtube_id | length >= 6 }}"
+      - action: rest_command.rasp5_kiosk_bluetooth_bose
+        data:
+          enabled: false
+        continue_on_error: true
+      - action: rest_command.rasp5_kiosk_set_pi_mute
+        data:
+          muted: true
+          sink: tablet
+        continue_on_error: true
+      - action: script.mural_youtube_avec_bose_sync
+        data:
+          video_id: "{{ youtube_id }}"
+          target_url: "{{ target_url }}"
+          navigate_embed_url: "{{ navigate_embed_url }}"
+          navigate_embed_url_hdmi: "{{ navigate_embed_url_hdmi }}"
+          bose_player: "{{ bose_player }}"
+
   mural_youtube_avec_bose_sync:
-    alias: Mur — YouTube + Bose (sync audio/vidéo)
+    alias: Pi sur Home Assistant — YouTube + Bose (sync audio/vidéo)
     mode: restart
     icon: mdi:sync
     fields:
@@ -520,9 +633,9 @@ script:
       target_url:
         description: URL complète
       navigate_embed_url:
-        description: URL embed mur (muet)
+        description: URL embed Pi sur Home Assistant (muet)
       navigate_embed_url_hdmi:
-        description: URL embed mur (son HDMI)
+        description: URL embed Pi sur Home Assistant (son HDMI)
       bose_player:
         description: media_player cible
     sequence:
@@ -540,57 +653,31 @@ script:
         else:
           - delay:
               seconds: 2
-      - if:
-          - condition: template
-            value_template: "{{ 'musique_bose_2' in bose_player }}"
-        then:
-          - action: rest_command.rasp5_kiosk_youtube_bose_play
-            data:
-              video_id: "{{ video_id }}"
-              entity_id: "{{ bose_player }}"
-              volume_percent: "{{ states('input_number.mural_bose_volume') | int(55) }}"
-            continue_on_error: true
-          - wait_for_trigger:
-              - platform: state
-                entity_id: media_player.musique_bose_2
-                to: playing
-            timeout:
-              seconds: 12
-            continue_on_error: true
-          - delay:
-              seconds: 1
-          - if:
+      - variables:
+          bose_volume_percent: >-
+            {% if is_state('input_boolean.mural_pi_bluetooth_bose', 'on') %}
+            {{ states('input_number.mural_pi_bluetooth_volume') | int(40) }}
+            {% else %}
+            {{ states('input_number.mural_bose_volume') | int(55) }}
+            {% endif %}
+      - action: rest_command.rasp5_kiosk_bluetooth_bose
+        data:
+          enabled: false
+        continue_on_error: true
+      - choose:
+          - conditions:
               - condition: template
-                value_template: "{{ is_state(bose_player, 'playing') }}"
-            then:
-              - action: rest_command.rasp5_kiosk_navigate
-                data:
-                  url: "{{ navigate_embed_url }}&start=0"
-                continue_on_error: true
-            else:
-              - action: media_player.play_media
+                value_template: >-
+                  {{ is_state('input_boolean.mural_pi_bluetooth_bose', 'on')
+                     or 'musique_bose_4' in bose_player }}
+            sequence:
+              - action: media_player.volume_set
                 target:
-                  entity_id: media_player.musique_bose_2
+                  entity_id: "{{ bose_player }}"
                 data:
-                  media_content_type: cast
-                  media_content_id: >-
-                    {"app_name":"youtube","media_id":"{{ video_id }}"}
+                  volume_level: >-
+                    {{ (bose_volume_percent | float(55) / 100) | round(2) }}
                 continue_on_error: true
-              - delay:
-                  seconds: 5
-              - action: rest_command.rasp5_kiosk_set_pi_mute
-                data:
-                  muted: false
-                continue_on_error: true
-              - action: rest_command.rasp5_kiosk_navigate
-                data:
-                  url: "{{ navigate_embed_url_hdmi }}"
-                continue_on_error: true
-        else:
-          - if:
-              - condition: template
-                value_template: "{{ 'musique_bose_4' in bose_player }}"
-            then:
               - action: music_assistant.play_media
                 data:
                   entity_id: "{{ bose_player }}"
@@ -611,21 +698,67 @@ script:
                 data:
                   url: "{{ navigate_embed_url }}"
                 continue_on_error: true
-            else:
-              - action: media_player.play_media
-                target:
+          - conditions:
+              - condition: template
+                value_template: "{{ 'musique_bose_2' in bose_player }}"
+            sequence:
+              - action: rest_command.rasp5_kiosk_youtube_bose_play
+                data:
+                  video_id: "{{ video_id }}"
                   entity_id: "{{ bose_player }}"
-                data:
-                  media_content_id: "{{ target_url }}"
-                  media_content_type: music
+                  volume_percent: "{{ states('input_number.mural_bose_volume') | int(55) }}"
                 continue_on_error: true
-              - action: rest_command.rasp5_kiosk_navigate
-                data:
-                  url: "{{ navigate_embed_url }}"
+              - wait_for_trigger:
+                  - platform: state
+                    entity_id: media_player.musique_bose_2
+                    to: playing
+                timeout:
+                  seconds: 12
                 continue_on_error: true
+              - delay:
+                  seconds: 1
+              - if:
+                  - condition: template
+                    value_template: "{{ is_state(bose_player, 'playing') }}"
+                then:
+                  - action: rest_command.rasp5_kiosk_navigate
+                    data:
+                      url: "{{ navigate_embed_url }}&start=0"
+                    continue_on_error: true
+                else:
+                  - action: media_player.play_media
+                    target:
+                      entity_id: media_player.musique_bose_2
+                    data:
+                      media_content_type: cast
+                      media_content_id: >-
+                        {"app_name":"youtube","media_id":"{{ video_id }}"}
+                    continue_on_error: true
+                  - delay:
+                      seconds: 5
+                  - action: rest_command.rasp5_kiosk_set_pi_mute
+                    data:
+                      muted: false
+                    continue_on_error: true
+                  - action: rest_command.rasp5_kiosk_navigate
+                    data:
+                      url: "{{ navigate_embed_url_hdmi }}"
+                    continue_on_error: true
+        default:
+          - action: media_player.play_media
+            target:
+              entity_id: "{{ bose_player }}"
+            data:
+              media_content_id: "{{ target_url }}"
+              media_content_type: music
+            continue_on_error: true
+          - action: rest_command.rasp5_kiosk_navigate
+            data:
+              url: "{{ navigate_embed_url }}"
+            continue_on_error: true
 
   mural_naviguer_mur:
-    alias: Mur — afficher sur le kiosque (suivi)
+    alias: Pi sur Home Assistant — afficher sur le kiosque (suivi)
     mode: queued
     icon: mdi:television
     fields:
@@ -653,7 +786,7 @@ script:
         continue_on_error: true
 
   mural_retour_accueil_lovelace:
-    alias: Mur — Retour accueil Lovelace
+    alias: Pi sur Home Assistant — Retour accueil Lovelace
     mode: single
     icon: mdi:home-assistant
     sequence:
@@ -665,6 +798,7 @@ script:
       - action: rest_command.rasp5_kiosk_navigate
         data:
           path: "{{ states('input_text.mural_lovelace_path_home') | trim }}"
+          force_nav: true
         continue_on_error: true
       - action: media_player.media_pause
         target:
@@ -674,7 +808,7 @@ script:
         continue_on_error: true
 
   mural_site_web_avec_bose_sync:
-    alias: Mur — site web + Bose (son Bose, mur muet)
+    alias: Pi sur Home Assistant — site web + Bose (son Bose, écran Pi muet)
     mode: single
     icon: mdi:web-sync
     fields:
@@ -733,7 +867,7 @@ script:
               seconds: 4
 
   mural_afficher_site_web_lovelace:
-    alias: Mur — site web plein écran (Pi)
+    alias: Pi sur Home Assistant — site web plein écran (Pi)
     mode: single
     icon: mdi:web
     fields:

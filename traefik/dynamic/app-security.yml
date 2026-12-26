@@ -46,14 +46,6 @@ http:
         regex: "^https://ruinedfooocus\\.iahome\\.fr(.*)$"
         replacement: "https://iahome.fr/api/redirect-ruinedfooocus$1"
         permanent: false
-    
-    # Middleware de redirection sécurisée pour Cog Studio
-    cogstudio-secure-redirect:
-      redirectRegex:
-        regex: "^https://cogstudio\\.iahome\\.fr(.*)$"
-        replacement: "https://iahome.fr/api/redirect-cogstudio$1"
-        permanent: false
-    
 
   routers:
 
@@ -115,16 +107,6 @@ http:
 
     # ComfyUI - Géré directement par le tunnel Cloudflare
 
-    # Cog Studio - Redirection sécurisée
-    cogstudio-secure:
-      rule: "Host(`cogstudio.iahome.fr`)"
-      entryPoints: ["websecure"]
-      service: cogstudio-redirect-service
-      middlewares: ["cogstudio-secure-redirect", "security-headers@file", "compress@file"]
-      tls: {}
-      priority: 100
-
-
   services:
     # Services de redirection vers l'application iahome
 
@@ -167,10 +149,4 @@ http:
         passHostHeader: true
 
     # ComfyUI - Géré directement par le tunnel Cloudflare
-
-    cogstudio-redirect-service:
-      loadBalancer:
-        servers:
-          - url: "http://iahome-app:3000"
-        passHostHeader: true
 

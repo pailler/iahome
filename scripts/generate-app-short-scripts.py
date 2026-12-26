@@ -337,13 +337,6 @@ APPS: list[dict] = [
         "exemple": "Si un élève rend une dissertation suspecte, vous passez le texte dans l'appli Détecteur de Contenu IA, vous obtenez un score probablement IA, et vous ouvrez la discussion avec lui.",
     },
     {
-        "slug": "cogstudio",
-        "name": "Cog Studio",
-        "pitch": "Sur iahome.fr, l'appli Cog Studio génère vos clips vidéo IA pour dix crédits.",
-        "main": "Les applis Runway Gen-3 ou Pika pour la vidéo IA facturent des crédits très chers. Moi, j'utilise l'appli Cog Studio sur iahome.fr pour décrire une scène et obtenir un clip vidéo généré par intelligence artificielle. J'en avais marre des images statiques, et je voulais tester la vidéo IA. Avec l'appli Cog Studio, je décris une scène, j'obtiens un clip, et je teste mon idée rapidement. L'accès coûte seulement dix crédits, sur deux cents crédits gratuits offerts à l'inscription.",
-        "exemple": "Si vous préparez une pub pour votre food truck, vous générez un clip de cinq secondes burger fumant, gros plan, lumière dorée avec l'appli Cog Studio pour tester l'accroche sur Reels.",
-    },
-    {
         "slug": "tts",
         "name": "Synthèse vocale (TTS)",
         "pitch": "Sur iahome.fr, l'appli Synthèse vocale lit vos textes avec cinquante-huit voix.",

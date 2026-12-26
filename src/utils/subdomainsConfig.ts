@@ -273,27 +273,6 @@ export const subdomainsConfig: SubdomainInfo[] = [
     ]
   },
   {
-    subdomain: 'cogstudio.iahome.fr',
-    url: 'https://cogstudio.iahome.fr',
-    title: 'Cog Studio - Studio de Génération IA | IA Home',
-    description: 'Studio créatif pour la génération de contenu IA. Explorez différentes techniques de génération d\'images et de contenu avec des outils avancés.',
-    keywords: ['cog studio', 'studio ia', 'génération contenu', 'création ia', 'outils créatifs ia'],
-    category: 'ai',
-    icon: '🎭',
-    features: [
-      'Studio créatif avancé',
-      'Outils de génération variés',
-      'Paramètres créatifs',
-      'Experimentation facile',
-      'Export de résultats'
-    ],
-    useCases: [
-      'Créer du contenu visuel innovant',
-      'Expérimenter avec l\'IA générative',
-      'Développer vos projets créatifs'
-    ]
-  },
-  {
     subdomain: 'iahome.fr',
     url: 'https://iahome.fr/card/hi3dgen',
     title: 'Hunyuan 3D / Hi3DGen - Image vers 3D | IA Home',

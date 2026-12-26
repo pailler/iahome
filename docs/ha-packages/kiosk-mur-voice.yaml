@@ -49,6 +49,7 @@ script:
               - mur_carte_vents
               - mur_carte_pm25
               - mur_carte_windy
+              - mur_carte_meteo_locale
               - mur_carte_vigilance_78
               - mur_carte_vigilance_fr
               - mur_carte_orages
@@ -89,6 +90,7 @@ script:
             'mur_carte_vents': {'path': '/lovelace/mur-carte-vents', 'id': 'mur-carte-vents'},
             'mur_carte_pm25': {'path': '/lovelace/mur-carte-pm25', 'id': 'mur-carte-pm25'},
             'mur_carte_windy': {'path': '/lovelace/mur-carte-windy', 'id': 'mur-carte-windy'},
+            'mur_carte_meteo_locale': {'path': '/lovelace/mur-carte-meteo-locale', 'id': 'mur-carte-meteo-locale'},
             'mur_carte_vigilance_78': {'path': '/lovelace/mur-carte-vigilance-78', 'id': 'mur-carte-vigilance-78'},
             'mur_carte_vigilance_fr': {'path': '/lovelace/mur-carte-vigilance-fr', 'id': 'mur-carte-vigilance-fr'},
             'mur_carte_orages': {'path': '/lovelace/mur-carte-orages', 'id': 'mur-carte-orages'},
@@ -124,6 +126,7 @@ script:
             'mur_carte_vents': {'path': '/lovelace/mur-carte-vents', 'id': 'mur-carte-vents'},
             'mur_carte_pm25': {'path': '/lovelace/mur-carte-pm25', 'id': 'mur-carte-pm25'},
             'mur_carte_windy': {'path': '/lovelace/mur-carte-windy', 'id': 'mur-carte-windy'},
+            'mur_carte_meteo_locale': {'path': '/lovelace/mur-carte-meteo-locale', 'id': 'mur-carte-meteo-locale'},
             'mur_carte_vigilance_78': {'path': '/lovelace/mur-carte-vigilance-78', 'id': 'mur-carte-vigilance-78'},
             'mur_carte_vigilance_fr': {'path': '/lovelace/mur-carte-vigilance-fr', 'id': 'mur-carte-vigilance-fr'},
             'mur_carte_orages': {'path': '/lovelace/mur-carte-orages', 'id': 'mur-carte-orages'},

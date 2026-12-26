@@ -8,7 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const CARD_TOOL_SLUGS = [
   'administration', 'ai-detector', 'animagine-xl', 'apprendre-autrement', 'birefnet',
-  'code-learning', 'comfyui', 'cogstudio', 'florence-2', 'hi3dgen', 'home-assistant',
+  'code-learning', 'comfyui', 'florence-2', 'hi3dgen', 'home-assistant',
   'hunyuan3d', 'librespeed', 'meeting-reports', 'metube', 'musetalk', 'photo-vivante',
   'pdf', 'photobooth', 'photomaker', 'prompt-generator', 'cv-generator', 'psitransfer',
   'qrcodes', 'ruinedfooocus', 'sentinelle-numerique', 'stablediffusion', 'voice-isolation',

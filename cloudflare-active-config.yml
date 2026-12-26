@@ -222,14 +222,6 @@ ingress:
       noTLSVerify: true
       connectTimeout: 60s
       tcpKeepAlive: 30s
-      
-  - hostname: cogstudio.iahome.fr
-    service: http://192.168.1.58:3000
-    originRequest:
-      httpHostHeader: cogstudio.iahome.fr
-      noTLSVerify: true
-      connectTimeout: 60s
-      tcpKeepAlive: 30s
 
   # Meeting Reports
   - hostname: meeting-reports.iahome.fr
@@ -316,6 +308,22 @@ ingress:
     service: http://192.168.1.130:8880
     originRequest:
       httpHostHeader: playlists.regispailler.fr
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  - hostname: navidrome.regispailler.fr
+    service: http://192.168.1.130:4533
+    originRequest:
+      httpHostHeader: navidrome.regispailler.fr
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  - hostname: music.regispailler.fr
+    service: http://192.168.1.130:4533
+    originRequest:
+      httpHostHeader: music.regispailler.fr
       noTLSVerify: true
       connectTimeout: 30s
       tcpKeepAlive: 30s

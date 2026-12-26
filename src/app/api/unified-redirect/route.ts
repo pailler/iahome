@@ -22,7 +22,6 @@ const MODULE_URLS: { [key: string]: string } = {
   'apprendre-autrement': 'https://iahome.fr/apprendre-autrement',
   'ai-detector': 'https://iahome.fr/ai-detector',
   'comfyui': 'https://comfyui.iahome.fr',
-  'cogstudio': 'https://cogstudio.iahome.fr',
   'hunyuan3d': getHunyuan3dAppUrl(),
   'photomaker': 'https://photomaker.iahome.fr',
   'birefnet': 'https://birefnet.iahome.fr',

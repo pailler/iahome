@@ -93,7 +93,6 @@ const APPLICATION_SEGMENT: Record<string, AudienceSegmentId> = {
   comfyui: 'professionnels',
   hunyuan3d: 'professionnels',
   hi3dgen: 'professionnels',
-  cogstudio: 'professionnels',
 };
 
 const ESSENTIAL_SEGMENT: Record<string, AudienceSegmentId> = {

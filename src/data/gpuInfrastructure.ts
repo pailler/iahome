@@ -77,7 +77,7 @@ const SHARED_PILLARS: GpuPillar[] = [
 
 const SHARED_WORKLOADS: GpuWorkload[] = [
   { icon: '🖼️', label: 'Images IA', examples: 'SD, Fooocus, ComfyUI, anime, détourage' },
-  { icon: '🎬', label: 'Vidéo & animation', examples: 'CogStudio, MuseTalk, photo vivante' },
+  { icon: '🎬', label: 'Vidéo & animation', examples: 'MuseTalk, photo vivante' },
   { icon: '🧊', label: '3D génératif', examples: 'Hunyuan3D, Hi3DGen' },
   { icon: '🎙️', label: 'Audio & voix', examples: 'Whisper, isolation vocale, lip-sync' },
   { icon: '📝', label: 'Compréhension', examples: 'Florence-2 vision, comptes rendus IA' },

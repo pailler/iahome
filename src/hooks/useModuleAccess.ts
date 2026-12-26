@@ -76,7 +76,6 @@ export function useModuleAccess({ user, moduleId, moduleTitle, tokenCost: _token
         '7': 'stablediffusion', // Stable Diffusion -> stablediffusion
         '8': 'ruinedfooocus', // Ruined Fooocus -> ruinedfooocus
         '10': 'comfyui', // ComfyUI -> comfyui
-        '11': 'cogstudio', // Cog Studio -> cogstudio
         'home-assistant': 'home-assistant', // Home Assistant -> home-assistant
         'meeting-reports': 'meeting-reports', // Meeting Reports -> meeting-reports
         'hunyuan3d': 'hunyuan3d', // Hunyuan 3D -> hunyuan3d
@@ -111,7 +110,6 @@ export function useModuleAccess({ user, moduleId, moduleTitle, tokenCost: _token
         'resas-system': '/resas-system',
         // App via passerelle Next (landing SEO reste apprendre-autrement.iahome.fr)
         'apprendre-autrement': '/apprendre-autrement',
-        'cogstudio': 'https://cogstudio.iahome.fr',
         // Hunyuan 3D (carte) → app Image→3D Hi3DGen sur le domaine principal
         'hunyuan3d': getHunyuan3dAppUrl(),
         // Home Assistant : localhost:8123 en dev, homeassistant.iahome.fr en prod

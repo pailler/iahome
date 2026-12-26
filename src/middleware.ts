@@ -836,17 +836,9 @@ export async function middleware(request: NextRequest) {
     if (pathname === '/' || pathname === '') {
       const token = request.nextUrl.searchParams.get('token');
       if (token) {
-        const url = request.nextUrl.clone();
-        url.pathname = '/api/proxy-landing-backend/tts';
-        const response = NextResponse.rewrite(url);
-        response.cookies.set('iahome_gate', '1', {
-          maxAge: 60 * 60 * 24,
-          httpOnly: true,
-          secure: true,
-          sameSite: 'lax',
-          path: '/',
-        });
-        return response;
+        const dest = new URL('https://iahome.fr/tts');
+        dest.searchParams.set('token', token);
+        return NextResponse.redirect(dest.toString(), 302);
       }
       const url = request.nextUrl.clone();
       url.pathname = '/product-landing/tts';
@@ -1092,6 +1084,22 @@ export async function middleware(request: NextRequest) {
     url.pathname = subPath
       ? `/api/proxy-photobooth/${subPath}`
       : '/api/proxy-photobooth';
+    return NextResponse.rewrite(url);
+  }
+
+  // App TTS XTTS (proxy interne iframe → :8101)
+  if (
+    isIahomeMainHost(host) &&
+    (pathname === '/tts/embed' ||
+      pathname === '/tts/embed/' ||
+      pathname.startsWith('/tts/embed/'))
+  ) {
+    const url = request.nextUrl.clone();
+    const subPath =
+      pathname === '/tts/embed' || pathname === '/tts/embed/'
+        ? ''
+        : pathname.slice('/tts/embed/'.length);
+    url.pathname = subPath ? `/api/proxy-tts/${subPath}` : '/api/proxy-tts';
     return NextResponse.rewrite(url);
   }
 
@@ -1593,6 +1601,9 @@ export const config = {
     '/ruinedfooocus/embed',
     '/ruinedfooocus/embed/',
     '/ruinedfooocus/embed/:path*',
+    '/tts/embed',
+    '/tts/embed/',
+    '/tts/embed/:path*',
     '/stablediffusion/embed',
     '/stablediffusion/embed/',
     '/stablediffusion/embed/:path*',

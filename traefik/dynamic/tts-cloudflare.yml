@@ -22,5 +22,5 @@ http:
     tts-service:
       loadBalancer:
         servers:
-          - url: "http://192.168.1.150:8101"
+          - url: "http://192.168.1.58:8101"
         passHostHeader: true

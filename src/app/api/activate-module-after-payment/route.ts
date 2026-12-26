@@ -46,10 +46,6 @@ export async function POST(request: NextRequest) {
           moduleId = 'comfyui';
           moduleTitle = 'ComfyUI';
           paymentAmount = 2999; // 29.99 EUR en centimes
-        } else if (sessionId.includes('cogstudio')) {
-          moduleId = 'cogstudio';
-          moduleTitle = 'CogStudio';
-          paymentAmount = 990; // 9.90 EUR en centimes
         } else if (sessionId.includes('stablediffusion')) {
           moduleId = 'stablediffusion';
           moduleTitle = 'Stable diffusion IA';

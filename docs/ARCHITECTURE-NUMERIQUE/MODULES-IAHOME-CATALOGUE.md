@@ -70,7 +70,6 @@ Classification **identique au site** : hub **Essentiels** (outils pratiques, san
 | `meeting-reports` | `/card/meeting-reports` | https://meeting-reports.iahome.fr | CR réunion : transcription + résumé + actions | 100 | App :3050 |
 | `prompt-generator` | `/card/prompt-generator` | https://prompt-generator.iahome.fr | Prompt engineering LLM (GPT-4o-mini) | 100 | Node :3002 |
 | `ai-detector` | `/card/ai-detector` | https://detecteur-ia.iahome.fr | Détection contenu généré par IA | 100 | Landing SEO `:3000` |
-| `cogstudio` | `/card/cogstudio` | https://cogstudio.iahome.fr | Génération vidéo IA (CogVideo) | 10 | `.58` :8080 |
 | `tts` | `/card/tts` | https://tts.iahome.fr | Synthèse vocale (landing 2026) | selon fiche | Landing SEO `:3000` |
 | `reveil` | `/card/reveil` | https://reveil.iahome.fr | Réveil intelligent (landing) | selon fiche | Landing SEO `:3000` |
 

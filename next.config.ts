@@ -273,6 +273,50 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/tts/embed',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' https://iahome.fr https://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://gradio.s3-us-west-2.amazonaws.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://iahome.fr https://*.iahome.fr; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://iahome.fr https://*.iahome.fr wss://iahome.fr wss://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr",
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'unsafe-none' },
+        ],
+      },
+      {
+        source: '/tts/embed/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' https://iahome.fr https://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://gradio.s3-us-west-2.amazonaws.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://iahome.fr https://*.iahome.fr; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://iahome.fr https://*.iahome.fr wss://iahome.fr wss://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr",
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'unsafe-none' },
+        ],
+      },
+      {
+        source: '/api/proxy-tts',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' https://iahome.fr https://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://gradio.s3-us-west-2.amazonaws.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://iahome.fr https://*.iahome.fr; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://iahome.fr https://*.iahome.fr wss://iahome.fr wss://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr",
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'unsafe-none' },
+        ],
+      },
+      {
+        source: '/api/proxy-tts/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' https://iahome.fr https://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://gradio.s3-us-west-2.amazonaws.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://iahome.fr https://*.iahome.fr; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://iahome.fr https://*.iahome.fr wss://iahome.fr wss://*.iahome.fr https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com blob: data:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr",
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'unsafe-none' },
+        ],
+      },
+      {
         source: '/api/proxy-stablediffusion',
         headers: [
           {
@@ -515,8 +559,6 @@ const nextConfig: NextConfig = {
       { source: '/entreprises/former/:path*', destination: '/formation', permanent: true },
       { source: '/entreprises/developper', destination: '/contact?type=project', permanent: true },
       { source: '/entreprises/developper/:path*', destination: '/contact?type=project', permanent: true },
-            { source: '/tts', destination: '/product-landing/tts', permanent: false },
-      { source: '/tts/', destination: '/product-landing/tts', permanent: false },
       { source: '/birefnet', destination: '/product-landing/birefnet', permanent: false },
       { source: '/birefnet/', destination: '/product-landing/birefnet', permanent: false },
       { source: '/cancel', destination: '/payment-cancel', permanent: true },
@@ -607,8 +649,6 @@ const nextConfig: NextConfig = {
       { host: 'www.whisper.iahome.fr', key: 'whisper' },
       { host: 'comfyui.iahome.fr', key: 'comfyui' },
       { host: 'www.comfyui.iahome.fr', key: 'comfyui' },
-      { host: 'cogstudio.iahome.fr', key: 'cogstudio' },
-      { host: 'www.cogstudio.iahome.fr', key: 'cogstudio' },
       { host: 'meeting-reports.iahome.fr', key: 'meeting-reports' },
       { host: 'www.meeting-reports.iahome.fr', key: 'meeting-reports' },
       { host: 'prompt-generator.iahome.fr', key: 'prompt-generator' },
@@ -726,6 +766,18 @@ const nextConfig: NextConfig = {
       {
         source: '/ruinedfooocus/embed/:path*',
         destination: '/api/proxy-ruinedfooocus/:path*',
+      },
+      {
+        source: '/tts/embed',
+        destination: '/api/proxy-tts',
+      },
+      {
+        source: '/tts/embed/',
+        destination: '/api/proxy-tts',
+      },
+      {
+        source: '/tts/embed/:path*',
+        destination: '/api/proxy-tts/:path*',
       },
       {
         source: '/stablediffusion/embed',

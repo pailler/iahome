@@ -16,6 +16,7 @@ export const PATHS_WITHOUT_SITE_CHROME = [
   '/sentinelle-numerique',
   '/exemple-seo',
   '/product-landing',
+  '/tts',
 ] as const;
 
 /** Hôtes dont la landing produit remplace le chrome IAHome (rewrite middleware → pathname `/`). */

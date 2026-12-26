@@ -1,13 +1,19 @@
 'use client';
 import type { CardInteractiveProps, CardModuleData } from '@/types/cardModule';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../../utils/supabaseClient';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useCustomAuth } from '../../../hooks/useCustomAuth';
 import CardPageActivationSection from '../../../components/CardPageActivationSection';
-import { isBrowserLocalIahomeDev } from '../../../utils/isBrowserLocalIahomeDev';
+import ModuleAccessButton from '../../../components/ModuleAccessButton';
+import {
+  getModuleAppUrl,
+  openModuleAppWithToken,
+  openPendingModuleTab,
+  redirectToLogin,
+} from '@/utils/moduleAppUrl';
 
 interface Card {
   id: string;
@@ -35,51 +41,16 @@ const DEFAULT_TTS_CARD: Card = {
   updated_at: new Date().toISOString(),
 };
 
-function getTtsAppUrl(): string {
-  return isBrowserLocalIahomeDev() ? 'http://localhost:8101' : 'https://tts.iahome.fr';
-}
+const TTS_ACCESS_COST = 100;
 
-async function openTtsWithToken(userId: string, userEmail: string) {
-  const tokenResponse = await fetch('/api/generate-access-token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, userEmail, moduleId: 'tts' }),
-  });
-  if (!tokenResponse.ok) {
-    const tokenError = await tokenResponse.json().catch(() => ({ error: 'Erreur inconnue' }));
-    throw new Error(tokenError.error || 'Erreur génération token');
-  }
-  const tokenData = await tokenResponse.json();
-  if (!tokenData?.token) throw new Error('Token d\'accès manquant');
-  const base = getTtsAppUrl();
-  const separator = base.includes('?') ? '&' : '?';
-  window.open(`${base}${separator}token=${encodeURIComponent(tokenData.token)}`, '_blank', 'noopener,noreferrer');
-}
-
-export default function TtsPage({ initialModule }: CardInteractiveProps) {
-  const router = useRouter();
-  const { user, isAuthenticated } = useCustomAuth();
+function TtsCardContent({ initialModule }: CardInteractiveProps) {
+  const searchParams = useSearchParams();
+  const { user, isAuthenticated, loading: authLoading } = useCustomAuth();
   const [card, setCard] = useState<CardModuleData | null>(initialModule ?? null);
   const [loading, setLoading] = useState(!initialModule);
-  const [alreadyActivatedModules, setAlreadyActivatedModules] = useState<string[]>([]);
+  const [openAppHandled, setOpenAppHandled] = useState(false);
 
-  const checkModuleActivation = useCallback(async (moduleId: string) => {
-    if (!user?.id || !moduleId) return false;
-    try {
-      const response = await fetch('/api/check-module-activation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ moduleId, userId: user.id }),
-      });
-      if (response.ok) {
-        const result = await response.json();
-        return result.isActivated || false;
-      }
-    } catch {
-      // ignore
-    }
-    return false;
-  }, [user?.id]);
+  const ttsAppUrl = getModuleAppUrl('tts');
 
   useEffect(() => {
     const fetchCardDetails = async () => {
@@ -89,11 +60,6 @@ export default function TtsPage({ initialModule }: CardInteractiveProps) {
         return;
       }
       try {
-        if (initialModule) {
-          setCard(initialModule);
-          setLoading(false);
-          return;
-        }
         const { data, error } = await supabase.from('modules').select('*').eq('id', 'tts').single();
         setCard(error || !data ? DEFAULT_TTS_CARD : data);
       } catch {
@@ -103,40 +69,44 @@ export default function TtsPage({ initialModule }: CardInteractiveProps) {
       }
     };
     fetchCardDetails();
-  }, []);
+  }, [initialModule]);
 
   useEffect(() => {
-    const checkActivation = async () => {
-      if (card?.id && user?.id) {
-        const isActivated = await checkModuleActivation(card.id);
-        if (isActivated) setAlreadyActivatedModules((prev) => [...new Set([...prev, card.id])]);
-      }
-    };
-    checkActivation();
-  }, [card?.id, user?.id, checkModuleActivation]);
+    if (openAppHandled || authLoading || !isAuthenticated || !user) return;
+    if (searchParams.get('openApp') !== '1') return;
 
-  const handleAccess = async () => {
-    if (!isAuthenticated || !user) {
-      router.push(`/login?redirect=${encodeURIComponent('/card/tts')}`);
-      return;
-    }
-    try {
-      const response = await fetch('/api/activate-tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, email: user.email }),
-      });
-      const result = await response.json();
-      if (!result.success) {
-        alert(`Erreur lors de l'accès: ${result.error}`);
-        return;
+    setOpenAppHandled(true);
+    const pendingTab = openPendingModuleTab();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch('/api/generate-access-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            moduleId: 'tts',
+            userId: user.id,
+            userEmail: user.email,
+          }),
+        });
+        if (!response.ok) {
+          if (pendingTab && !pendingTab.closed) pendingTab.close();
+          return;
+        }
+        const data = await response.json();
+        if (data?.token) {
+          openModuleAppWithToken('tts', data.token, ttsAppUrl, pendingTab);
+          window.history.replaceState({}, document.title, '/card/tts');
+        } else if (pendingTab && !pendingTab.closed) {
+          pendingTab.close();
+        }
+      } catch (error) {
+        if (pendingTab && !pendingTab.closed) pendingTab.close();
+        console.error('Erreur ouverture TTS après connexion:', error);
       }
-      setAlreadyActivatedModules((prev) => [...new Set([...prev, 'tts'])]);
-      await openTtsWithToken(user.id, user.email);
-    } catch (error) {
-      alert(`Erreur lors de l'accès: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
-    }
-  };
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [authLoading, isAuthenticated, openAppHandled, searchParams, ttsAppUrl, user]);
 
   if (loading) {
     return (
@@ -199,35 +169,33 @@ export default function TtsPage({ initialModule }: CardInteractiveProps) {
               <span className="text-8xl">🔊</span>
             </div>
             <p className="mt-4 text-sm text-gray-600 text-center">
-              Service hébergé sur <strong>tts.iahome.fr</strong> — modèle open source Coqui XTTS v2
+              Application sécurisée sur <strong>iahome.fr/tts</strong> (moteur XTTS local)
             </p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 space-y-6">
             <div className="rounded-xl bg-green-50 border border-green-200 p-4 text-green-900">
-              <p className="font-semibold">100 crédits par accès</p>
-              <p className="text-sm mt-1 opacity-90">Utilisez l&apos;application aussi longtemps que vous le souhaitez pendant la session.</p>
+              <p className="font-semibold">{TTS_ACCESS_COST} crédits par accès</p>
+              <p className="text-sm mt-1 opacity-90">Jeton sécurisé puis ouverture de l&apos;interface Gradio XTTS.</p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAccess}
-              className="w-full font-semibold py-6 px-8 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] text-white shadow-lg hover:shadow-xl transition-all flex flex-col items-center gap-2"
-            >
-              <span className="text-lg font-bold">
-                {isAuthenticated ? 'Accéder à la synthèse vocale' : 'Connectez-vous pour accéder'}
-              </span>
-              <span className="text-sm text-white/95">100 crédits · tts.iahome.fr</span>
-            </button>
-
-            {alreadyActivatedModules.includes('tts') && isAuthenticated && user && (
+            {!isAuthenticated ? (
               <button
                 type="button"
-                onClick={() => openTtsWithToken(user.id, user.email)}
-                className="w-full py-3 rounded-xl border-2 border-green-600 text-green-700 font-semibold hover:bg-green-50"
+                onClick={() => redirectToLogin('/card/tts?openApp=1')}
+                className="w-full font-semibold py-6 px-8 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] text-white shadow-lg hover:shadow-xl transition-all"
               >
-                Rouvrir l&apos;application TTS
+                Connectez-vous pour accéder
               </button>
+            ) : (
+              <ModuleAccessButton
+                moduleId="tts"
+                moduleName={card.title}
+                moduleCost={TTS_ACCESS_COST}
+                accessUrl={ttsAppUrl}
+                loginReturnPath="/card/tts?openApp=1"
+                className="w-full font-semibold py-6 px-8 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] text-white shadow-lg hover:shadow-xl transition-all"
+              />
             )}
           </div>
         </div>
@@ -257,14 +225,27 @@ export default function TtsPage({ initialModule }: CardInteractiveProps) {
       <CardPageActivationSection
         moduleId="tts"
         moduleName="Synthèse vocale IA (TTS)"
-        tokenCost={100}
+        tokenCost={TTS_ACCESS_COST}
         tokenUnit="par accès. Utilisez l'application aussi longtemps que vous souhaitez"
-        apiEndpoint="/api/activate-tts"
         gradientColors="from-yellow-500 to-green-600 hover:from-yellow-600 hover:to-green-700"
         icon="🗣️"
-        isModuleActivated={alreadyActivatedModules.includes('tts')}
-        accessUrl={getTtsAppUrl()}
+        accessUrl={ttsAppUrl}
+        loginReturnPath="/card/tts?openApp=1"
       />
     </div>
+  );
+}
+
+export default function TtsPage(props: CardInteractiveProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-blue-50 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600" />
+        </div>
+      }
+    >
+      <TtsCardContent {...props} />
+    </Suspense>
   );
 }

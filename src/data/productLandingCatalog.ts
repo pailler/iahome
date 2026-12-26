@@ -36,14 +36,6 @@ export const PRODUCT_LANDING_CATALOG: ProductLandingCatalogEntry[] = [
   },
   { slug: 'code-learning', landingKey: 'code-learning', host: 'code-learning.iahome.fr', name: 'Apprendre à coder' },
   {
-    slug: 'cogstudio',
-    landingKey: 'cogstudio',
-    host: 'cogstudio.iahome.fr',
-    name: 'CogStudio',
-    backendEnv: 'COGSTUDIO_INTERNAL_URL',
-    backendFallback: 'http://host.docker.internal:8080',
-  },
-  {
     slug: 'comfyui',
     landingKey: 'comfyui',
     host: 'comfyui.iahome.fr',
