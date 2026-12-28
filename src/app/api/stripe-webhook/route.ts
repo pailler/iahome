@@ -470,19 +470,16 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
     console.error('Erreur lors de l\'envoi de la notification utilisateur:', notificationError);
   }
 
-  // Envoyer une notification à l'admin
   try {
-    const { EmailService } = await import('../../../utils/emailService');
-    const emailService = EmailService.getInstance();
-    
-    await emailService.sendNotificationEmail('admin_module_activated', 'formateur_tic@hotmail.com', {
+    const { sendAdminResendNotifications } = await import('@/utils/adminNotificationEmail');
+    await sendAdminResendNotifications('admin_module_activated', {
       user_name: customerEmail.split('@')[0] || 'Utilisateur',
       user_email: customerEmail,
       module_name: moduleTitle,
       module_id: moduleId,
       activation_date: new Date().toLocaleDateString('fr-FR'),
       activation_time: new Date().toLocaleTimeString('fr-FR'),
-      activation_method: 'Paiement'
+      activation_method: 'Paiement',
     });
   } catch (notificationError) {
     console.error('Erreur lors de l\'envoi de la notification admin:', notificationError);
