@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseUrl, getSupabaseAnonKey, getSupabaseServiceRoleKey } from '@/utils/supabaseConfig';
 import { Resend } from 'resend';
+import { applyNotificationTemplate } from '@/utils/notificationTemplate';
 
 const supabase = createClient(
   getSupabaseUrl(),
@@ -53,12 +54,16 @@ export async function POST(request: NextRequest) {
     const rawFrom = process.env.RESEND_FROM_EMAIL || 'noreply@iahome.fr';
     const from = rawFrom.includes('<') ? rawFrom : `IAHome <${rawFrom}>`;
 
-    // Préparer l'email
+    const templateData =
+      eventData && typeof eventData === 'object' && !Array.isArray(eventData)
+        ? (eventData as Record<string, string | number | boolean | null | undefined>)
+        : {};
+
     const emailData = {
       to: userEmail,
-      subject: setting.email_template_subject,
-      html: setting.email_template_body,
-      from
+      subject: applyNotificationTemplate(setting.email_template_subject, templateData),
+      html: applyNotificationTemplate(setting.email_template_body, templateData),
+      from,
     };
 
     // Envoyer l'email

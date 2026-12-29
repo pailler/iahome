@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { ADMIN_EMAILS } from '@/utils/adminEmails';
+import { DEFAULT_RESEND_ADMIN_EMAIL } from '@/utils/adminEmails';
 
 /** Format expéditeur attendu par Resend pour un domaine vérifié. */
 export function formatResendMonitorFrom(): string {
@@ -20,7 +20,7 @@ export function getMonitorAlertRecipients(): string[] {
       .filter(Boolean);
     if (list.length) return list;
   }
-  return [...ADMIN_EMAILS];
+  return [DEFAULT_RESEND_ADMIN_EMAIL];
 }
 
 export async function sendMonitorResendEmail(params: {

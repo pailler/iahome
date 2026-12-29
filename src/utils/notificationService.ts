@@ -1,4 +1,5 @@
 import { EmailService } from './emailService';
+import { sendAdminResendNotifications } from './adminNotificationEmail';
 import { notifyTelegramAdmins } from './telegramNotify';
 
 export class NotificationService {
@@ -23,6 +24,43 @@ export class NotificationService {
     return this.emailService.sendNotificationEmail('user_signup', userEmail, {
       user_name: userName,
       signup_date: new Date().toLocaleDateString('fr-FR')
+    });
+  }
+
+  /** Alerte admin Resend : nouvel utilisateur inscrit. */
+  async sendAdminUserSignupNotification(
+    userEmail: string,
+    userName: string,
+    signupMethod = 'Email'
+  ): Promise<void> {
+    await sendAdminResendNotifications('admin_user_signup', {
+      user_name: userName,
+      user_email: userEmail,
+      signup_date: new Date().toLocaleDateString('fr-FR'),
+      signup_time: new Date().toLocaleTimeString('fr-FR'),
+      signup_method: signupMethod,
+    });
+  }
+
+  /** Alerte admin Resend : un utilisateur ouvre / utilise une appli. */
+  async sendAdminModuleUsageNotification(params: {
+    userEmail: string;
+    userName: string;
+    moduleName: string;
+    moduleId: string;
+    method?: string;
+    tokensRemaining?: number;
+  }): Promise<void> {
+    await sendAdminResendNotifications('admin_module_activated', {
+      user_name: params.userName,
+      user_email: params.userEmail,
+      module_name: params.moduleName,
+      module_id: params.moduleId,
+      activation_date: new Date().toLocaleDateString('fr-FR'),
+      activation_time: new Date().toLocaleTimeString('fr-FR'),
+      activation_method: params.method || 'Crédits',
+      tokens_remaining:
+        params.tokensRemaining != null ? String(params.tokensRemaining) : '',
     });
   }
 

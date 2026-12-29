@@ -200,6 +200,20 @@ export async function issueModuleAccessJwtWithDebit(params: {
 
   const token = jwt.sign(tokenPayload, JWT_SECRET, { algorithm: 'HS256' });
 
+  const moduleTitle = normalizedModuleId
+    .split('-')
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join(' ');
+
+  void notifyAdminsModuleAppUsage(admin, {
+    userId,
+    userEmail,
+    moduleId: normalizedModuleId,
+    moduleTitle,
+    moduleCost,
+    tokensRemaining: newTokenCount,
+  });
+
   return {
     ok: true,
     token,
@@ -207,4 +221,44 @@ export async function issueModuleAccessJwtWithDebit(params: {
     moduleCost,
     tokensRemaining: newTokenCount,
   };
+}
+
+async function notifyAdminsModuleAppUsage(
+  admin: SupabaseClient,
+  ctx: {
+    userId: string;
+    userEmail: string;
+    moduleId: string;
+    moduleTitle: string;
+    moduleCost: number;
+    tokensRemaining: number;
+  }
+): Promise<void> {
+  try {
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('full_name')
+      .eq('id', ctx.userId)
+      .maybeSingle();
+
+    const userName =
+      (profile?.full_name as string | undefined)?.trim() ||
+      ctx.userEmail.split('@')[0] ||
+      'Utilisateur';
+
+    const { sendAdminResendNotifications } = await import('@/utils/adminNotificationEmail');
+    await sendAdminResendNotifications('admin_module_activated', {
+      user_name: userName,
+      user_email: ctx.userEmail,
+      module_name: ctx.moduleTitle,
+      module_id: ctx.moduleId,
+      activation_date: new Date().toLocaleDateString('fr-FR'),
+      activation_time: new Date().toLocaleTimeString('fr-FR'),
+      activation_method:
+        ctx.moduleCost > 0 ? `Crédits (${ctx.moduleCost})` : 'Accès gratuit / illimité',
+      tokens_remaining: String(ctx.tokensRemaining),
+    });
+  } catch (err) {
+    console.error('❌ Notification admin Resend (utilisation appli):', err);
+  }
 }

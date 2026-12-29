@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     // 1. Vérifier que l'utilisateur existe
     const { data: userProfile, error: profileError } = await supabase
       .from('profiles')
-      .select('id, email')
+      .select('id, email, full_name')
       .eq('id', userId)
       .single();
 
@@ -157,23 +157,19 @@ export async function POST(request: NextRequest) {
       // Ne pas faire échouer l'activation pour l'email
     }
 
-    // 8. Envoyer une notification à l'admin
     try {
-      const { EmailService } = await import('../../../utils/emailService');
-      const emailService = EmailService.getInstance();
-      
-      await emailService.sendNotificationEmail('admin_module_activated', 'formateur_tic@hotmail.com', {
-        user_name: userProfile.email.split('@')[0] || 'Utilisateur',
+      const { sendAdminResendNotifications } = await import('@/utils/adminNotificationEmail');
+      await sendAdminResendNotifications('admin_module_activated', {
+        user_name: userProfile.full_name || userProfile.email.split('@')[0] || 'Utilisateur',
         user_email: userEmail,
         module_name: moduleName,
         module_id: moduleId,
         activation_date: new Date().toLocaleDateString('fr-FR'),
         activation_time: new Date().toLocaleTimeString('fr-FR'),
-        activation_method: 'Tokens'
+        activation_method: 'Tokens',
       });
     } catch (emailError) {
       console.error('Erreur lors de l\'envoi de la notification admin:', emailError);
-      // Ne pas faire échouer l'activation pour l'email admin
     }
 
     // 9. Vérifier et attribuer le bonus de 200 tokens si c'est la première activation
