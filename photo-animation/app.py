@@ -332,6 +332,57 @@ class PhotoAnimator:
             frames.append(Image.fromarray(blend))
         return frames
 
+    def render_ia_blend_frames(
+        self,
+        image: Image.Image,
+        animation_type: str,
+        strength: float,
+        num_frames: int,
+    ) -> List[Image.Image]:
+        """Mouvement cinématique + une passe SD img2img au centre (effet « photo vivante »)."""
+        frames = self.render_loop_frames(
+            image, animation_type, strength * 0.85, num_frames
+        )
+        if not self.pipeline or not self.use_diffusers:
+            return frames
+        try:
+            sd_strength = min(0.6, max(0.25, strength + 0.08))
+            key = self.animate_photo(image, animation_type, sd_strength)
+        except Exception as exc:
+            print(f"[WARN] Passe IA ignoree: {exc}")
+            return frames
+        n = len(frames)
+        for i, frame in enumerate(frames):
+            t = i / max(n - 1, 1)
+            weight = float(np.exp(-((t - 0.5) ** 2) * 10)) * min(1.0, strength + 0.12)
+            if weight > 0.03:
+                frames[i] = Image.blend(frame, key, weight)
+        return frames
+
+
+ANIM_FPS = 8
+
+
+def _media_url(path: str) -> str:
+    return "/media/" + os.path.basename(path)
+
+
+def _result_preview_html(gif_path: str, download_path: str, fmt: str) -> str:
+    gif_url = _media_url(gif_path)
+    dl_url = _media_url(download_path)
+    kind = "MP4" if fmt == "mp4" else "GIF"
+    name = os.path.basename(download_path)
+    return (
+        '<div style="text-align:center;line-height:1.4;">'
+        f'<img src="{gif_url}" alt="Animation" '
+        'style="width:100%;max-height:380px;object-fit:contain;'
+        'border-radius:8px;background:#0f172a;" />'
+        f'<p style="margin:14px 0 0;">'
+        f'<a href="{dl_url}" download="{name}" '
+        'style="font-weight:600;text-decoration:underline;">'
+        f"Télécharger {kind}</a> · {name}</p></div>"
+    )
+
 
 def _even_video_frame(img: Image.Image) -> Image.Image:
     """libx264 + yuv420p exige largeur/hauteur paires (sinon ffmpeg exit 187)."""
@@ -385,6 +436,10 @@ def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
             "fast",
             "-pix_fmt",
             "yuv420p",
+            "-profile:v",
+            "baseline",
+            "-level",
+            "3.1",
             "-movflags",
             "+faststart",
             temp_mp4,
@@ -449,7 +504,8 @@ def animate_image(
     strength: float,
     num_frames: int,
     output_format: str,
-) -> Tuple[Optional[str], Optional[str], str]:
+    engine: str,
+) -> Tuple[str, str]:
     """
     Fonction principale pour l'interface Gradio
     
@@ -463,25 +519,42 @@ def animate_image(
         Tuple (image animée, message de statut)
     """
     if image is None:
-        return None, None, "⚠️ Veuillez télécharger une image"
+        return "", "⚠️ Veuillez télécharger une image"
 
     fmt = (output_format or "mp4").lower()
     if fmt not in ("mp4", "gif"):
         fmt = "mp4"
+    eng = (engine or "cinematic").lower()
 
     try:
-        frames = animator.render_loop_frames(
-            image=image,
-            animation_type=animation_type,
-            strength=strength,
-            num_frames=num_frames,
-        )
-        fps = max(4, min(12, int(num_frames)))
+        if eng == "ia_sd":
+            frames = animator.render_ia_blend_frames(
+                image=image,
+                animation_type=animation_type,
+                strength=strength,
+                num_frames=num_frames,
+            )
+            engine_label = "IA (Stable Diffusion + mouvement)"
+        else:
+            frames = animator.render_loop_frames(
+                image=image,
+                animation_type=animation_type,
+                strength=strength,
+                num_frames=num_frames,
+            )
+            engine_label = "Cinématique"
+
+        fps = ANIM_FPS
+        duration = len(frames) / fps
+        preview_gif = _write_gif(frames, fps=fps)
+
         if fmt == "gif":
-            path = _write_gif(frames, fps=fps)
-            return None, path, f"✅ GIF généré ({len(frames)} images, ~{len(frames) / fps:.1f}s)"
-        path = _write_mp4(frames, fps=fps)
-        return path, None, f"✅ MP4 généré ({len(frames)} images, ~{len(frames) / fps:.1f}s)"
+            html = _result_preview_html(preview_gif, preview_gif, "gif")
+            return html, f"✅ GIF — {engine_label} ({len(frames)} images, ~{duration:.1f} s)"
+
+        mp4_path = _write_mp4(frames, fps=fps)
+        html = _result_preview_html(preview_gif, mp4_path, "mp4")
+        return html, f"✅ MP4 — {engine_label} (aperçu + téléchargement, ~{duration:.1f} s)"
 
     except subprocess.CalledProcessError as e:
         detail = (e.stderr or str(e.output) or str(e)).strip()
@@ -489,11 +562,11 @@ def animate_image(
             detail = detail[:400] + "…"
         error_msg = f"❌ Encodage vidéo impossible (ffmpeg): {detail or e}"
         print(error_msg)
-        return None, None, error_msg
+        return "", error_msg
     except Exception as e:
         error_msg = f"❌ Erreur: {str(e)}"
         print(error_msg)
-        return None, None, error_msg
+        return "", error_msg
 
 
 # Interface Gradio
@@ -522,19 +595,23 @@ def create_interface():
                     height=300,
                 )
             with gr.Column(scale=1, elem_id="col-output"):
-                output_mp4 = gr.Video(
-                    label="🎬 Animation (MP4)",
-                    format="mp4",
-                    height=300,
-                )
-                output_gif = gr.Image(
-                    label="🎬 Animation (GIF)",
-                    type="filepath",
-                    height=300,
-                    visible=False,
+                output_preview = gr.HTML(
+                    label="🎬 Aperçu & téléchargement",
+                    value="<p style='color:#64748b;text-align:center;padding:2rem 0;'>"
+                    "L’animation s’affichera ici.</p>",
                 )
 
         with gr.Row(elem_id="pv-settings"):
+            with gr.Column(scale=2, min_width=200):
+                engine = gr.Radio(
+                    choices=[
+                        ("Cinématique (rapide)", "cinematic"),
+                        ("IA — Stable Diffusion hybride", "ia_sd"),
+                    ],
+                    value="cinematic",
+                    label="Moteur",
+                    info="IA : plus lent (CPU/GPU), rendu plus « vivant »",
+                )
             with gr.Column(scale=2, min_width=180):
                 animation_type = gr.Radio(
                     choices=[
@@ -588,23 +665,17 @@ def create_interface():
             max_lines=2,
         )
 
-        def _toggle_outputs(fmt: str):
-            is_gif = (fmt or "mp4").lower() == "gif"
-            return (
-                gr.update(visible=not is_gif),
-                gr.update(visible=is_gif),
-            )
-
-        output_format.change(
-            fn=_toggle_outputs,
-            inputs=[output_format],
-            outputs=[output_mp4, output_gif],
-        )
-
         animate_btn.click(
             fn=animate_image,
-            inputs=[input_image, animation_type, strength, num_frames, output_format],
-            outputs=[output_mp4, output_gif, status],
+            inputs=[
+                input_image,
+                animation_type,
+                strength,
+                num_frames,
+                output_format,
+                engine,
+            ],
+            outputs=[output_preview, status],
             queue=False,
         )
 
@@ -627,7 +698,10 @@ if __name__ == "__main__":
     print("Demarrage de l'application d'animation de photos...")
     print("=" * 60)
     try:
-        # Cette app locale utilise 7887 pour éviter tout conflit avec Photobooth et MuseTalk.
+        import uvicorn
+        from fastapi import FastAPI
+        from starlette.staticfiles import StaticFiles
+
         server_port = int(os.environ.get("PHOTOBOOTH_PORT", os.environ.get("GRADIO_SERVER_PORT", "7887")))
         server_host = os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0")
         demo = create_interface()
@@ -636,24 +710,15 @@ if __name__ == "__main__":
         print(f"[INFO] L'application sera accessible sur: http://localhost:{server_port}")
         print("=" * 60 + "\n")
         os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "false")
-        root_path = (
-            os.environ.get("GRADIO_ROOT_PATH")
-            or os.environ.get("PHOTO_VIVANTE_PUBLIC_ROOT")
-            or ""
-        ).strip().rstrip("/")
-        # Sous-domaine à la racine : une URL complète casse les appels /gradio_api derrière le proxy.
-        if root_path.startswith("http://") or root_path.startswith("https://"):
-            root_path = ""
-        launch_kw = dict(
-            server_name=server_host,
-            server_port=server_port,
-            share=False,
-            show_error=True,
-            allowed_paths=[OUTPUT_DIR],
+
+        fastapi_app = FastAPI()
+        fastapi_app.mount(
+            "/media",
+            StaticFiles(directory=OUTPUT_DIR),
+            name="photo_vivante_media",
         )
-        if root_path:
-            launch_kw["root_path"] = root_path
-        demo.launch(**launch_kw)
+        app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+        uvicorn.run(app, host=server_host, port=server_port)
     except Exception as e:
         print(f"\n[ERREUR] Impossible de demarrer l'application: {e}")
         import traceback

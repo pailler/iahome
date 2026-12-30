@@ -60,6 +60,7 @@ function isProxiedBackendAssetPath(pathname: string): boolean {
   const lower = pathname.toLowerCase();
   return (
     lower.startsWith('/assets/') ||
+    lower.startsWith('/media/') ||
     lower.startsWith('/static/') ||
     lower.startsWith('/file=') ||
     lower.startsWith('/file/') ||
