@@ -328,32 +328,76 @@ class PhotoAnimator:
         return frames
 
 
+def _even_video_frame(img: Image.Image) -> Image.Image:
+    """libx264 + yuv420p exige largeur/hauteur paires (sinon ffmpeg exit 187)."""
+    w, h = img.size
+    ew = w - (w % 2)
+    eh = h - (h % 2)
+    ew = max(ew, 2)
+    eh = max(eh, 2)
+    if (ew, eh) == (w, h):
+        return img
+    return img.crop((0, 0, ew, eh))
+
+
 def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
+    if not frames:
+        raise ValueError("Aucune image à encoder")
+
     out_dir = tempfile.mkdtemp(prefix="photo_vivante_")
     seq_dir = os.path.join(out_dir, "seq")
     os.makedirs(seq_dir, exist_ok=True)
     for i, frame in enumerate(frames):
-        frame.save(os.path.join(seq_dir, f"frame_{i:04d}.png"))
+        _even_video_frame(frame.convert("RGB")).save(
+            os.path.join(seq_dir, f"frame_{i:04d}.png")
+        )
     out_path = os.path.join(out_dir, "animation.mp4")
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loglevel",
-        "error",
-        "-framerate",
-        str(fps),
-        "-i",
-        os.path.join(seq_dir, "frame_%04d.png"),
-        "-c:v",
-        "libx264",
-        "-pix_fmt",
-        "yuv420p",
-        "-movflags",
-        "+faststart",
-        out_path,
+    pattern = os.path.join(seq_dir, "frame_%04d.png")
+    attempts = [
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-framerate",
+            str(fps),
+            "-i",
+            pattern,
+            "-vf",
+            "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            out_path,
+        ],
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-framerate",
+            str(fps),
+            "-i",
+            pattern,
+            "-c:v",
+            "mpeg4",
+            "-q:v",
+            "4",
+            out_path,
+        ],
     ]
-    subprocess.run(cmd, check=True)
-    return out_path
+    last_err = ""
+    for cmd in attempts:
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode == 0 and os.path.isfile(out_path):
+            return out_path
+        last_err = (proc.stderr or proc.stdout or "").strip() or f"code {proc.returncode}"
+    raise subprocess.CalledProcessError(1, attempts[0], last_err)
 
 
 def _write_gif(frames: List[Image.Image], fps: int = 8) -> str:
@@ -426,7 +470,10 @@ def animate_image(
         return path, None, f"✅ MP4 généré ({len(frames)} images, ~{len(frames) / fps:.1f}s)"
 
     except subprocess.CalledProcessError as e:
-        error_msg = f"❌ Encodage vidéo impossible (ffmpeg): {e}"
+        detail = (e.stderr or str(e.output) or str(e)).strip()
+        if len(detail) > 400:
+            detail = detail[:400] + "…"
+        error_msg = f"❌ Encodage vidéo impossible (ffmpeg): {detail or e}"
         print(error_msg)
         return None, None, error_msg
     except Exception as e:
