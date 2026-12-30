@@ -80,16 +80,9 @@ export async function middleware(request: NextRequest) {
   const xForwardedHost = request.headers.get('x-forwarded-host') || '';
   const host = resolveRequestHost(request);
 
-  // Ne pas proxyfier /_next/* vers les backends Docker — sinon landings sans CSS.
+  // Ne pas proxyfier /_next/static, /images, etc. vers les backends — sinon landings sans CSS.
   if (isProductLandingNextAssetPath(pathname) && isHostWithoutSiteChrome(host)) {
-    if (isFavorisPublicHost(host)) {
-      const favorisGateForAssets = request.cookies.get(FAVORIS_IAHOME_GATE_COOKIE)?.value;
-      if (!(await hasFavorisIahomeGate(favorisGateForAssets))) {
-        return NextResponse.next();
-      }
-    } else {
-      return NextResponse.next();
-    }
+    return NextResponse.next();
   }
 
   const catalogLanding = handleCatalogProductLanding(request, host, pathname);
@@ -385,12 +378,17 @@ export async function middleware(request: NextRequest) {
     }
 
     const isLandingRoot = pathname === '/' || pathname === '';
+
+    if (isProductLandingNextAssetPath(pathname)) {
+      return NextResponse.next();
+    }
+
     const isKarakeepStatic =
-      pathname.startsWith('/_next/') ||
       pathname.startsWith('/karakeep-assets/') ||
       pathname.startsWith('/icons/') ||
       pathname.startsWith('/favicon') ||
-      pathname === '/manifest.webmanifest';
+      pathname === '/manifest.webmanifest' ||
+      pathname.startsWith('/_next/');
 
     if (!isLandingRoot && !isKarakeepStatic && !gateCookie) {
       return NextResponse.redirect(new URL(FAVORIS_CARD_OPEN_BOOKMARKS_URL), 302);
@@ -434,6 +432,9 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     const subPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
     if (subPath.startsWith('_next/')) {
+      if (isProductLandingNextAssetPath(pathname)) {
+        return NextResponse.next();
+      }
       url.pathname = `/karakeep-assets/${subPath.slice('_next/'.length)}`;
     } else {
       url.pathname = subPath
