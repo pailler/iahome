@@ -49,7 +49,7 @@ cd C:\Users\AAA\Documents\iahome
 .\scripts\github-delete-legacy-repos.ps1
 ```
 
-*(Décembre 2025 — hors liste, supprimables après accord : `rasp5-ha-kiosk`, `novembre-2025`, `20-aout-2025`, `home-assistant` (doublon README), `builder-cosmos-verse`, etc. Migrer le utile vers `raspberry-pi` / `ha` avant de supprimer `rasp5-ha-kiosk`.)*
+*(Décembre 2025 — hors liste, supprimables après accord : ancien nom `rasp5-ha-kiosk` (kiosque Pi → dossier local `Documents\ha`), `novembre-2025`, `20-aout-2025`, `home-assistant` (doublon README), `builder-cosmos-verse`, etc.)*
 
 ## Règle agents
 

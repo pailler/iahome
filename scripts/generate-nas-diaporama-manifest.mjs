@@ -69,6 +69,7 @@ function safeDestName(relPath) {
 function resolveHaDirs(cfg) {
   const fallbacks = [
     cfg.haWww,
+    join(process.cwd(), '..', 'ha', 'home-assistant', 'www', 'nas-diaporama'),
     join(process.cwd(), '..', 'rasp5-ha-kiosk', 'home-assistant', 'www', 'nas-diaporama'),
     join(process.cwd(), 'home-assistant', 'www', 'nas-diaporama'),
   ].filter(Boolean);
@@ -131,11 +132,12 @@ const manifestBody = JSON.stringify(manifest, null, 2);
 writeFileSync(manifestPath, manifestBody, 'utf8');
 writeFileSync(manifestInAlbum, manifestBody, 'utf8');
 
-const htmlSrc = join(process.cwd(), '..', 'rasp5-ha-kiosk', 'home-assistant', 'www', 'mural-nas-diaporama.html');
+const htmlSrcHa = join(process.cwd(), '..', 'ha', 'home-assistant', 'www', 'mural-nas-diaporama.html');
+const htmlSrcLegacy = join(process.cwd(), '..', 'rasp5-ha-kiosk', 'home-assistant', 'www', 'mural-nas-diaporama.html');
 const htmlLocal = join(process.cwd(), 'home-assistant', 'www', 'mural-nas-diaporama.html');
 // htmlLocal prioritaire (shuffle aléatoire) si présent
 const htmlDest = join(wwwRoot, 'mural-nas-diaporama.html');
-for (const src of [htmlSrc, htmlLocal]) {
+for (const src of [htmlLocal, htmlSrcHa, htmlSrcLegacy]) {
   if (existsSync(src)) {
     copyFileSync(src, htmlDest);
     break;

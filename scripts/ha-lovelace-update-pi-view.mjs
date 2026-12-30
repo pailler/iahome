@@ -9,6 +9,7 @@ function nasDiapoPhotoCount() {
   const candidates = [
     process.env.HA_WWW_NAS_DIR,
     '\\\\192.168.1.51\\config\\www\\nas-diaporama',
+    join(process.cwd(), '..', 'ha', 'home-assistant', 'www', 'nas-diaporama'),
     join(process.cwd(), '..', 'rasp5-ha-kiosk', 'home-assistant', 'www', 'nas-diaporama'),
   ].filter(Boolean);
   for (const dir of candidates) {
