@@ -10,7 +10,9 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 import cv2
 import os
-from typing import Optional, Tuple
+import subprocess
+import tempfile
+from typing import List, Optional, Tuple
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -275,17 +277,121 @@ class PhotoAnimator:
             print(f"Erreur dans post_process: {e}")
             return result
 
+    def render_loop_frames(
+        self,
+        image: Image.Image,
+        animation_type: str,
+        strength: float,
+        num_frames: int,
+    ) -> List[Image.Image]:
+        """Génère une boucle courte (parallax / respiration) frame par frame."""
+        image = image.convert("RGB")
+        max_side = 1024
+        w, h = image.size
+        if max(w, h) > max_side:
+            ratio = max_side / max(w, h)
+            image = image.resize((int(w * ratio), int(h * ratio)), Image.LANCZOS)
+        base = np.array(image)
+        h, w = base.shape[:2]
+        motion = {
+            "subtle": (5.0, 0.7),
+            "moderate": (9.0, 1.2),
+            "strong": (14.0, 2.0),
+        }
+        amp, rot_amp = motion.get(animation_type, motion["subtle"])
+        amp *= max(0.1, min(1.0, strength))
+        rot_amp *= max(0.1, min(1.0, strength))
+        n = max(4, min(24, int(num_frames)))
+        frames: List[Image.Image] = []
+        for i in range(n):
+            t = 2 * np.pi * i / n
+            tx = int(amp * np.sin(t))
+            ty = int(amp * 0.55 * np.cos(t))
+            angle = rot_amp * np.sin(t + 0.4)
+            center = (w // 2, h // 2)
+            m = cv2.getRotationMatrix2D(center, angle, 1.0)
+            m[0, 2] += tx
+            m[1, 2] += ty
+            warped = cv2.warpAffine(
+                base, m, (w, h), borderMode=cv2.BORDER_REFLECT101
+            )
+            scale = 1.0 + 0.012 * strength * np.sin(t * 2)
+            if abs(scale - 1.0) > 0.0005:
+                ms = cv2.getRotationMatrix2D(center, 0, scale)
+                warped = cv2.warpAffine(
+                    warped, ms, (w, h), borderMode=cv2.BORDER_REFLECT101
+                )
+            blend = (0.9 * warped.astype(np.float32) + 0.1 * base.astype(np.float32)).astype(
+                np.uint8
+            )
+            frames.append(Image.fromarray(blend))
+        return frames
+
+
+def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
+    out_dir = tempfile.mkdtemp(prefix="photo_vivante_")
+    seq_dir = os.path.join(out_dir, "seq")
+    os.makedirs(seq_dir, exist_ok=True)
+    for i, frame in enumerate(frames):
+        frame.save(os.path.join(seq_dir, f"frame_{i:04d}.png"))
+    out_path = os.path.join(out_dir, "animation.mp4")
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-framerate",
+        str(fps),
+        "-i",
+        os.path.join(seq_dir, "frame_%04d.png"),
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        out_path,
+    ]
+    subprocess.run(cmd, check=True)
+    return out_path
+
+
+def _write_gif(frames: List[Image.Image], fps: int = 8) -> str:
+    out_dir = tempfile.mkdtemp(prefix="photo_vivante_gif_")
+    out_path = os.path.join(out_dir, "animation.gif")
+    duration_ms = max(60, int(1000 / max(fps, 1)))
+    sized = [f.convert("P", palette=Image.ADAPTIVE, colors=256) for f in frames]
+    sized[0].save(
+        out_path,
+        save_all=True,
+        append_images=sized[1:],
+        duration=duration_ms,
+        loop=0,
+        optimize=True,
+    )
+    return out_path
+
 
 # Initialiser l'animateur
 animator = PhotoAnimator()
+
+PV_CUSTOM_CSS = """
+.gradio-container { max-width: 1180px !important; margin: 0 auto 2rem !important; }
+#col-input, #col-output { min-width: 260px !important; }
+#animate-cta { margin: 0.75rem 0 0.5rem !important; position: sticky !important; bottom: 8px !important; z-index: 50 !important; }
+#animate-cta .primary { width: 100% !important; min-height: 3.25rem !important; font-size: 1.1rem !important; font-weight: 600 !important; }
+#pv-settings { gap: 0.5rem !important; }
+footer { display: none !important; }
+"""
 
 
 def animate_image(
     image: Optional[Image.Image],
     animation_type: str,
     strength: float,
-    num_frames: int
-) -> Tuple[Image.Image, str]:
+    num_frames: int,
+    output_format: str,
+) -> Tuple[Optional[str], Optional[str], str]:
     """
     Fonction principale pour l'interface Gradio
     
@@ -299,112 +405,157 @@ def animate_image(
         Tuple (image animée, message de statut)
     """
     if image is None:
-        return None, "⚠️ Veuillez télécharger une image"
-    
+        return None, None, "⚠️ Veuillez télécharger une image"
+
+    fmt = (output_format or "mp4").lower()
+    if fmt not in ("mp4", "gif"):
+        fmt = "mp4"
+
     try:
-        # Animer l'image
-        animated = animator.animate_photo(
+        frames = animator.render_loop_frames(
             image=image,
             animation_type=animation_type,
             strength=strength,
-            num_frames=num_frames
+            num_frames=num_frames,
         )
-        
-        return animated, "✅ Animation terminée avec succès!"
-        
+        fps = max(4, min(12, int(num_frames)))
+        if fmt == "gif":
+            path = _write_gif(frames, fps=fps)
+            return None, path, f"✅ GIF généré ({len(frames)} images, ~{len(frames) / fps:.1f}s)"
+        path = _write_mp4(frames, fps=fps)
+        return path, None, f"✅ MP4 généré ({len(frames)} images, ~{len(frames) / fps:.1f}s)"
+
+    except subprocess.CalledProcessError as e:
+        error_msg = f"❌ Encodage vidéo impossible (ffmpeg): {e}"
+        print(error_msg)
+        return None, None, error_msg
     except Exception as e:
         error_msg = f"❌ Erreur: {str(e)}"
         print(error_msg)
-        return None, error_msg
+        return None, None, error_msg
 
 
 # Interface Gradio
 def create_interface():
     """Crée l'interface Gradio"""
     
-    with gr.Blocks(title="Animation de Photos Réaliste", theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(
+        title="Animation de Photos Réaliste",
+        theme=gr.themes.Soft(),
+        css=PV_CUSTOM_CSS,
+    ) as demo:
         gr.Markdown(
             """
-            # 🎬 Animation de Photos Réaliste
-            
-            Animez vos photos de façon réaliste en utilisant l'intelligence artificielle.
-            Téléchargez une photo et choisissez le type d'animation souhaité.
-            
-            **Note:** Cette application utilise des modèles d'IA pour créer des animations réalistes.
+            # 🎬 Animation de photos réaliste
 
-            ---
-
-            **Messages dans la console du navigateur**
-
-            - **`bootstrap-autofill-overlay.js`** ou **`getElementById` avec une chaîne vide** : en général une **extension**
-              (remplissage automatique / gestionnaire de mots de passe), pas cette application. Essayez une fenêtre privée sans extensions.
-            - **`Method not implemented`** dans un fichier **`index-….js`** (code interne Gradio) : souvent une API que le navigateur
-              n’implémente pas ; l’interface peut fonctionner normalement.
-
-            ---
+            Courte **boucle vidéo** (MP4 ou GIF) à partir d’une photo : mouvement type parallax / respiration,
+            export prêt à partager (~2 secondes).
             """
         )
-        
-        with gr.Row():
-            with gr.Column(scale=1):
+
+        with gr.Accordion("Aide console navigateur (extensions, messages Gradio)", open=False):
+            gr.Markdown(
+                """
+                - **bootstrap-autofill-overlay** : souvent une extension (mots de passe), pas cette app.
+                - **Method not implemented** dans un `index-….js` Gradio : souvent sans impact sur l’usage.
+                """
+            )
+
+        with gr.Row(equal_height=True):
+            with gr.Column(scale=1, elem_id="col-input"):
                 input_image = gr.Image(
                     label="📷 Photo à animer",
                     type="pil",
-                    height=400
+                    height=300,
                 )
-                
+            with gr.Column(scale=1, elem_id="col-output"):
+                output_mp4 = gr.Video(
+                    label="🎬 Animation (MP4)",
+                    format="mp4",
+                    height=300,
+                )
+                output_gif = gr.Image(
+                    label="🎬 Animation (GIF)",
+                    type="filepath",
+                    height=300,
+                    visible=False,
+                )
+
+        with gr.Row(elem_id="pv-settings"):
+            with gr.Column(scale=2, min_width=180):
                 animation_type = gr.Radio(
-                    choices=["subtle", "moderate", "strong"],
+                    choices=[
+                        ("subtle — léger", "subtle"),
+                        ("moderate — modéré", "moderate"),
+                        ("strong — prononcé", "strong"),
+                    ],
                     value="subtle",
                     label="Type d'animation",
-                    info="Subtle: mouvement léger | Moderate: mouvement modéré | Strong: mouvement prononcé"
                 )
-                
+            with gr.Column(scale=2, min_width=160):
+                output_format = gr.Radio(
+                    choices=[
+                        ("mp4 — qualité", "mp4"),
+                        ("gif — léger", "gif"),
+                    ],
+                    value="mp4",
+                    label="Format de sortie",
+                )
+            with gr.Column(scale=2, min_width=200):
                 strength = gr.Slider(
                     minimum=0.1,
                     maximum=1.0,
                     value=0.5,
-                    step=0.1,
+                    step=0.05,
                     label="Force de l'animation",
-                    info="Contrôle l'intensité de l'animation"
                 )
-                
+            with gr.Column(scale=2, min_width=200):
                 num_frames = gr.Slider(
                     minimum=4,
                     maximum=16,
                     value=8,
                     step=1,
                     label="Nombre de frames",
-                    info="Nombre d'images pour l'animation (pour versions futures)"
+                    info="~2 s de boucle",
                 )
-                
-                animate_btn = gr.Button("✨ Animer la photo", variant="primary", size="lg")
-            
-            with gr.Column(scale=1):
-                output_image = gr.Image(
-                    label="🎬 Photo animée",
-                    type="pil",
-                    height=400
-                )
-                
-                status = gr.Textbox(
-                    label="Statut",
-                    value="En attente d'une image...",
-                    interactive=False
-                )
-        
-        gr.Markdown("### 📸 Chargez une image ci-dessus pour commencer.")
-        
-        # Événements
+
+        with gr.Row(elem_id="animate-cta"):
+            animate_btn = gr.Button(
+                "✨ Animer la photo",
+                variant="primary",
+                size="lg",
+                scale=1,
+            )
+
+        status = gr.Textbox(
+            label="Statut",
+            value="En attente d'une image...",
+            interactive=False,
+            lines=1,
+            max_lines=2,
+        )
+
+        def _toggle_outputs(fmt: str):
+            is_gif = (fmt or "mp4").lower() == "gif"
+            return (
+                gr.update(visible=not is_gif),
+                gr.update(visible=is_gif),
+            )
+
+        output_format.change(
+            fn=_toggle_outputs,
+            inputs=[output_format],
+            outputs=[output_mp4, output_gif],
+        )
+
         animate_btn.click(
             fn=animate_image,
-            inputs=[input_image, animation_type, strength, num_frames],
-            outputs=[output_image, status]
+            inputs=[input_image, animation_type, strength, num_frames, output_format],
+            outputs=[output_mp4, output_gif, status],
         )
-        
+
         def _on_upload(img):
-            """Ne pas réinjecter l’image en sortie du même composant (évite effets de bord UI)."""
-            return "✅ Image chargée, prêt à animer!" if img is not None else "En attente d'une image..."
+            return "✅ Image chargée — prêt à animer." if img is not None else "En attente d'une image..."
 
         input_image.upload(fn=_on_upload, inputs=[input_image], outputs=[status])
     
@@ -425,14 +576,24 @@ if __name__ == "__main__":
         print("[INFO] Demarrage du serveur Gradio...")
         print(f"[INFO] L'application sera accessible sur: http://localhost:{server_port}")
         print("=" * 60 + "\n")
-        demo.launch(
+        os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "false")
+        root_path = (
+            os.environ.get("GRADIO_ROOT_PATH")
+            or os.environ.get("PHOTO_VIVANTE_PUBLIC_ROOT")
+            or ""
+        ).strip().rstrip("/")
+        launch_kw = dict(
             server_name=server_host,
             server_port=server_port,
             share=False,
-            show_error=True
+            show_error=True,
         )
+        if root_path:
+            launch_kw["root_path"] = root_path
+        demo.launch(**launch_kw)
     except Exception as e:
         print(f"\n[ERREUR] Impossible de demarrer l'application: {e}")
         import traceback
         traceback.print_exc()
-        input("\nAppuyez sur Entree pour quitter...")
+        if os.environ.get("PHOTOBOOTH_INTERACTIVE_EXIT") == "1":
+            input("\nAppuyez sur Entree pour quitter...")

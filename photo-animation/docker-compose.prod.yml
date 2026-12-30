@@ -13,6 +13,8 @@ services:
       - NODE_ENV=production
       - PHOTOBOOTH_PORT=7887
       - GRADIO_SERVER_PORT=7887
+      - GRADIO_ROOT_PATH=https://photo-vivante.iahome.fr
+      - PHOTO_VIVANTE_PUBLIC_ROOT=https://photo-vivante.iahome.fr
       - GRADIO_SERVER_NAME=0.0.0.0
       - GRADIO_ANALYTICS_ENABLED=false
       - PYTHONUNBUFFERED=1

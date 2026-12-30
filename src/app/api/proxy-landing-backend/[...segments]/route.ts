@@ -6,6 +6,20 @@ import {
 
 type RouteContext = { params: Promise<{ segments: string[] }> };
 
+const GRADIO_LANDING_CSP =
+  "default-src 'self'; connect-src 'self' https: wss: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob: data:; frame-ancestors 'self' https://iahome.fr https://*.iahome.fr;";
+
+const GRADIO_LANDING_KEYS = new Set([
+  'photo-vivante',
+  'musetalk',
+  'photomaker',
+  'animaginexl',
+  'birefnet',
+  'florence2',
+  'whisper',
+  'comfyui',
+]);
+
 const HOP_BY_HOP = new Set([
   'connection',
   'keep-alive',
@@ -64,6 +78,10 @@ async function proxyLandingBackend(request: NextRequest, context: RouteContext) 
       }
     });
     responseHeaders.set('X-Proxy-By', 'IAHome-Landing-Backend');
+    if (GRADIO_LANDING_KEYS.has(entry.landingKey)) {
+      responseHeaders.set('Content-Security-Policy', GRADIO_LANDING_CSP);
+      responseHeaders.set('Access-Control-Allow-Origin', '*');
+    }
     return new NextResponse(upstream.body, {
       status: upstream.status,
       headers: responseHeaders,
