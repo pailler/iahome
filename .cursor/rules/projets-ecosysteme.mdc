@@ -1,0 +1,20 @@
+---
+description: Carte projets iahome vs HA, rasp5, regispailler, ambiancesphotos, immo — éviter mauvais deploy
+alwaysApply: true
+---
+
+# Séparation des projets
+
+Lire `AGENTS.md` à la racine avant tout **build Docker**, **merge** ou **deploy** touchant la production.
+
+Règles courtes :
+
+- **iahome.fr / *.iahome.fr (Next)** : branche prod `fix/restore-iahome-fr-modules` (**ne pas renommer**) ; nouvelles features `iahome/<sujet>` ; doc `docs/iahome/GIT-BRANCHES.md` ; deploy `scripts/deploy-iahome-app.ps1` **uniquement sur demande** ; conteneur `iahome-app` sur `192.168.1.58:3000`. La branche `resend` ne définit pas la vitrine seule.
+- **ambiancesphotos.fr** : dépôt séparé `Documents/Github/ambiancesphotos`, tunnel port 9003 — ne pas modifier/deployer via `iahome-app`.
+- **regispailler.fr (portail)** : service local `:8880`, pas le Next iahome.
+- **ha.regispailler.fr** : instance Home Assistant (VM/Pi), pas le module `homeassistant.iahome.fr` dans Next.
+- **rasp5 / mur Pi** : chemins `docs/rasp5-*`, `scripts/rasp5-*`, branches `cursor/pi-*` / `ha` — deploy sur le Pi, pas `docker compose iahome-app`.
+- **immo** : NAS `192.168.1.130`, doc `docs/DEPLOY_REAL_ESTATE.md`.
+- **Tunnel Cloudflare** : `cloudflare-active-config.yml` + `C:\ProgramData\cloudflared\config.yml` ; IP prod Docker iahome = **192.168.1.58**.
+
+Si l’utilisateur parle d’un domaine qui n’est pas iahome.fr, confirmer le **projet** avant d’éditer `src/` ou de lancer un rebuild `iahome-app`.

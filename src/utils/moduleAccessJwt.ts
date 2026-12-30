@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtIssue';
+import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtNormalize';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'iahome-jwt-secret-2024-production-secure-key';
 

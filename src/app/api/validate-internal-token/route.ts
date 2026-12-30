@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { decodeModuleAccessToken } from '@/utils/moduleAccessJwt';
-import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtIssue';
+import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtNormalize';
 import { getSupabaseServiceRoleKey, getSupabaseUrl } from '@/utils/supabaseConfig';
 
 /** Côté serveur sans session utilisateur : service role pour user_applications (RLS). */

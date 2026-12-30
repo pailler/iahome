@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateAccessToken, hasPermission } from '../../../utils/accessToken';
 import { decodeModuleAccessToken } from '@/utils/moduleAccessJwt';
-import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtIssue';
+import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtNormalize';
 
 // Configuration du module Metube
 const METUBE_CONFIG = {

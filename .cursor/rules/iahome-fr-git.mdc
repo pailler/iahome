@@ -1,0 +1,18 @@
+---
+description: Branches et gel prod iahome.fr — pas de deploy ni rename branche prod
+globs:
+  - src/**
+  - Dockerfile
+  - docker-compose.prod.yml
+  - scripts/deploy-iahome-app.ps1
+  - scripts/cleanup-old-iahome-deploy.ps1
+---
+
+# iahome.fr — Git et production
+
+Lire `docs/iahome/GIT-BRANCHES.md` et `AGENTS.md`.
+
+- **Prod** : branche `fix/restore-iahome-fr-modules` — **ne pas renommer** ; deploy uniquement via `scripts/deploy-iahome-app.ps1` et **seulement si l’utilisateur le demande**.
+- **Nouveau travail site** : créer `iahome/<sujet>` depuis restore ; merger dans restore ; ne pas déployer `resend` ou `main` seuls comme vitrine.
+- **Ne pas toucher** aux stacks hors Next : portail `:8880`, ambiancesphotos (autre repo), immo NAS, cloudflared prod, conteneur `iahome-app`, ni branches `cursor/pi-*` / `ha` pour un ticket iahome UI.
+- Avant tout `docker compose` rebuild `iahome-app` : confirmer branche = restore et intention utilisateur = prod iahome.fr.

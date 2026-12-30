@@ -1,7 +1,10 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import jwt from 'jsonwebtoken';
 import { TOKEN_COSTS, isFreeUnlimitedModule } from '@/utils/tokenActionService';
+import { normalizeModuleIdForAccessJwt } from '@/utils/moduleAccessJwtNormalize';
 import { getSupabaseUrl, getSupabaseServiceRoleKey } from '@/utils/supabaseConfig';
+
+export { normalizeModuleIdForAccessJwt };
 
 const JWT_SECRET = process.env.JWT_SECRET || 'iahome-jwt-secret-2024-production-secure-key';
 const ACCESS_TOKEN_EXPIRES_AT_MS = 4102444800000;
@@ -14,20 +17,6 @@ function supabaseAdmin(): SupabaseClient {
     _admin = createClient(getSupabaseUrl(), getSupabaseServiceRoleKey());
   }
   return _admin;
-}
-
-export function normalizeModuleIdForAccessJwt(moduleId: string): string {
-  const raw = (moduleId || '').trim().toLowerCase();
-  const aliases: Record<string, string> = {
-    '8': 'ruinedfooocus',
-    animaginexl: 'animagine-xl',
-    florence2: 'florence-2',
-    homeassistant: 'home-assistant',
-    ia_generator: 'ai-detector',
-    iagenerator: 'ai-detector',
-    sentinellenumerique: 'sentinelle-numerique',
-  };
-  return aliases[raw] || raw;
 }
 
 export type IssueModuleAccessJwtResult =
