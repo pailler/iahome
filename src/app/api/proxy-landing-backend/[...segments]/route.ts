@@ -7,7 +7,7 @@ import {
 type RouteContext = { params: Promise<{ segments: string[] }> };
 
 const GRADIO_LANDING_CSP =
-  "default-src 'self'; connect-src 'self' https: wss: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob: data:; frame-ancestors 'self' https://iahome.fr https://*.iahome.fr;";
+  "default-src 'self' blob: data:; connect-src 'self' https: wss: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr https://*.iahome.fr;";
 
 const GRADIO_LANDING_KEYS = new Set([
   'photo-vivante',

@@ -61,6 +61,7 @@ function isProxiedBackendAssetPath(pathname: string): boolean {
   return (
     lower.startsWith('/assets/') ||
     lower.startsWith('/media/') ||
+    lower.startsWith('/example-assets/') ||
     lower.startsWith('/static/') ||
     lower.startsWith('/file=') ||
     lower.startsWith('/file/') ||
@@ -68,6 +69,10 @@ function isProxiedBackendAssetPath(pathname: string): boolean {
     lower.startsWith('/gradio_api/') ||
     lower.startsWith('/uploadprogress') ||
     lower.startsWith('/app/') ||
+    lower === '/theme.css' ||
+    lower.startsWith('/theme.css?') ||
+    lower === '/custom.css' ||
+    lower.startsWith('/custom.css?') ||
     /\.(js|mjs|css|map|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|ico|wasm)(\?|$)/.test(lower)
   );
 }

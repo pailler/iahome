@@ -345,6 +345,34 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/api/proxy-landing-backend/:app',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' blob: data:; connect-src 'self' https: wss: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr https://*.iahome.fr",
+          },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'unsafe-none',
+          },
+        ],
+      },
+      {
+        source: '/api/proxy-landing-backend/:app/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self' blob: data:; connect-src 'self' https: wss: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://gradio.s3-us-west-2.amazonaws.com https://*.amazonaws.com; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' data: blob: https:; font-src 'self' data: https:; worker-src 'self' blob:; media-src 'self' blob: data: https:; frame-ancestors 'self' https://iahome.fr https://*.iahome.fr",
+          },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'unsafe-none',
+          },
+        ],
+      },
+      {
         source: '/_next/static/css/(.*)',
         headers: [
           {
@@ -681,6 +709,16 @@ const nextConfig: NextConfig = {
         ];
       }
       return [
+        {
+          source: '/theme.css',
+          has: [{ type: 'host' as const, value: host }],
+          destination: `/api/proxy-landing-backend/${key}/theme.css`,
+        },
+        {
+          source: '/custom.css',
+          has: [{ type: 'host' as const, value: host }],
+          destination: `/api/proxy-landing-backend/${key}/custom.css`,
+        },
         {
           source: '/:path*.:ext',
           has: [
