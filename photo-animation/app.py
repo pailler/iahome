@@ -10,8 +10,11 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 import cv2
 import os
+import shutil
 import subprocess
 import tempfile
+import time
+import uuid
 from typing import List, Optional, Tuple
 import warnings
 warnings.filterwarnings("ignore")
@@ -22,6 +25,8 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 # Configuration du cache des modèles — Stability Matrix (Forge diffusers)
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(ROOT_DIR)
+OUTPUT_DIR = os.environ.get("PHOTO_VIVANTE_OUTPUT_DIR", os.path.join(ROOT_DIR, "outputs"))
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 _sm_default = os.path.join(
     os.path.expanduser("~"),
     "Documents", "StabilityMatrix-win-x64", "Data",
@@ -340,18 +345,27 @@ def _even_video_frame(img: Image.Image) -> Image.Image:
     return img.crop((0, 0, ew, eh))
 
 
+def _publish_output(temp_path: str, ext: str) -> str:
+    """Gradio n’expose pas les fichiers sous /tmp — copie vers outputs/."""
+    final_path = os.path.join(
+        OUTPUT_DIR, f"anim_{int(time.time())}_{uuid.uuid4().hex[:8]}.{ext}"
+    )
+    shutil.copy2(temp_path, final_path)
+    return final_path
+
+
 def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
     if not frames:
         raise ValueError("Aucune image à encoder")
 
-    out_dir = tempfile.mkdtemp(prefix="photo_vivante_")
-    seq_dir = os.path.join(out_dir, "seq")
+    work_dir = tempfile.mkdtemp(prefix="photo_vivante_")
+    seq_dir = os.path.join(work_dir, "seq")
     os.makedirs(seq_dir, exist_ok=True)
     for i, frame in enumerate(frames):
         _even_video_frame(frame.convert("RGB")).save(
             os.path.join(seq_dir, f"frame_{i:04d}.png")
         )
-    out_path = os.path.join(out_dir, "animation.mp4")
+    temp_mp4 = os.path.join(work_dir, "animation.mp4")
     pattern = os.path.join(seq_dir, "frame_%04d.png")
     attempts = [
         [
@@ -373,7 +387,7 @@ def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
             "yuv420p",
             "-movflags",
             "+faststart",
-            out_path,
+            temp_mp4,
         ],
         [
             "ffmpeg",
@@ -388,32 +402,32 @@ def _write_mp4(frames: List[Image.Image], fps: int = 8) -> str:
             "mpeg4",
             "-q:v",
             "4",
-            out_path,
+            temp_mp4,
         ],
     ]
     last_err = ""
     for cmd in attempts:
         proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode == 0 and os.path.isfile(out_path):
-            return out_path
+        if proc.returncode == 0 and os.path.isfile(temp_mp4):
+            return _publish_output(temp_mp4, "mp4")
         last_err = (proc.stderr or proc.stdout or "").strip() or f"code {proc.returncode}"
     raise subprocess.CalledProcessError(1, attempts[0], last_err)
 
 
 def _write_gif(frames: List[Image.Image], fps: int = 8) -> str:
-    out_dir = tempfile.mkdtemp(prefix="photo_vivante_gif_")
-    out_path = os.path.join(out_dir, "animation.gif")
+    work_dir = tempfile.mkdtemp(prefix="photo_vivante_gif_")
+    temp_gif = os.path.join(work_dir, "animation.gif")
     duration_ms = max(60, int(1000 / max(fps, 1)))
     sized = [f.convert("P", palette=Image.ADAPTIVE, colors=256) for f in frames]
     sized[0].save(
-        out_path,
+        temp_gif,
         save_all=True,
         append_images=sized[1:],
         duration=duration_ms,
         loop=0,
         optimize=True,
     )
-    return out_path
+    return _publish_output(temp_gif, "gif")
 
 
 # Initialiser l'animateur
@@ -499,14 +513,6 @@ def create_interface():
             export prêt à partager (~2 secondes).
             """
         )
-
-        with gr.Accordion("Aide console navigateur (extensions, messages Gradio)", open=False):
-            gr.Markdown(
-                """
-                - **bootstrap-autofill-overlay** : souvent une extension (mots de passe), pas cette app.
-                - **Method not implemented** dans un `index-….js` Gradio : souvent sans impact sur l’usage.
-                """
-            )
 
         with gr.Row(equal_height=True):
             with gr.Column(scale=1, elem_id="col-input"):
@@ -599,13 +605,19 @@ def create_interface():
             fn=animate_image,
             inputs=[input_image, animation_type, strength, num_frames, output_format],
             outputs=[output_mp4, output_gif, status],
+            queue=False,
         )
 
         def _on_upload(img):
             return "✅ Image chargée — prêt à animer." if img is not None else "En attente d'une image..."
 
-        input_image.upload(fn=_on_upload, inputs=[input_image], outputs=[status])
-    
+        input_image.upload(
+            fn=_on_upload,
+            inputs=[input_image],
+            outputs=[status],
+            queue=False,
+        )
+
     return demo
 
 
@@ -629,11 +641,15 @@ if __name__ == "__main__":
             or os.environ.get("PHOTO_VIVANTE_PUBLIC_ROOT")
             or ""
         ).strip().rstrip("/")
+        # Sous-domaine à la racine : une URL complète casse les appels /gradio_api derrière le proxy.
+        if root_path.startswith("http://") or root_path.startswith("https://"):
+            root_path = ""
         launch_kw = dict(
             server_name=server_host,
             server_port=server_port,
             share=False,
             show_error=True,
+            allowed_paths=[OUTPUT_DIR],
         )
         if root_path:
             launch_kw["root_path"] = root_path

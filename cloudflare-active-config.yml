@@ -177,7 +177,7 @@ ingress:
     originRequest:
       httpHostHeader: photo-vivante.iahome.fr
       noTLSVerify: true
-      connectTimeout: 30s
+      connectTimeout: 120s
       tcpKeepAlive: 30s
 
   # Landing SEO Stable Diffusion (Gradio via iahome.fr/stablediffusion/embed après auth)
