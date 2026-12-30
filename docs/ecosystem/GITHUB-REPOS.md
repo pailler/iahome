@@ -7,7 +7,7 @@ Chaque service a son **dépôt**, des **topics** (`web`, `domotique`, `media`) e
 | **iahome** | `web` | `C:\Users\AAA\Documents\Github\iahome` | `pailler/iahome` (jonction → `Documents\iahome`) |
 | **ambiancesphotos** | `web`, `media` | `C:\Users\AAA\Documents\Github\ambiancesphotos` | |
 | **portail-regispailler** | `web` | `C:\Users\AAA\Documents\Github\portail-regispailler` | |
-| **home-assistant** | `domotique` | `C:\Users\AAA\Documents\Github\home-assistant` | |
+| **ha** | `domotique` | `C:\Users\AAA\Documents\Github\ha` | Config Home Assistant (`pailler/ha`, branche `master`) |
 | **raspberry-pi** | `domotique` | `C:\Users\AAA\Documents\Github\raspberry-pi` | |
 | **infra-maison** | `domotique` | `C:\Users\AAA\Documents\Github\infra-maison` | |
 | **immo** | `web` | `C:\Users\AAA\Documents\Github\immo` | README seul sur GitHub |
@@ -40,7 +40,7 @@ Le script :
 
 ## Supprimer les anciens dépôts
 
-Liste **conservée** : `iahome`, `Iahome-2026`, `ambiancesphotos`, `portail-regispailler`, `home-assistant`, `raspberry-pi`, `infra-maison`, `immo`, `video-davinci`.
+Liste **conservée** : `iahome`, `ambiancesphotos`, `portail-regispailler`, `ha`, `raspberry-pi`, `infra-maison`, `immo`, `video-davinci`.
 
 ```powershell
 gh auth refresh -h github.com -s delete_repo
@@ -49,7 +49,7 @@ cd C:\Users\AAA\Documents\iahome
 .\scripts\github-delete-legacy-repos.ps1
 ```
 
-*(Décembre 2025 — hors liste, supprimables après accord : `rasp5-ha-kiosk`, `novembre-2025`, `20-aout-2025`, `ha`, `builder-cosmos-verse`, `lovable-baserow-buddies`, `sheet-scribe-events`, `docker-lovelace-view`. Migrer le utile vers `raspberry-pi` / `home-assistant` avant de supprimer `rasp5-ha-kiosk` et `ha`.)*
+*(Décembre 2025 — hors liste, supprimables après accord : `rasp5-ha-kiosk`, `novembre-2025`, `20-aout-2025`, `home-assistant` (doublon README), `builder-cosmos-verse`, etc. Migrer le utile vers `raspberry-pi` / `ha` avant de supprimer `rasp5-ha-kiosk`.)*
 
 ## Règle agents
 

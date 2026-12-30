@@ -17,7 +17,7 @@ Objectif : **multitâche** (plusieurs agents en parallèle) sans mélanger iahom
 | `Github\iahome` | `pailler/iahome` | `fix/restore-iahome-fr-modules` |
 | `Github\ambiancesphotos` | `pailler/ambiancesphotos` | `main` |
 | `Github\portail-regispailler` | `pailler/portail-regispailler` | `ha` |
-| `Github\home-assistant` | `pailler/home-assistant` | `main` |
+| `Github\ha` | `pailler/ha` | `master` |
 | `Github\raspberry-pi` | `pailler/raspberry-pi` | `main` |
 | `Github\infra-maison` | `pailler/infra-maison` | `main` |
 | `Github\immo` | `pailler/immo` | `main` |

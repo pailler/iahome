@@ -73,11 +73,12 @@ $projects = @(
         SkipCreate  = $true
     },
     @{
-        Name        = "home-assistant"
-        Description = "Configuration HA — packages YAML et automatisations"
+        Name        = "ha"
+        Description = "Configuration Home Assistant — packages YAML et automatisations"
         Topics      = @("domotique")
-        LocalPath   = "C:\Users\AAA\Documents\home-assistant"
-        Remote      = "https://github.com/pailler/home-assistant.git"
+        LocalPath   = "C:\Users\AAA\Documents\ha"
+        Remote      = "https://github.com/pailler/ha.git"
+        SkipCreate  = $true
     },
     @{
         Name        = "raspberry-pi"

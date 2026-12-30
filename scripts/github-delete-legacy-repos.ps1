@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Stop"
 
 $keep = @(
-    "iahome", "Iahome-2026", "ambiancesphotos", "portail-regispailler", "home-assistant",
+    "iahome", "ambiancesphotos", "portail-regispailler", "ha",
     "raspberry-pi", "infra-maison", "immo", "video-davinci"
 )
 

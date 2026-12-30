@@ -199,7 +199,7 @@ $repos = @(
     @{ Name = "iahome"; Folder = "iahome"; Branch = "fix/restore-iahome-fr-modules" }
     @{ Name = "ambiancesphotos"; Folder = "ambiancesphotos"; Branch = "main" }
     @{ Name = "portail-regispailler"; Folder = "portail-regispailler"; Branch = "ha" }
-    @{ Name = "home-assistant"; Folder = "home-assistant"; Branch = "main" }
+    @{ Name = "ha"; Folder = "ha"; Branch = "master" }
     @{ Name = "raspberry-pi"; Folder = "raspberry-pi"; Branch = "main" }
     @{ Name = "infra-maison"; Folder = "infra-maison"; Branch = "main" }
     @{ Name = "immo"; Folder = "immo"; Branch = "main" }

@@ -13,7 +13,7 @@ else {
 $moves = @(
     @{ Source = Join-Path $docRoot "ambiancesphotos"; Target = Join-Path $destRoot "ambiancesphotos" },
     @{ Source = Join-Path $docRoot "portail"; Target = Join-Path $destRoot "portail-regispailler" },
-    @{ Source = Join-Path $docRoot "home-assistant"; Target = Join-Path $destRoot "home-assistant" },
+    @{ Source = Join-Path $docRoot "ha"; Target = Join-Path $destRoot "ha" },
     @{ Source = Join-Path $docRoot "raspberry-pi"; Target = Join-Path $destRoot "raspberry-pi" },
     @{ Source = Join-Path $docRoot "infra-maison"; Target = Join-Path $destRoot "infra-maison" },
     @{ Source = Join-Path $docRoot "video-davinci"; Target = Join-Path $destRoot "video-davinci" },
