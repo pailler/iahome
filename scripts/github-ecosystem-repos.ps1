@@ -53,7 +53,7 @@ $projects = @(
         Description = "Site iahome.fr — Next.js / Docker iahome-app"
         Topics      = @("web")
         LocalPath   = "C:\Users\AAA\Documents\iahome"
-        Remote      = "https://github.com/pailler/Iahome-2026.git"
+        Remote      = "https://github.com/pailler/iahome.git"
         SkipCreate  = $true
         Note        = "Renommer Iahome-2026 en iahome sur GitHub si besoin ; voir docs/ecosystem/GITHUB-REPOS.md"
     },

@@ -4,7 +4,7 @@ Chaque service a son **dépôt**, des **topics** (`web`, `domotique`, `media`) e
 
 | Repo | Topics | Dossier local (cible) | État GitHub |
 |------|--------|-------------------------|-------------|
-| **iahome** | `web` | `C:\Users\AAA\Documents\Github\iahome` | Code sur **`Iahome-2026`** (jonction ou clone) |
+| **iahome** | `web` | `C:\Users\AAA\Documents\Github\iahome` | `pailler/iahome` (jonction → `Documents\iahome`) |
 | **ambiancesphotos** | `web`, `media` | `C:\Users\AAA\Documents\Github\ambiancesphotos` | |
 | **portail-regispailler** | `web` | `C:\Users\AAA\Documents\Github\portail-regispailler` | |
 | **home-assistant** | `domotique` | `C:\Users\AAA\Documents\Github\home-assistant` | |
@@ -14,6 +14,8 @@ Chaque service a son **dépôt**, des **topics** (`web`, `domotique`, `media`) e
 | **video-davinci** | `media` | `C:\Users\AAA\Documents\Github\video-davinci` | |
 
 Rapatriement : `.\scripts\github-rapatrier-documents.ps1` (jonctions si dossiers verrouillés par Cursor).
+
+Sync auto (commit + push, niveau 3) : `.\scripts\github-sync-ecosystem.ps1` · planificateur `.\scripts\install-github-sync-scheduled-task.ps1` · doc [`WORKSPACES-GROK.md`](WORKSPACES-GROK.md).
 
 ## Création / topics (une fois connecté à GitHub)
 
