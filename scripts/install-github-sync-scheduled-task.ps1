@@ -20,16 +20,9 @@ $taskName = "IAHome-GitHub-Ecosystem-Sync"
 $arg = "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`" -Auto"
 
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg -WorkingDirectory $iahome
-# RepetitionDuration limite ~31 jours sous Windows — on enregistre une recurrence quotidienne + relance manuelle du script d'install si besoin.
+# RepetitionDuration : max pratique ~365 jours (eviter TimeSpan::MaxValue).
 $startAt = (Get-Date).AddMinutes(2)
-$trigger = New-ScheduledTaskTrigger -Daily -At $startAt.TimeOfDay
-if ($IntervalMinutes -lt 60) {
-    $trigger.Repetition = @{
-        Interval  = "PT${IntervalMinutes}M"
-        Duration  = "P1D"
-        StopAtDurationEnd = $false
-    }
-}
+$trigger = New-ScheduledTaskTrigger -Once -At $startAt -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) -RepetitionDuration (New-TimeSpan -Days 365)
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew
 
 $existing = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
