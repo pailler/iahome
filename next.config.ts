@@ -692,12 +692,16 @@ const nextConfig: NextConfig = {
       ];
     });
 
-    // Karakeep (favoris) : éviter que le _next de IAHome écrase CSS/JS (.css ignorés par le matcher middleware)
+    // Karakeep (favoris) : proxy _next uniquement avec session gate (app). Sans cookie = landing Next → CSS Tailwind.
     const favorisHosts = ['favoris.iahome.fr', 'www.favoris.iahome.fr'];
+    const favorisGateCookie = 'favoris_iahome_gate';
     const favorisKarakeepAssetRewrites = favorisHosts.flatMap((host) => [
       {
         source: '/_next/:path*',
-        has: [{ type: 'host' as const, value: host }],
+        has: [
+          { type: 'host' as const, value: host },
+          { type: 'cookie' as const, key: favorisGateCookie },
+        ],
         destination: '/karakeep-assets/:path*',
       },
       {
