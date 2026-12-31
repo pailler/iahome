@@ -87,11 +87,9 @@ async function proxyLandingBackend(request: NextRequest, context: RouteContext) 
     const contentType = upstream.headers.get('content-type') || '';
     const secureOrigin = `https://${entry.host}`;
     const insecureOrigin = `http://${entry.host}`;
+    // Uniquement HTML : réécrire les bundles .js peut casser l’hydratation Gradio (écran blanc).
     const shouldUpgradeHttpOrigin =
-      GRADIO_LANDING_KEYS.has(entry.landingKey) &&
-      (contentType.includes('text/html') ||
-        contentType.includes('application/json') ||
-        contentType.includes('javascript'));
+      GRADIO_LANDING_KEYS.has(entry.landingKey) && contentType.includes('text/html');
     if (shouldUpgradeHttpOrigin) {
       let body = await upstream.text();
       if (body.includes(insecureOrigin)) {
