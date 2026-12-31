@@ -1,4 +1,4 @@
-# Service Vote seul — lancer depuis la RACINE du dépôt iahome (où se trouve .env)
+# Service Vote seul — lancer depuis la RACINE du dépôt iahome
 #   docker compose -f docker-compose.vote.yml up -d --build
 #   docker compose -f docker-compose.vote.yml down
 
@@ -7,12 +7,26 @@ services:
     build:
       context: ./vote
       dockerfile: Dockerfile
+    image: iahome-vote:latest
     container_name: iahome-vote
     restart: unless-stopped
     ports:
       - "7890:7890"
     env_file:
-      - .env
+      - .env.production.local
     environment:
       NODE_ENV: production
       VOTE_PORT: "7890"
+      VOTE_PUBLIC_BASE_URL: ${VOTE_PUBLIC_BASE_URL:-https://iahome.fr/vote/embed}
+    networks:
+      - iahome-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:7890/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+networks:
+  iahome-network:
+    external: true
