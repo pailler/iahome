@@ -58,6 +58,7 @@ async function proxyLandingBackend(request: NextRequest, context: RouteContext) 
     }
   });
   headers.set('x-forwarded-host', entry.host);
+  headers.set('x-forwarded-proto', 'https');
   headers.set('x-iahome-landing-proxy', entry.landingKey);
 
   const init: RequestInit = {
@@ -82,6 +83,27 @@ async function proxyLandingBackend(request: NextRequest, context: RouteContext) 
       responseHeaders.set('Content-Security-Policy', GRADIO_LANDING_CSP);
       responseHeaders.set('Access-Control-Allow-Origin', '*');
     }
+
+    const contentType = upstream.headers.get('content-type') || '';
+    const secureOrigin = `https://${entry.host}`;
+    const insecureOrigin = `http://${entry.host}`;
+    const shouldUpgradeHttpOrigin =
+      GRADIO_LANDING_KEYS.has(entry.landingKey) &&
+      (contentType.includes('text/html') ||
+        contentType.includes('application/json') ||
+        contentType.includes('javascript'));
+    if (shouldUpgradeHttpOrigin) {
+      let body = await upstream.text();
+      if (body.includes(insecureOrigin)) {
+        body = body.replaceAll(insecureOrigin, secureOrigin);
+      }
+      responseHeaders.delete('content-length');
+      return new NextResponse(body, {
+        status: upstream.status,
+        headers: responseHeaders,
+      });
+    }
+
     return new NextResponse(upstream.body, {
       status: upstream.status,
       headers: responseHeaders,

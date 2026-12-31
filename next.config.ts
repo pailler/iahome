@@ -720,6 +720,16 @@ const nextConfig: NextConfig = {
           destination: `/api/proxy-landing-backend/${key}/custom.css`,
         },
         {
+          source: '/gradio_api/:path*',
+          has: [{ type: 'host' as const, value: host }],
+          destination: `/api/proxy-landing-backend/${key}/gradio_api/:path*`,
+        },
+        {
+          source: '/example-assets/:path*',
+          has: [{ type: 'host' as const, value: host }],
+          destination: `/api/proxy-landing-backend/${key}/example-assets/:path*`,
+        },
+        {
           source: '/:path*.:ext',
           has: [
             { type: 'host' as const, value: host },

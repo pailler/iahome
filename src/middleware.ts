@@ -1633,6 +1633,7 @@ export const config = {
     '/reveil/embed/:path*',
     '/socket.io/:path*',
     '/assets/:path*',
+    '/gradio_api/:path*',
     '/media/:path*',
     '/example-assets/:path*',
     '/app/:path*',
