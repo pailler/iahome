@@ -39,6 +39,12 @@ if ($prodOk) {
         Write-Host "[AVERT] reveil intelligent non demarre — docker compose -f docker-compose.reveil.yml up -d --build" -ForegroundColor Yellow
     }
     Write-Host "     Logs: docker logs -f iahome-app | docker logs -f iahome-vote | docker logs -f iahome-reveil" -ForegroundColor Gray
+    $gpuScript = Join-Path $PSScriptRoot "start-matrix-forge-ruinedfooocus.ps1"
+    if (Test-Path -LiteralPath $gpuScript) {
+        Write-Host "`nApps GPU (RuinedFooocus :7870, Forge :7880 si inactifs)..." -ForegroundColor Cyan
+        & $gpuScript
+        Write-Host "     RuinedFooocus : attendre ~1 min avant l'iframe (Gradio)" -ForegroundColor Gray
+    }
 } else {
     Write-Host "[X] Erreur: $result" -ForegroundColor Red
     Write-Host "    Si l'image n'existe pas, lancez d'abord: .\scripts\redeploy-prod-full.ps1" -ForegroundColor Yellow
