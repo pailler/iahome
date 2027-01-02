@@ -1154,8 +1154,8 @@ export async function middleware(request: NextRequest) {
         ? ''
         : pathname.slice('/animagine-xl/embed/'.length);
     url.pathname = subPath
-      ? `/api/proxy-animagine-xl/${subPath}`
-      : '/api/proxy-animagine-xl';
+      ? `/api/proxy-landing-backend/animaginexl/${subPath}`
+      : '/api/proxy-landing-backend/animaginexl';
     return NextResponse.rewrite(url);
   }
 
