@@ -3,7 +3,7 @@ import {
   getProductLandingByKey,
   resolveProductLandingBackend,
 } from '@/data/productLandingCatalog';
-import { fixGradioFirefoxPseudoCss } from '@/utils/gradioFirefoxCssFix';
+import { sanitizeGradioProxiedCss } from '@/utils/gradioProxiedCssSanitize';
 
 type RouteContext = { params: Promise<{ segments: string[] }> };
 
@@ -107,7 +107,7 @@ async function proxyLandingBackend(request: NextRequest, context: RouteContext) 
       GRADIO_LANDING_KEYS.has(entry.landingKey) && contentType.includes('text/css');
     if (shouldFixGradioCss) {
       let body = await upstream.text();
-      body = fixGradioFirefoxPseudoCss(body);
+      body = sanitizeGradioProxiedCss(body);
       responseHeaders.delete('content-length');
       return new NextResponse(body, {
         status: upstream.status,

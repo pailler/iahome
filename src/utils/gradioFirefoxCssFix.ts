@@ -16,7 +16,9 @@ export function fixGradioFirefoxPseudoCss(css: string): string {
     const decl = rule.slice(open);
     return selectorPart
       .split(',')
-      .map((sel) => `${sel.trim()}${decl}`)
+      .map((sel) => sel.trim())
+      .filter((sel) => sel && !sel.includes('::-ms-thumb'))
+      .map((sel) => `${sel}${decl}`)
       .join('');
   });
 }
